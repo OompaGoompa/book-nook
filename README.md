@@ -1,0 +1,65 @@
+# Book Nook
+
+A private 3D reading room for the web. Read your shelves by spine or jacket, look up real covers and arrange a library that stays in your browser. No sign-in, backend or API key.
+
+![A room with wood floors, a sage wall, a shelf of books, a sleeping cat and a window](docs/screenshots/room.png)
+
+## Run locally
+
+Use Node.js 24 and pnpm 11.25.0. From a fresh checkout, run
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Open the URL Vite prints. If you need pnpm, install it with `npm install -g pnpm@11.25.0`. Use a WebGL 2 browser and localhost or HTTPS.
+
+For a built copy on Windows, run `pnpm build` once, then double-click **Open Book Nook.cmd**. The optional launcher needs Python 3 on PATH. It opens the static site at http://127.0.0.1:48216/ and serves only the dist folder. Keep the console open while using it. Use the same address and browser profile each time. Different ports, hostnames and browsers have separate libraries.
+
+## First visit
+
+1. Explore the furnished room and 72 sample books. **Settings → Remove sample books** leaves your own entries and furniture in place. The same menu can reload samples.
+2. Choose **Add book**. Search by title, author or ISBN. Hit **Add** on a result to save it immediately with its available cover, or tap the title to review the metadata first. **Enter manually** works offline.
+3. Tap a spine, then its large jacket or **Change cover**. Pick an edition, paste an image, drag in a file, choose a photo, or paste a public HTTPS image URL and press **Find**. Remote servers must permit browser downloads. If one refuses, use a local image. **Use a generated cover** restores the illustrated version. Images are resized locally and saved with the book.
+4. In book details, change the pose or choose a row. Drag a book onto a different row or before another book. Rows count from the bottom. If space runs out, titles stay in **Books**. Add a bookcase or increase its capacity. To sort a case, select it in **Edit room**.
+5. Drag to orbit, right-drag to pan, and scroll to zoom. Use one finger to orbit and two to pan or pinch. Tap the focus icon beside a search result to fly to it. Reset the camera to see the room again. Search, filters and presets carry between Room and Books.
+6. In **Edit room**, drag objects or use their position fields. Number edits apply on Enter or leaving the field. Choose an object from the selector if it is hard to reach. Small props snap onto furniture tops. Removing a surface removes its props too. Use Undo or Redo, Ctrl/Cmd+Z or Ctrl/Cmd+Shift+Z for layout changes. Choose the room name to create, duplicate or switch layouts.
+
+<img src="docs/screenshots/phone.png" alt="Book Nook at a 390 pixel phone width" width="260"> <img src="docs/screenshots/night.png" alt="Night lighting" width="560">
+
+## Local data and backups
+
+Use **Settings → Export library** regularly. A JSON backup includes all rooms, covers, custom models, presets and reading records. Importing a backup replaces the collection after confirmation. A Goodreads CSV appends titles, shelves, dates, ratings and notes when available. CSV files do not contain cover images. Use Change cover for imported entries.
+
+The site uses IndexedDB on this device. Clearing site data, private browsing or storage eviction can erase books. Avoid simultaneous edits in multiple tabs. Exports are unencrypted. Keep them private. Online lookups send search text to Open Library and fetch images from its cover service. Imported images and notes stay local. Import only trusted self-contained models with embedded resources, up to 12 MB each.
+
+## Verify
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm e2e
+```
+
+Set the environment variable `EDGE=1` to use an installed Microsoft Edge instead of downloading Chromium. Playwright uses ports 59911 and 59912. Build first for the service worker test. The tests use local image fixtures.
+
+## Publish a static site
+
+Run `pnpm build`, then serve the contents of `dist/` on an HTTPS static host. The build uses relative paths and works in a subfolder with a trailing slash. Serve JavaScript and the web manifest with appropriate MIME types. Revalidate index.html and sw.js on requests. Use `pnpm preview` to test locally. The production worker precaches the app shell. After the first online visit, allow installation to complete before disconnecting. Use your browser’s Install command or Share → Add to Home Screen on iOS.
+
+For a local container, run
+
+```sh
+docker build -t book-nook .
+docker run --rm -p 127.0.0.1:8080:80 book-nook
+```
+
+Visit http://127.0.0.1:8080/. For remote access, place an HTTPS reverse proxy in front. The container serves static files. Reader data lives on each client.
+
+## Project
+
+[Architecture and extension guides](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md) · [Assets](ASSETS.md) · [Limitations and roadmap](ROADMAP.md) · [MIT license](LICENSE)

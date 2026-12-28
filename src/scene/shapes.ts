@@ -1,0 +1,322 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { Vector } from "../layout";
+export function texture(
+  w: number,
+  h: number,
+  paint: (g: CanvasRenderingContext2D) => void,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  paint(canvas.getContext("2d")!);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+export function rng(seed = 32) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+export function shade(hex: string, f: number) {
+  return "#" + new T.Color(hex).multiplyScalar(f).getHexString();
+}
+function grain(woven: boolean) {
+  const noise = rng(42);
+  const map = texture(512, 512, (g) => {
+    const pixels = g.createImageData(512, 512);
+    for (let j = 0; j < 512; j++)
+      for (let i = 0; i < 512; i++) {
+        const t =
+          j +
+          Math.sin(i * 0.012 + Math.sin(j * 0.047)) * 3 +
+          Math.sin(i * 0.037 + j * 0.04);
+        const k = woven
+          ? 210 + noise() * 35 + 10 * Math.sin(i * 3) * Math.sin(j * 3)
+          : 234 +
+            noise() * 15 +
+            5 * Math.sin(t * 1.6) +
+            7 * Math.sin(t * 0.18) -
+            15 * Math.max(0, Math.sin(t * 0.49)) ** 10;
+        pixels.data.set([k, k, k, 255], (j * 512 + i) * 4);
+      }
+    g.putImageData(pixels, 0, 0);
+  });
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  return map;
+}
+let woodTexture: T.CanvasTexture | undefined;
+let clothTexture: T.CanvasTexture | undefined;
+export function builder(surface: "cloth" | "wood" | "plain" = "plain") {
+  const group = new T.Group(),
+    parts: T.BufferGeometry[] = [];
+  function add(
+    geo: T.BufferGeometry,
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    rx = 0,
+    ry = 0,
+    rz = 0,
+  ) {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    g.deleteAttribute("uv");
+    g.rotateX(rx);
+    g.rotateY(ry);
+    g.rotateZ(rz);
+    g.translate(x, y, z);
+    if (surface !== "plain") {
+      const p = g.attributes.position,
+        n = g.attributes.normal,
+        uv = [];
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i),
+          y = p.getY(i),
+          z = p.getZ(i);
+        const side = Math.abs(n.getX(i)) > 0.75,
+          top = Math.abs(n.getY(i)) > 0.75;
+        uv.push((side ? z : x) * 0.74, (top ? z : y) * 1.85);
+      }
+      g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    }
+    const color = new T.Color(c),
+      colors = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+    g.setAttribute("color", new T.BufferAttribute(colors, 3));
+    parts.push(g);
+  }
+  function box(
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    r = 0,
+    rz = 0,
+    ry = 0,
+    rx = 0,
+  ) {
+    add(
+      r ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d),
+      c,
+      x,
+      y,
+      z,
+      rx,
+      ry,
+      rz,
+    );
+  }
+  function ball(
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h = w,
+    d = w,
+    rz = 0,
+    ry = 0,
+    rx = 0,
+  ) {
+    add(new T.SphereGeometry(1, 14, 10).scale(w, h, d), c, x, y, z, rx, ry, rz);
+  }
+  function tube(
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    h: number,
+    bottom = r,
+    rz = 0,
+    rx = 0,
+    n = 28,
+  ) {
+    add(new T.CylinderGeometry(r, bottom, h, n), c, x, y, z, rx, 0, rz);
+  }
+  function line(c: string, r: number, ...points: Vector[]) {
+    add(
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))),
+        Math.max(6, points.length * 4),
+        r,
+        7,
+        false,
+      ),
+      c,
+      0,
+      0,
+      0,
+    );
+  }
+  function hoop(
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    t: number,
+    rx = 0,
+    ry = 0,
+  ) {
+    add(new T.TorusGeometry(r, t, 8, 40), c, x, y, z, rx, ry);
+  }
+  function panel(
+    map: T.Texture,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    rx = 0,
+    ry = 0,
+    glow = 0,
+    opacity = 1,
+  ) {
+    const m = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({
+        map,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        side: T.DoubleSide,
+        color: new T.Color().multiplyScalar(1 + glow),
+      }),
+    );
+    m.rotation.set(rx, ry, 0);
+    m.position.set(x, y, z);
+    group.add(m);
+    return m;
+  }
+  function haze(
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    d: number,
+    a = 0.4,
+    wall = false,
+  ) {
+    const map = texture(128, 128, (g) => {
+      const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0, c);
+      grad.addColorStop(0.45, c + "9a");
+      grad.addColorStop(1, c + "00");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+    });
+    panel(map, x, y, z, w, d, wall ? 0 : -Math.PI / 2, 0, 0, a);
+  }
+  function finish() {
+    if (parts.length) {
+      const mesh = new T.Mesh(
+        mergeGeometries(parts),
+        new T.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.83,
+          map:
+            surface === "plain"
+              ? null
+              : surface === "wood"
+                ? (woodTexture ??= grain(false))
+                : (clothTexture ??= grain(true)),
+        }),
+      );
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      parts.forEach((p) => p.dispose());
+    }
+    return group;
+  }
+  return { box, ball, tube, line, hoop, panel, haze, finish, group, add };
+}
+export type Shapes = ReturnType<typeof builder>;
+export const oak = "#b97543",
+  dark = "#603826",
+  gold = "#cf903d",
+  linen = "#ffdfac",
+  green = "#487244";
+export function clean(group: T.Object3D) {
+  group.traverse((o) => {
+    if (o instanceof T.Mesh) {
+      if (o instanceof T.InstancedMesh) o.dispose();
+      o.geometry.dispose();
+      for (const m of [o.material].flat()) {
+        if (m.map !== woodTexture && m.map !== clothTexture) m.map?.dispose();
+        m.dispose();
+      }
+    }
+  });
+}
+export function landscape(window = false) {
+  return texture(512, 640, (g) => {
+    const random = rng(45);
+    const sky = g.createLinearGradient(0, 0, 0, 640);
+    sky.addColorStop(0, window ? "#95cfe3" : "#437073");
+    sky.addColorStop(0.52, window ? "#fff5c8" : "#ffcf8d");
+    sky.addColorStop(1, "#fdf0af");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 512, 640);
+    g.fillStyle = "#fff1b0";
+    g.beginPath();
+    g.arc(340, 196, 66, 0, 7);
+    g.fill();
+    ["#c8b788", "#8da896", "#5e8777", "#275853"].forEach((c, i) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(0, 640);
+      for (let x = 0; x <= 512; x += 4)
+        g.lineTo(
+          x,
+          290 +
+            i * 77 +
+            59 * Math.sin(x / 111 + i * 2) +
+            22 * Math.sin(x / 49 + i),
+        );
+      g.lineTo(512, 640);
+      g.fill();
+    });
+    for (let i = 0; i < 60; i++) {
+      const x = random() * 512,
+        y = 540 + random() * 160,
+        h = (0.45 + random()) * 160;
+      g.fillStyle = ["#183e37", "#325648", "#456949"][i % 3];
+      for (let j = 0; j < 4; j++) {
+        g.beginPath();
+        g.moveTo(x, y - h + (j * h) / 6);
+        g.lineTo(x - h * (0.1 + j * 0.023), y - h * 0.52 + (j * h) / 6);
+        g.lineTo(x + h * (0.1 + j * 0.023), y - h * 0.52 + (j * h) / 6);
+        g.fill();
+      }
+    }
+    if (window)
+      for (let i = 0; i < 740; i++) {
+        const x = random() * 512,
+          y = random() * 640;
+        if (Math.min(x, 512 - x) + y * 0.32 > 133) continue;
+        g.fillStyle = ["#658941", "#94ad41", "#bace63", "#e2ce52"][i % 4];
+        g.beginPath();
+        g.ellipse(
+          x,
+          y,
+          6 + random() * 14,
+          5 + random() * 8,
+          random() * 6,
+          0,
+          7,
+        );
+        g.fill();
+      }
+  });
+}

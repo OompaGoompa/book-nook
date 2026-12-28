@@ -1,40 +1,162 @@
-import {z} from 'zod'
-export const id=()=>crypto.randomUUID()
-export const statuses=['Read','Reading','Want to read'] as const
-export const poses=['Upright','Flat','Facing out'] as const
-const str=z.string(), positive=z.number().positive()
-const book=z.object({
-id:str.min(1),title:str.trim().min(1),author:str,cover:str.regex(/^$|^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/),
-pages:z.number().int().nonnegative(),year:str,genres:str.array(),tags:str.array(),rating:z.number().int().min(0).max(5),started:str,finished:str,notes:str,favorite:z.boolean(),status:z.enum(statuses),color:str.regex(/^#[a-f0-9]{6}$/i),sample:z.boolean().optional()
-})
-export type Book=z.infer<typeof book>
-export const colors=['#ac4934','#285958','#d99b37','#47596b','#809256','#f3c388','#833940','#437a81','#c66a41','#433f55','#c58373','#477152']
-export function blank():Book{return {id:id(),title:'',author:'',cover:'',pages:0,year:'',genres:[],tags:[],rating:0,started:'',finished:'',notes:'',favorite:false,status:'Read',color:colors[Math.floor(Math.random()*colors.length)]}}
-const item=z.object({id:str.min(1),kind:str,x:z.number(),z:z.number(),y:z.number(),angle:z.number(),scale:positive.max(4),color:str,width:positive.max(10),height:positive.max(7),rows:positive.int().max(9),material:str,parent:str.optional(),model:str.optional()})
-export type Item=z.infer<typeof item>
-const room=z.object({id:str,name:str,wall:str,floor:str,light:z.enum(['Morning','Evening','Night']),items:item.array(),
-order:z.object({id:str,row:z.number().int(),shelf:str,pose:z.enum(poses)}).array()})
-export type Room=z.infer<typeof room>
-export const filterKeys=['query','genre','author','tag','rating','status','year','min','max','favorite'] as const
-export type Filters=Partial<Record<typeof filterKeys[number],string>>
-const library=z.object({version:z.literal(2),books:book.array(),rooms:room.array().min(1),active:str,presets:z.object({name:str,filters:z.partialRecord(z.enum(filterKeys),str)}).array(),low:z.boolean()})
-export type Library=z.infer<typeof library>
-export function migrate(raw:unknown):Library{
-const v=z.object({version:z.number()}).parse(raw)
-const data=library.parse(v.version===1?{...raw as object,version:2,presets:[],low:false}:raw)
-function ids(rows:{id:string}[]){const unique=new Set(rows.map(r=>r.id));if(unique.size!==rows.length)throw Error('Duplicate identifiers');return unique}
-const books=ids(data.books)
-if(!ids(data.rooms).has(data.active))throw Error('Room missing')
-for(const room of data.rooms){ids(room.items);ids(room.order);if(room.order.some(p=>!books.has(p.id))||room.order.length!==books.size)throw Error('Invalid book order')}
-return data
+import { z } from "zod";
+export const id = () => crypto.randomUUID();
+export const statuses = ["Read", "Reading", "Want to read"] as const;
+export const poses = ["Upright", "Flat", "Facing out"] as const;
+const str = z.string(),
+  positive = z.number().positive();
+const book = z.object({
+  id: str.min(1),
+  title: str.trim().min(1),
+  author: str,
+  cover: str.regex(/^$|^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/),
+  pages: z.number().int().nonnegative(),
+  year: str,
+  genres: str.array(),
+  tags: str.array(),
+  rating: z.number().int().min(0).max(5),
+  started: str,
+  finished: str,
+  notes: str,
+  favorite: z.boolean(),
+  status: z.enum(statuses),
+  color: str.regex(/^#[a-f0-9]{6}$/i),
+  sample: z.boolean().optional(),
+});
+export type Book = z.infer<typeof book>;
+export const colors = [
+  "#ac4934",
+  "#285958",
+  "#d99b37",
+  "#47596b",
+  "#809256",
+  "#f3c388",
+  "#833940",
+  "#437a81",
+  "#c66a41",
+  "#433f55",
+  "#c58373",
+  "#477152",
+];
+export function blank(): Book {
+  return {
+    id: id(),
+    title: "",
+    author: "",
+    cover: "",
+    pages: 0,
+    year: "",
+    genres: [],
+    tags: [],
+    rating: 0,
+    started: "",
+    finished: "",
+    notes: "",
+    favorite: false,
+    status: "Read",
+    color: colors[Math.floor(Math.random() * colors.length)],
+  };
 }
-export function onShelf(kind:string){return ['shelf','arch','ladder'].includes(kind)}
-export function updateBooks(data:Library,books:Book[]):Library{
-const keep=new Set(books.map(b=>b.id))
-return {...data,books,rooms:data.rooms.map(room=>{
-const order=room.order.filter(p=>keep.has(p.id))
-const old=new Set(order.map(p=>p.id))
-for(const b of books)if(!old.has(b.id))order.push({id:b.id,shelf:'',row:-1,pose:'Upright'})
-return {...room,order}
-})}
+const item = z.object({
+  id: str.min(1),
+  kind: str,
+  x: z.number(),
+  z: z.number(),
+  y: z.number(),
+  angle: z.number(),
+  scale: positive.max(4),
+  color: str,
+  width: positive.max(10),
+  height: positive.max(7),
+  rows: positive.int().max(9),
+  material: str,
+  parent: str.optional(),
+  model: str.optional(),
+});
+export type Item = z.infer<typeof item>;
+const room = z.object({
+  id: str,
+  name: str,
+  wall: str,
+  floor: str,
+  light: z.enum(["Morning", "Evening", "Night"]),
+  items: item.array(),
+  order: z
+    .object({ id: str, row: z.number().int(), shelf: str, pose: z.enum(poses) })
+    .array(),
+});
+export type Room = z.infer<typeof room>;
+export const filterKeys = [
+  "query",
+  "genre",
+  "author",
+  "tag",
+  "rating",
+  "status",
+  "year",
+  "min",
+  "max",
+  "favorite",
+] as const;
+export type Filters = Partial<Record<(typeof filterKeys)[number], string>>;
+const library = z.object({
+  version: z.literal(2),
+  books: book.array(),
+  rooms: room.array().min(1),
+  active: str,
+  presets: z
+    .object({ name: str, filters: z.partialRecord(z.enum(filterKeys), str) })
+    .array(),
+  low: z.boolean(),
+});
+export type Library = z.infer<typeof library>;
+export function migrate(raw: unknown): Library {
+  const v = z.object({ version: z.number() }).parse(raw);
+  const data = library.parse(
+    v.version === 1
+      ? { ...(raw as object), version: 2, presets: [], low: false }
+      : raw,
+  );
+  function ids(rows: { id: string }[]) {
+    const unique = new Set(rows.map((r) => r.id));
+    if (unique.size !== rows.length) throw Error("Duplicate identifiers");
+    return unique;
+  }
+  const books = ids(data.books);
+  if (!ids(data.rooms).has(data.active)) throw Error("Room missing");
+  for (const room of data.rooms) {
+    ids(room.items);
+    if (
+      room.items.some(
+        (o) =>
+          o.model &&
+          !o.model.startsWith("data:application/octet-stream;base64,"),
+      )
+    )
+      throw Error("Invalid custom model");
+    ids(room.order);
+    if (
+      room.order.some((p) => !books.has(p.id)) ||
+      room.order.length !== books.size
+    )
+      throw Error("Invalid book order");
+  }
+  return data;
+}
+export function onShelf(kind: string) {
+  return ["shelf", "arch", "ladder"].includes(kind);
+}
+export function updateBooks(data: Library, books: Book[]): Library {
+  const keep = new Set(books.map((b) => b.id));
+  return {
+    ...data,
+    books,
+    rooms: data.rooms.map((room) => {
+      const order = room.order.filter((p) => keep.has(p.id));
+      const old = new Set(order.map((p) => p.id));
+      for (const b of books)
+        if (!old.has(b.id))
+          order.push({ id: b.id, shelf: "", row: -1, pose: "Upright" });
+      return { ...room, order };
+    }),
+  };
 }

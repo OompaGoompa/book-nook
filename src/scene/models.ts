@@ -1,0 +1,619 @@
+import {
+  builder,
+  dark,
+  gold,
+  green,
+  landscape,
+  linen,
+  oak,
+  rng,
+  shade,
+  texture,
+  type Shapes,
+} from "./shapes";
+import type { Item } from "../model";
+import { shelf } from "./shelf";
+import * as T from "three";
+const half = Math.PI / 2;
+type Draw = (b: Shapes, c: string) => void;
+function legs({ tube }: Shapes, w: number, h: number, d: number) {
+  for (const i of [-1, 1])
+    for (const j of [-1, 1])
+      tube(dark, w * i, h / 2, d * j, 0.066, h, 0.043, i * 0.08);
+}
+const chair: Draw = (b, c) => {
+  const { box, ball, line } = b;
+  legs(b, 0.57, 0.28, 0.53);
+  box(shade(c, 0.75), 0, 0.37, 0, 1.55, 0.39, 1.46, 0.134);
+  box(c, 0, 1.07, -0.57, 1.59, 1.72, 0.44, 0.22, 0, 0, -0.13);
+  box(shade(c, 1.07), 0, 1.25, -0.34, 1.19, 1.27, 0.37, 0.175, 0, 0, -0.13);
+  for (const i of [-1, 1]) {
+    box(c, 0.713 * i, 0.665, 0.05, 0.343, 0.847, 1.54, 0.166);
+    box(shade(c, 1.1), 0.713 * i, 1.01, 0.07, 0.37, 0.267, 1.53, 0.13);
+    for (let j = 0; j < 3; j++)
+      ball("#c58a49", 0.71 * i, 0.53 + j * 0.18, 0.825, 0.032);
+    ball(shade(c, 0.7), 0.26 * i, 1.53, -0.181, 0.047);
+  }
+  box(shade(c, 1.22), 0, 0.66, 0.233, 1.17, 0.37, 1.19, 0.175);
+  line(
+    shade(c, 1.55),
+    0.013,
+    [-0.52, 0.643, 0.788],
+    [0, 0.643, 0.83],
+    [0.52, 0.643, 0.788],
+  );
+  box(
+    "#426757",
+    -0.15,
+    1.155,
+    0.17,
+    0.8,
+    0.74,
+    0.369,
+    0.173,
+    0.19,
+    0.08,
+    -0.32,
+  );
+  for (let j = 0; j < 5; j++)
+    line(
+      "#92a77a",
+      0.014,
+      [-0.43 + 0.109 * j, 0.95, 0.436],
+      [-0.445 + 0.11 * j, 1.15, 0.379],
+      [-0.47 + 0.11 * j, 1.32, 0.308],
+    );
+  for (let j = 0; j < 13; j++)
+    line(
+      j % 3 ? "#d98c59" : "#ffe4ad",
+      0.036,
+      [0.668 + j * 0.02, 1.1, 0.63 - j * 0.033],
+      [0.832, 1.14, 0.63 - j * 0.033],
+      [0.939, 0.952, 0.635 - j * 0.033],
+      [0.932, 0.435 + 0.04 * Math.cos(j), 0.642 - j * 0.033],
+    );
+};
+const table: Draw = (b, c) => {
+  const { tube, hoop } = b;
+  tube(dark, 0, 0.43, 0, 0.088, 0.79, 0.137);
+  tube(c, 0, 0.082, 0, 0.36, 0.132, 0.45);
+  tube(c, 0, 0.155, 0, 0.25, 0.061, 0.31);
+  tube(c, 0, 0.802, 0, 0.66, 0.128);
+  hoop(shade(c, 1.35), 0, 0.85, 0, 0.651, 0.019, half);
+};
+const rug: Draw = ({ panel, box }, c) => {
+  const map = texture(1024, 720, (g) => {
+    const rand = rng();
+    g.fillStyle = c;
+    g.fillRect(0, 0, 1024, 720);
+    const cream = "#f3c186",
+      blue = "#375e55";
+    for (const [i, w] of [
+      [9, 4],
+      [23, 9],
+      [38, 3],
+      [85, 4],
+      [97, 8],
+      [109, 3],
+    ]) {
+      g.strokeStyle = i === 23 || i === 97 ? blue : cream;
+      g.lineWidth = w;
+      g.strokeRect(i, i, 1024 - 2 * i, 720 - 2 * i);
+    }
+    function flower(x: number, y: number, r: number, col: string) {
+      g.save();
+      g.translate(x, y);
+      g.fillStyle = col;
+      for (let j = 0; j < 8; j++) {
+        g.rotate(Math.PI / 4);
+        g.beginPath();
+        g.ellipse(0, r * 0.65, r * 0.16, r * 0.42, 0, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = "#d9884a";
+      g.beginPath();
+      g.arc(0, 0, r * 0.24, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    for (let i = 0; i < 18; i++)
+      for (const y of [61, 659]) flower(63 + 53 * i, y, 19, cream);
+    for (let i = 0; i < 10; i++)
+      for (const x of [61, 963]) flower(x, 114 + 54 * i, 19, cream);
+    for (let i = 0; i < 11; i++)
+      for (let j = 0; j < 7; j++)
+        flower(
+          152 + i * 72,
+          151 + j * 69,
+          j % 2 === i % 2 ? 27 : 13,
+          (i + j) % 2 ? blue : cream,
+        );
+    for (let j = 0; j < 5; j++) {
+      g.fillStyle = [cream, blue, cream, c, blue][j];
+      g.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8,
+          r = (1 - 0.154 * j) * (i % 2 ? 0.68 : 1);
+        g.lineTo(512 + 315 * r * Math.cos(a), 360 + 226 * r * Math.sin(a));
+      }
+      g.closePath();
+      g.fill();
+    }
+    flower(512, 360, 76, cream);
+    for (let j = 0; j < 52000; j++) {
+      g.fillStyle = rand() > 0.5 ? "#ffe6ad22" : "#421c0f26";
+      g.fillRect(rand() * 1024, rand() * 720, 3, 2);
+    }
+  });
+  box(shade(c, 0.65), 0, 0.021, 0, 4.44, 0.033, 3.08, 0.012);
+  const surface = panel(map, 0, 0.041, 0, 4.44, 3.08, -half);
+  surface.material.dispose();
+  const rug = new T.MeshStandardMaterial({ map, roughness: 1 });
+  (surface as T.Mesh).material = rug;
+  surface.receiveShadow = true;
+  for (let j = -1; j <= 1; j += 2)
+    for (let i = 0; i < 75; i++)
+      box("#edcf9c", j * 2.266, 0.022, i * 0.04 - 1.48, 0.12, 0.017, 0.024);
+};
+const lamp: Draw = ({ tube, ball, hoop, haze }, c) => {
+  tube(dark, 0, 0.06, 0, 0.322, 0.12, 0.393);
+  tube(gold, 0, 0.138, 0, 0.209, 0.072, 0.29);
+  tube(dark, 0, 1.37, 0, 0.042, 2.55);
+  for (const y of [0.25, 2.27]) ball(gold, 0, y, 0, 0.092, 0.13, 0.092);
+  tube(c, 0, 2.624, 0, 0.324, 0.627, 0.577, 0, 0, 52);
+
+  for (let j = 0; j < 44; j++) {
+    const a = (j * Math.PI) / 22;
+    tube(
+      shade(c, j % 2 ? 1.3 : 0.8),
+      0.45 * Math.sin(a),
+      2.624,
+      0.45 * Math.cos(a),
+      0.016,
+      0.644,
+      0.016,
+      0.372 * Math.sin(a),
+      -0.372 * Math.cos(a),
+      6,
+    );
+  }
+  hoop(gold, 0, 2.929, 0, 0.331, 0.022, half);
+  hoop(gold, 0, 2.31, 0, 0.569, 0.022, half);
+  ball("#fff2a8", 0, 2.393, 0, 0.17);
+  ball(gold, 0, 3.004, 0, 0.064);
+  haze("#ffbc39", 0, 2.52, -0.32, 2.5, 2.6, 0.4, true);
+};
+const plant: Draw = ({ tube, line, ball, hoop }, c) => {
+  tube(c, 0, 0.279, 0, 0.364, 0.546, 0.25);
+  tube(shade(c, 1.27), 0, 0.512, 0, 0.386, 0.122);
+  hoop(shade(c, 1.48), 0, 0.336, 0, 0.32, 0.018, half);
+  tube(dark, 0, 0.576, 0, 0.344, 0.021);
+  const rand = rng(9);
+  for (let i = 0; i < 19; i++) {
+    const a = i * 2.4,
+      l = 0.16 + rand() * 0.51,
+      h = 1.02 + rand() * 0.887 - l * 0.23,
+      x = l * Math.cos(a),
+      z = l * Math.sin(a);
+    line(
+      "#47672b",
+      0.014,
+      [0, 0.56, 0],
+      [x * 0.51, h - 0.2, z * 0.51],
+      [x, h, z],
+    );
+    const leaf = ["#315932", "#738e37", "#4e802e", "#93a338"][i % 4];
+    ball(
+      leaf,
+      x,
+      h,
+      z,
+      0.133,
+      0.318,
+      0.038,
+      Math.cos(a) * (l - 0.94),
+      a,
+      Math.sin(a) * 0.8,
+    );
+  }
+};
+const ivy: Draw = ({ ball, tube, line }, c) => {
+  tube(c, 0, 0.2, 0, 0.264, 0.4, 0.18);
+  for (let j = 0; j < 7; j++) {
+    const x = Math.sin(j * 2.35) * 0.366,
+      z = Math.cos(j * 2.35) * 0.305;
+    line(green, 0.018, [0, 0.3, 0], [x * 0.66, 0.49, z * 0.6], [x, 0.36, z]);
+    for (let i = 0; i < 5; i++)
+      ball(
+        ["#5c8e35", "#8fa642", "#336739"][(i + j) % 3],
+        (x * i) / 5,
+        0.47 + 0.076 * Math.sin(i),
+        (z * i) / 5,
+        0.147,
+        0.084,
+        0.096,
+        i,
+      );
+  }
+  for (let j = 0; j < 3; j++)
+    for (let i = 0; i < 9 + j * 3; i++)
+      ball(
+        i % 2 ? "#406227" : "#799637",
+        -0.226 + j * 0.2 + Math.sin(i * 2) * 0.06,
+        0.417 - 0.088 * i,
+        0.294 + Math.min(0.136, i * 0.044),
+        0.079,
+        0.11,
+        0.053,
+        i % 2 ? 0.61 : -0.63,
+      );
+};
+const cat: Draw = ({ ball, tube, line }, c) => {
+  ball(c, 0, 0.223, 0, 0.62, 0.246, 0.41);
+  ball(linen, -0.08, 0.199, 0.18, 0.42, 0.197, 0.295);
+  for (let i = 0; i < 3; i++)
+    ball(
+      shade(c, 0.55),
+      0.09 + i * 0.127,
+      0.406 - i * 0.018,
+      -0.022,
+      0.044,
+      0.055,
+      0.182,
+      0.08,
+      0.39,
+    );
+  line(
+    c,
+    0.095,
+    [0.49, 0.21, 0],
+    [0.49, 0.14, 0.265],
+    [0.27, 0.118, 0.447],
+    [-0.23, 0.108, 0.449],
+  );
+  ball(linen, -0.23, 0.108, 0.449, 0.111);
+  ball(c, -0.343, 0.337, 0.176, 0.305, 0.262, 0.255);
+  for (const i of [-1, 1]) {
+    tube(
+      c,
+      -0.344 + i * 0.19,
+      0.57,
+      0.168,
+      0.01,
+      0.233,
+      0.134,
+      -i * 0.26,
+      0,
+      4,
+    );
+    ball("#eda884", -0.344 + i * 0.19, 0.565, 0.241, 0.063, 0.064, 0.028);
+    const x = -0.343 + i * 0.121;
+    line(
+      "#40271f",
+      0.014,
+      [x - 0.057, 0.357, 0.403],
+      [x, 0.335, 0.423],
+      [x + 0.057, 0.357, 0.407],
+    );
+    ball("#ffe5bf", -0.343 + i * 0.064, 0.27, 0.423, 0.084, 0.058, 0.037);
+  }
+  ball("#703b34", -0.343, 0.299, 0.469, 0.031, 0.026, 0.02);
+};
+const frame: Draw = ({ box, panel }, c) => {
+  box(c, 0, 0.75, 0, 1.236, 1.5, 0.115, 0.025);
+  box(linen, 0, 0.75, 0.059, 1.116, 1.38, 0.018);
+  panel(landscape(), 0, 0.75, 0.072, 0.931, 1.17);
+};
+const clock: Draw = ({ tube, box, ball }, c) => {
+  tube(c, 0, 0.5, 0, 0.506, 0.15, 0.506, 0, half);
+  tube("#ffe8b6", 0, 0.5, 0.078, 0.434, 0.02, 0.434, 0, half);
+  for (let j = 0; j < 12; j++)
+    box(
+      dark,
+      0.369 * Math.sin((j * Math.PI) / 6),
+      0.5 + 0.369 * Math.cos((j * Math.PI) / 6),
+      0.098,
+      0.019,
+      0.055,
+      0.015,
+      0,
+      (-j * Math.PI) / 6,
+    );
+  box(dark, 0.1, 0.6, 0.111, 0.026, 0.312, 0.02, 0, -0.78);
+  box(dark, -0.075, 0.545, 0.115, 0.034, 0.215, 0.018, 0, 1);
+  ball(gold, 0, 0.5, 0.146, 0.044);
+};
+const globe: Draw = ({ ball, hoop, tube }, c) => {
+  tube(dark, 0, 0.05, 0, 0.21, 0.09, 0.26);
+  tube(gold, 0, 0.147, 0, 0.055, 0.138);
+  hoop(gold, 0, 0.626, 0, 0.447, 0.024);
+  ball(c, 0, 0.626, 0, 0.38);
+  for (let j = -2; j <= 2; j++)
+    hoop(
+      "#d9b979",
+      0,
+      0.626 + 0.13 * j,
+      0,
+      Math.sqrt(0.38 ** 2 - (j * 0.13) ** 2),
+      0.005,
+      half,
+    );
+  for (let i = 0; i < 5; i++) hoop(gold, 0, 0.626, 0, 0.38, 0.005, 0, i * 0.63);
+  for (let j = 0; j < 8; j++)
+    ball(
+      "#b8a568",
+      Math.sin(j * 1.6) * 0.31,
+      0.626 + 0.171 * Math.cos(j * 4),
+      0.295 * Math.cos(j * 1.6),
+      0.123,
+      0.133,
+      0.099,
+      j * 0.55,
+    );
+};
+const lights: Draw = ({ line, ball, haze }) => {
+  for (let j = 0; j < 2; j++) {
+    const x = -3.6 + j * 3.6;
+    line(dark, 0.014, [x, 0.53, 0], [x + 1.8, 0.02, 0.046], [x + 3.6, 0.53, 0]);
+    for (let i = 0; i < 10; i++) {
+      const u = (i + 0.5) / 10,
+        y = 0.02 + 2.04 * (u - 0.5) ** 2;
+      ball("#fff0a0", x + u * 3.6, y - 0.05, 0.06, 0.058, 0.076, 0.058);
+      haze("#ffcf48", x + u * 3.6, y - 0.05, 0.092, 0.47, 0.47, 0.81, true);
+    }
+  }
+};
+const fireplace: Draw = ({ box, ball }, c) => {
+  box("#48251a", 0, 0.72, 0, 2.34, 1.432, 0.58);
+  for (const s of [-1, 1])
+    box(c, s * 0.987, 0.7, 0.18, 0.42, 1.403, 0.47, 0.04);
+  for (const y of [0.112, 1.448])
+    box(c, 0, y, 0.131, 2.683, 0.211, 0.932, 0.044);
+  for (let i = 0; i < 9; i++)
+    ball(
+      i % 2 ? "#ffc852" : "#f26e26",
+      -0.526 + 0.133 * i,
+      0.436,
+      0.324,
+      0.154,
+      0.211 + 0.151 * Math.sin(i * 2),
+      0.099,
+    );
+  box(dark, 0, 0.303, 0.407, 1.31, 0.133, 0.103, 0.033);
+};
+interface Spec {
+  title: string;
+  w: number;
+  d: number;
+  h: number;
+  color: string;
+  draw: Draw;
+  surface?: boolean;
+  wall?: boolean;
+  small?: boolean;
+}
+export const registry: Record<string, Spec> = {
+  ...Object.fromEntries(
+    ["Bookcase", "Crowned bookcase", "Open ledge shelf"].map((title, i) => [
+      ["shelf", "arch", "ladder"][i],
+      {
+        title,
+        w: 4.35,
+        h: 3.9,
+        d: 0.72,
+        draw: () => {},
+        color: [oak, dark, "#d8b478"][i],
+        surface: true,
+      },
+    ]),
+  ),
+  chair: {
+    title: "Armchair",
+    w: 1.75,
+    h: 1.94,
+    d: 1.66,
+    color: "#de8e2f",
+    draw: chair,
+  },
+  rug: {
+    title: "Woven rug",
+    w: 4.44,
+    h: 0.04,
+    d: 3.08,
+    color: "#a84632",
+    draw: rug,
+  },
+  table: {
+    title: "Tea table",
+    w: 1.32,
+    h: 0.87,
+    d: 1.32,
+    color: oak,
+    draw: table,
+    surface: true,
+  },
+  desk: {
+    title: "Writing desk",
+    w: 2.35,
+    h: 1.14,
+    d: 1.12,
+    color: dark,
+    surface: true,
+    draw: (b, c) => {
+      legs(b, 0.966, 1.02, 0.406);
+      b.box(c, 0, 1.06, 0, 2.35, 0.16, 1.12, 0.042);
+      b.box(c, 0, 0.87, 0, 2.15, 0.241, 0.96);
+      for (const i of [-1, 1]) b.ball(gold, i * 0.64, 0.867, 0.5, 0.045);
+    },
+  },
+  lamp: {
+    title: "Floor lamp",
+    w: 0.89,
+    h: 3.07,
+    d: 0.89,
+    color: "#ffd078",
+    draw: lamp,
+  },
+  plant: {
+    title: "Houseplant",
+    w: 0.859,
+    h: 1.96,
+    d: 0.859,
+    color: "#bc643c",
+    draw: plant,
+    small: true,
+  },
+  ivy: {
+    title: "Trailing ivy",
+    w: 0.59,
+    h: 0.59,
+    d: 0.52,
+    color: linen,
+    draw: ivy,
+    small: true,
+  },
+  frame: {
+    title: "Mountain print",
+    w: 1.24,
+    h: 1.5,
+    d: 0.15,
+    color: dark,
+    draw: frame,
+    wall: true,
+  },
+  clock: {
+    title: "Clock",
+    w: 1.01,
+    h: 1.01,
+    d: 0.16,
+    color: dark,
+    draw: clock,
+    wall: true,
+  },
+  lights: {
+    title: "String lights",
+    w: 7.2,
+    h: 0.61,
+    d: 0.12,
+    color: gold,
+    draw: lights,
+    wall: true,
+  },
+  cat: {
+    title: "Sleeping cat",
+    w: 1.34,
+    h: 0.72,
+    d: 1.05,
+    color: "#dc853b",
+    draw: cat,
+    small: true,
+  },
+  globe: {
+    title: "Globe",
+    w: 0.96,
+    h: 1.08,
+    d: 0.8,
+    color: "#388787",
+    draw: globe,
+    small: true,
+  },
+  candle: {
+    title: "Candle",
+    w: 0.266,
+    h: 0.527,
+    d: 0.266,
+    color: linen,
+    small: true,
+    draw: ({ tube, ball, haze }, c) => {
+      tube(c, 0, 0.19, 0, 0.13, 0.38);
+      ball("#ffb32c", 0, 0.447, 0, 0.041, 0.096, 0.041);
+      haze("#ffac2b", 0, 0.467, 0.049, 0.76, 0.76, 0.74, true);
+    },
+  },
+  mug: {
+    title: "Tea mug",
+    w: 0.419,
+    h: 0.352,
+    d: 0.35,
+    color: "#eee0b5",
+    small: true,
+    draw: ({ tube, hoop }, c) => {
+      tube(c, 0, 0.162, 0, 0.171, 0.322, 0.132);
+      tube(dark, 0, 0.326, 0, 0.143, 0.012);
+      hoop(c, 0.16, 0.187, 0, 0.094, 0.024);
+    },
+  },
+  ends: {
+    title: "Bookends",
+    w: 0.52,
+    h: 0.34,
+    d: 0.32,
+    color: gold,
+    small: true,
+    draw: ({ box, ball }, c) => {
+      for (const i of [-1, 1]) {
+        box(c, i * 0.153, 0.024, 0, 0.234, 0.047, 0.29);
+        box(c, i * 0.242, 0.164, 0, 0.053, 0.31, 0.29);
+        ball(c, i * 0.244, 0.332, 0, 0.055);
+      }
+    },
+  },
+  fire: {
+    title: "Fireplace",
+    w: 2.69,
+    h: 1.56,
+    d: 1.17,
+    color: "#caa382",
+    draw: fireplace,
+    surface: true,
+  },
+};
+export function model(i: Item) {
+  const spec = registry[i.kind];
+  if (["shelf", "arch", "ladder"].includes(i.kind)) return shelf(i);
+  const b = builder(
+    i.kind === "chair"
+      ? "cloth"
+      : ["table", "desk", "fire", "frame", "clock"].includes(i.kind)
+        ? "wood"
+        : "plain",
+  );
+  if (!spec) return b.finish();
+  spec.draw(b, i.color);
+  if (i.kind === "lamp") {
+    const shadeMesh = new T.Mesh(
+      new T.CylinderGeometry(0.329, 0.581, 0.59, 48, 1, true),
+      new T.MeshBasicMaterial({
+        color: i.color,
+        transparent: true,
+        opacity: 0.56,
+      }),
+    );
+    shadeMesh.position.y = 2.624;
+    b.group.add(shadeMesh);
+  }
+  if (i.kind === "lights") {
+    const bulbs = new T.InstancedMesh(
+      new T.SphereGeometry(0.053, 12, 8),
+      new T.MeshBasicMaterial({ color: "#fff6bf" }),
+      20,
+    );
+    for (let k = 0; k < 20; k++) {
+      const t = ((k % 10) + 0.5) / 10;
+      bulbs.setMatrixAt(
+        k,
+        new T.Matrix4().makeTranslation(
+          -3.6 + (k + 0.5) * 0.36,
+          2.04 * (t - 0.5) ** 2 - 0.03,
+          0.081,
+        ),
+      );
+    }
+    b.group.add(bulbs);
+  }
+  if (!spec.wall && i.kind !== "rug") {
+    b.haze("#321704", 0, 0.048, 0, spec.w * 1.56, spec.d * 1.52, 0.65);
+    b.haze("#401b08", 0, 0.049, 0, spec.w * 1.04, spec.d * 1.07, 0.58);
+  }
+  return b.finish();
+}

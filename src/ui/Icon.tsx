@@ -1,0 +1,73 @@
+const paths = {
+  room: "M12 2 2 7.4v9.2L12 22l10-5.4V7.4L12 2Zm0 20V12L2 7.4M12 12l10-4.6M7 5l10 5",
+  books: "M3 4h4v16H3zM10 4h3v16h-3zM15.5 5l3.3-.8 3.6 14.9-3.3.8zM4 8h2m5 8h1",
+  grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  list: "M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11",
+  search: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5",
+  filters:
+    "M3 7h3m4 0h11M3 17h10m4 0h4M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm7 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
+  stats: "M4.5 19.5v-7m7.5 7.5V4.5m7.5 15v-11",
+  settings:
+    "M9.4 4 10 2h4l.6 2 2 1.2 2.3-.4 2 3.5-1.7 1.9v3.6l1.7 1.9-2 3.5-2.3-.4-2 1.2-.6 2h-4l-.6-2-2-1.2-2.3.4-2-3.5 1.7-1.9v-3.6L3.1 8.3l2-3.5 2.3.4L9.4 4ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z",
+  plus: "M5 12h14M12 5v14",
+  minus: "M5 12h14",
+  down: "m6 9 6 6 6-6",
+  edit: "m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5",
+  camera:
+    "M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm13 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z",
+  reset:
+    "M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
+  moon: "M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z",
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 2.8c-1 .6-1 1-1 2.2m0 3v.2",
+  close: "M6 6l12 12M6 18 18 6",
+  undo: "m8 4-6 6 6 6M2 10h12a7 7 0 0 1 7 7v2",
+  redo: "m16 4 6 6-6 6m6-6H10a7 7 0 0 0-7 7v2",
+  heart:
+    "M12 21S2 15 2 8a5.6 5.6 0 0 1 10-3 5.6 5.6 0 0 1 10 3c0 7-10 13-10 13Z",
+  rotate: "M21 4v6h-6m6 0a9 9 0 1 0-2 8",
+  trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
+  copy: "M9 9h12v12H9zM6 15H3V3h12v3",
+  arrow: "M4 12h16m-7-7 7 7-7 7",
+};
+export type Glyph = keyof typeof paths;
+export function Icon({ name, size = 20 }: { name: Glyph; size?: number }) {
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={name === "stats" ? 2.6 : 1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+export function Btn({
+  name,
+  title,
+  click,
+  disabled = false,
+}: {
+  name: Glyph;
+  title: string;
+  click: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={title}
+      title={title}
+      disabled={disabled}
+      onClick={click}
+    >
+      <Icon name={name} />
+    </button>
+  );
+}
