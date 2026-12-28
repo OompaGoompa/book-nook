@@ -1,0 +1,153 @@
+#if __has_include(<UIKit/UIKit.h>)
+#import <UIKit/UIKit.h>
+#import <WebKit/WebKit.h>
+#else
+#import "PublicAPI.h"
+#endif
+
+@interface NookApp : UIResponder <UIApplicationDelegate>
+@end
+@implementation NookApp
+@end
+
+@interface NookScene : UIResponder <UIWindowSceneDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandlerWithReply>
+@property(nonatomic,strong) UIWindow *window;
+@property(nonatomic,strong) NSURL *home;
+@property(nonatomic,strong) WKWebView *web;
+@property(nonatomic,strong) UILabel *status;
+@property(nonatomic) NSInteger restarts;
+@end
+
+@implementation NookScene
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session
+        options:(UISceneConnectionOptions *)options {
+    UIWindow *window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+    self.window = window;
+    UIViewController *root = [[UIViewController alloc] init];
+    window.rootViewController = root;
+    root.view.backgroundColor = [UIColor colorWithRed:1 green:0.988 blue:0.961 alpha:1];
+    self.status = [[UILabel alloc] init];
+    self.status.frame = root.view.bounds;
+    self.status.autoresizingMask = 18;
+    self.status.textAlignment = 1;
+    self.status.numberOfLines = 0;
+    self.status.text = @"Book Nook\nOpening your library…";
+    [root.view addSubview:self.status];
+    [window makeKeyAndVisible];
+    [self performSelector:@selector(startLibrary) withObject:nil afterDelay:0.1];
+}
+- (void)startLibrary {
+    UIView *container = self.window.rootViewController.view;
+    if (!container || self.web) return;
+    WKWebViewConfiguration *config = [[WKWebViewConfiguration alloc] init];
+    [config.userContentController addScriptMessageHandlerWithReply:self
+        contentWorld:[WKContentWorld pageWorld] name:@"bookNook"];
+    WKWebView *web = [[WKWebView alloc] initWithFrame:container.bounds configuration:config];
+    self.web = web;
+    web.autoresizingMask = 18;
+    web.UIDelegate = self;
+    web.navigationDelegate = self;
+    web.scrollView.contentInsetAdjustmentBehavior = 2;
+    web.scrollView.bounces = NO;
+    web.opaque = NO;
+    web.backgroundColor = [UIColor colorWithRed:1 green:0.988 blue:0.961 alpha:1];
+    [container addSubview:web];
+    NSURL *files = [[[NSBundle mainBundle] resourceURL] URLByAppendingPathComponent:@"Library" isDirectory:YES];
+    self.home = [files URLByAppendingPathComponent:@"index.html"];
+    [web loadFileURL:self.home allowingReadAccessToURL:files];
+}
+
+- (void)webView:(WKWebView *)web decidePolicyForNavigationAction:(WKNavigationAction *)action
+        decisionHandler:(void (^)(WKNavigationActionPolicy))reply {
+    NSURL *url = action.request.URL;
+    reply(url.isFileURL && [url.path isEqualToString:self.home.path] ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+}
+- (void)showError:(NSString *)message {
+    self.status.text = message;
+    [self.web removeFromSuperview];
+}
+- (void)webView:(WKWebView *)web didFailProvisionalNavigation:(WKNavigation *)nav withError:(NSError *)error {
+    [self showError:@"Book Nook · BN2-A\nCould not open the bundled library."];
+}
+- (void)webView:(WKWebView *)web didFailNavigation:(WKNavigation *)nav withError:(NSError *)error {
+    [self showError:@"Book Nook · BN2-B\nLibrary loading was interrupted."];
+}
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)web {
+    self.restarts += 1;
+    if (self.restarts == 1) [web reload];
+    else [self showError:@"Book Nook · BN2-C\nThe library process stopped twice."];
+}
+
+// WebKit forwards JavaScript confirmation dialogs to the host.
+- (void)webView:(WKWebView *)web runJavaScriptConfirmPanelWithMessage:(NSString *)message
+        initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(BOOL))done {
+    UIViewController *root = self.window.rootViewController;
+    if (root.presentedViewController) { done(NO); return; }
+    UIAlertController *dialog = [UIAlertController alertControllerWithTitle:@"Book Nook" message:message preferredStyle:1];
+    [dialog addAction:[UIAlertAction actionWithTitle:@"Cancel" style:1 handler:^(UIAlertAction *a) {done(NO);}]];
+    [dialog addAction:[UIAlertAction actionWithTitle:@"Continue" style:0 handler:^(UIAlertAction *a) {done(YES);}]];
+    [root presentViewController:dialog animated:YES completion:nil];
+}
+- (void)webView:(WKWebView *)web runJavaScriptAlertPanelWithMessage:(NSString *)message
+        initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(void))done {
+    UIViewController *root = self.window.rootViewController;
+    if (root.presentedViewController) { done(); return; }
+    UIAlertController *dialog = [UIAlertController alertControllerWithTitle:@"Book Nook" message:message preferredStyle:1];
+    [dialog addAction:[UIAlertAction actionWithTitle:@"OK" style:0 handler:^(UIAlertAction *a) {done();}]];
+    [root presentViewController:dialog animated:YES completion:nil];
+}
+
+- (void)userContentController:(WKUserContentController *)controller
+        didReceiveScriptMessage:(WKScriptMessage *)message
+        replyHandler:(void (^)(id, NSString *))reply {
+    if (!message.frameInfo.isMainFrame || ![message.body isKindOfClass:[NSDictionary class]]) {
+        reply(nil, @"Unexpected request"); return;
+    }
+    NSString *command = [message.body objectForKey:@"command"];
+    NSString *value = [message.body objectForKey:@"value"];
+    if (![command isKindOfClass:[NSString class]] || ![value isKindOfClass:[NSString class]]) {
+        reply(nil, @"Invalid request"); return;
+    }
+    if ([command isEqualToString:@"startup"]) {
+        reply(self.restarts ? @"books" : @"room", nil); return;
+    }
+    NSURL *folder = [NSURL fileURLWithPath:NSHomeDirectory() isDirectory:YES];
+    NSURL *library = [[folder URLByAppendingPathComponent:@"Documents" isDirectory:YES] URLByAppendingPathComponent:@"library.json"];
+    if ([command isEqualToString:@"read"]) {
+        if (![[NSFileManager defaultManager] fileExistsAtPath:library.path]) {
+            reply([NSNull null], nil); return;
+        }
+        NSString *text = [NSString stringWithContentsOfURL:library encoding:4 error:0];
+        reply(text, text ? nil : @"Could not read the library"); return;
+    }
+    if ([command isEqualToString:@"write"]) {
+        BOOL ok = [value writeToURL:library atomically:YES encoding:4 error:0];
+        reply([NSNull null], ok ? nil : @"Could not save the library"); return;
+    }
+    BOOL photo = [command isEqualToString:@"photo"];
+    if (!photo && ![command isEqualToString:@"export"]) {
+        reply(nil, @"Unknown action"); return;
+    }
+    NSURL *dir = [NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES];
+    NSURL *output = [dir URLByAppendingPathComponent:photo ? @"Book-Nook.png" : @"Book-Nook.json"];
+    NSData *data = photo ? [[NSData alloc] initWithBase64EncodedString:value options:0] : [value dataUsingEncoding:4];
+    UIViewController *root = self.window.rootViewController;
+    if (root.presentedViewController || ![data writeToURL:output atomically:YES]) {
+        reply(nil, @"Could not export"); return;
+    }
+    UIActivityViewController *sheet = [[UIActivityViewController alloc] initWithActivityItems:@[output] applicationActivities:nil];
+    [root presentViewController:sheet animated:YES completion:nil];
+    reply([NSNull null],nil);
+}
+
+- (void)sceneDidDisconnect:(UIScene *)scene {
+    WKWebView *web = self.web;
+    [web.configuration.userContentController removeScriptMessageHandlerForName:@"bookNook" contentWorld:[WKContentWorld pageWorld]];
+    self.web = nil;
+    self.window = nil;
+}
+@end
+
+int main(int argc, char **argv) {
+    @autoreleasepool { return UIApplicationMain(argc, argv, nil, @"NookApp"); }
+}

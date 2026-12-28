@@ -1,0 +1,21 @@
+# Book Nook on iPhone
+
+The build writes **Book-Nook-1.2.0-Unsigned.ipa** to the project root. Git excludes generated IPA files. This is an ARM64 iPhone application for iOS 17.4 or later. It needs an Apple signature and provisioning for your device before it can run. A signing and sideloading tool such as [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) can handle this with your own account. Keep the bundle ID and signing account consistent for updates.
+
+The application embeds the complete local UI and 3D renderer in a UIKit scene using WKWebView. It launches from the installed bundle without a server. Online catalog and cover lookups need internet access. The iPhone host writes a versioned JSON library to the app container's Documents directory and uses the iOS share sheet for PNG screenshots and JSON exports. User-selected photos and Files imports use WebKit's system picker.
+
+Safari and the installed app have separate storage. Use Settings → Export library in the source copy, save the JSON in Files, then import it through Settings on the phone. Export before deleting or reinstalling the app. A restore replaces the destination collection.
+
+## Rebuild
+
+After installing the main project's dependencies, install Pillow in a Python 3 environment and provide a Zig 0.13.0 executable for Clang. Set LD64_LLD to the path of LLVM ld64.lld or rust-lld. The builder checks segment alignment, space for signing, and chained fixups. The old internal linker produced zero header padding on build 1. Run these commands from the repository root.
+
+```sh
+python -m pip install Pillow
+python ios/package.py --zig /path/to/zig
+python ios/package.py --verify-only
+```
+
+The Python builder compiles BookNook.m, links against public iOS framework names using generated text stubs, builds the web assets with Vite, and writes the IPA. PublicAPI.h contains declarations for compilation on hosts without Apple SDK headers. Only system libraries are loaded on the phone. No Apple credentials, provisioning profile or certificate is bundled.
+
+Run the regular Playwright suite after building the IPA and web app. tests/iphone.spec.ts opens the bundled files with a simulated message handler. For a device release, sign the app, test a fresh installation, relaunch in airplane mode, import a photo, save a screenshot and restore a JSON export from Files.

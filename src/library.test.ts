@@ -1,3 +1,4 @@
+import { displayCase, fitCase, gesturePage } from "./shelfView";
 import { test, expect } from "vitest";
 import { initial, newRoom, piece } from "./sample";
 import { updateBooks, blank, migrate } from "./model";
@@ -99,4 +100,37 @@ test("Goodreads parses quoted commas, notes and combined filters", () => {
     { genre: "Travel" },
   ])
     expect(matches(b, f)).toBe(false);
+});
+test("browsing a case preserves the saved poses and fits the viewport", () => {
+  const d = initial(),
+    slots = [...arrange(d.rooms[0], d.books).values()];
+  const saved = JSON.stringify(slots);
+  const original = slots[0].shelf;
+  const { item, list } = displayCase(original, slots, {
+    id: original.id,
+    page: 1,
+    covers: true,
+  });
+  expect(list.map((s) => s.book.id)).toEqual(
+    slots.slice(9, 18).map((s) => s.book.id),
+  );
+  expect(list.every((s) => s.pose === "Facing out" && s.shelf === item)).toBe(
+    true,
+  );
+  for (const [width, height] of [
+    [320, 332],
+    [390, 580],
+    [1024, 600],
+  ]) {
+    const scale = fitCase(item, width, height);
+    expect(scale * item.width).toBeLessThan(width);
+    expect(scale * item.height).toBeLessThan(height);
+  }
+  expect(JSON.stringify(slots)).toEqual(saved);
+});
+test("cover swipes ignore a shaky tap or a mostly vertical pull", () => {
+  expect(gesturePage(-119, 24)).toBe(1);
+  expect(gesturePage(61, 16)).toBe(-1);
+  expect(gesturePage(-7, 4)).toBe(0);
+  expect(gesturePage(-51, 109)).toBe(0);
 });

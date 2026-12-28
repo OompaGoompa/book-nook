@@ -20,8 +20,13 @@ import { download } from "./providers";
 import { Search } from "./ui/Search";
 import { Preferences } from "./ui/Preferences";
 import { matches } from "./filters";
+import { recovery } from "./platform";
+import { displayCase, pageSize, type ShelfView } from "./shelfView";
+import { BookRail, ShelfBar, PullHandle } from "./ui/Shelves";
 import type { Filters } from "./model";
 import "./style.css";
+import "./ui/shelf.css";
+import "./ui/nook.css";
 function App() {
   const { data, error } = useStore();
   return (
@@ -42,7 +47,7 @@ function App() {
 function Workspace({ data: d }: { data: Library }) {
   const room = activeRoom(d),
     books = d.books;
-  const [tab, setTab] = useState("Room"),
+  const [tab, setTab] = useState(recovery ? "Books" : "Room"),
     [modal, show] = useState(""),
     [selected, select] = useState<string>(),
     [editing, toggle] = useState(false),
@@ -56,12 +61,18 @@ function Workspace({ data: d }: { data: Library }) {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => info(""), 3600);
   };
+  const [inspection, inspect] = useState<{ id?: string; zoomed: boolean }>({
+    zoomed: false,
+  });
+  const watched = books.find((b) => b.id === inspection.id);
   const [filters, filter] = useState<Filters>({});
+  const [shelf, setShelf] = useState<ShelfView>();
+  const [lens, setLens] = useState<{ amount: number }>({ amount: 0 });
   function set(f: Filters) {
     filter(f);
-    if (view.action === "find") look({ action: "home" });
   }
   useEffect(() => {
+    setShelf(undefined);
     look({ action: "home" });
   }, [room.id, editing]);
   const filtered = useMemo(
@@ -78,13 +89,84 @@ function Workspace({ data: d }: { data: Library }) {
   const slots = useMemo(() => arrange(room, books), [room, books]);
   const b = books.find((o) => o.id === selected);
   const shelves = room.items.filter((i) => onShelf(i.kind));
+  const active = shelves.find((i) => i.id === shelf?.id);
+  const onDisplay = useMemo(
+    () => [...slots.values()].filter((s) => !matched || matched.has(s.book.id)),
+    [slots, matched],
+  );
+  const rail = useMemo(
+    () =>
+      onDisplay
+        .map((s) => s.book)
+        .sort((a, b) => Number(!!b.cover) - Number(!!a.cover))
+        .slice(0, 16),
+    [onDisplay],
+  );
+  const inCase = useMemo(
+    () => onDisplay.filter((s) => s.shelf.id === active?.id),
+    [onDisplay, active],
+  );
+  const pages = Math.max(1, Math.ceil(inCase.length / pageSize));
+  const viewing =
+    tab === "Room" && !editing && shelf && active ? shelf : undefined;
+  const display = useMemo(() => {
+    if (!viewing || !active) return;
+    const books = viewing.covers
+      ? inCase
+      : [...slots.values()].filter((s) => s.shelf.id === active.id);
+    return displayCase(active, books, {
+      ...viewing,
+      page: Math.min(viewing.page, pages - 1),
+    });
+  }, [viewing, active, inCase, slots, pages]);
+  function browse(
+    id = onDisplay[0]?.shelf.id || shelves[0]?.id,
+    focus?: string,
+  ) {
+    if (!id) return;
+    close();
+    info("");
+    setShelf({ id, covers: !focus, page: 0, focus });
+  }
+  function leaveShelf() {
+    setShelf(undefined);
+    look({ action: "home" });
+  }
+  function turn(direction: number) {
+    if (viewing)
+      setShelf({
+        ...viewing,
+        page: Math.min(pages - 1, Math.max(0, viewing.page + direction)),
+      });
+  }
   const close = () => {
     select(undefined);
     show("");
   };
   function store(book: Book) {
-    if (b) save({ ...d, books: books.map((o) => (o === b ? book : o)) });
-    else {
+    if (b) {
+      const nextBooks = books.map((o) => (o === b ? book : o));
+      const rooms = d.rooms.map((r) => {
+        if (!book.cover || b.cover === book.cover) return r;
+        const proposed = {
+          ...r,
+          order: r.order.map((p) =>
+            p.id === book.id ? { ...p, pose: "Facing out" as const } : p,
+          ),
+        };
+        const before = arrange(r, books),
+          after = arrange(proposed, nextBooks);
+        return after.has(book.id) &&
+          [...before.keys()].every((k) => after.has(k))
+          ? proposed
+          : r;
+      });
+      save(
+        { ...d, books: nextBooks, rooms },
+        rooms.some((r, i) => r !== d.rooms[i]) ? "layout" : "keep",
+      );
+    } else {
+      setShelf(undefined);
       set({});
       look({ action: "home" });
       const next = updateBooks(d, [...books, book]);
@@ -140,6 +222,7 @@ function Workspace({ data: d }: { data: Library }) {
     function key(e: KeyboardEvent) {
       if (modal && modal !== "details") return;
       if (e.key === "Escape") {
+        if (!modal && viewing) leaveShelf();
         close();
         toggle(false);
       }
@@ -150,13 +233,22 @@ function Workspace({ data: d }: { data: Library }) {
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [modal, editing]);
+  }, [modal, editing, viewing]);
   const currentPose = room.order.find((p) => p.id === selected);
   const open = (id: string) => {
     toggle(false);
     select(id);
     show("details");
   };
+  const sequence = active && viewing ? inCase : onDisplay;
+  const cursor = sequence.findIndex((s) => s.book.id === selected);
+  const reading = modal === "details" && tab === "Room" && cursor >= 0;
+  function flip(n: number) {
+    if (!sequence[cursor + n]) return;
+    if (viewing?.covers)
+      setShelf({ ...viewing, page: Math.floor((cursor + n) / pageSize) });
+    select(sequence[cursor + n].book.id);
+  }
   return (
     <main>
       <nav>
@@ -172,6 +264,7 @@ function Workspace({ data: d }: { data: Library }) {
               onClick={() => {
                 setTab(t);
                 toggle(false);
+                setShelf(undefined);
                 close();
                 look({ action: "home" });
               }}
@@ -204,14 +297,35 @@ function Workspace({ data: d }: { data: Library }) {
       <section
         className={
           "stage " +
+          (tab === "Room" && inspection.zoomed && !editing
+            ? " close-look "
+            : "") +
+          (tab === "Room" && !viewing
+            ? " " + room.light.toLowerCase() + " "
+            : "") +
           (editing ? "editing" : "") +
-          (tab === "Books" ? " browsing" : "")
+          (tab === "Books" ? " browsing" : "") +
+          (viewing ? " focused" : "") +
+          (reading ? " reading" : "") +
+          (shelves.length && !editing && !viewing && tab === "Room"
+            ? " furnished"
+            : "")
         }
       >
         {tab === "Room" && (
           <div className="canvas">
             <Scene
+              watching={inspection.id}
+              snap={snap}
+              inspect={(id, zoomed) => inspect({ id, zoomed })}
               covers={() => show("covers")}
+              display={display}
+              shelfView={viewing}
+              browse={browse}
+              lens={lens}
+              turn={turn}
+              flip={flip}
+              dismiss={close}
               {...{
                 room,
                 slots,
@@ -223,7 +337,12 @@ function Workspace({ data: d }: { data: Library }) {
                 open,
                 chosen,
               }}
-              pick={(i) => pick(i.id)}
+              pick={(i) => {
+                close();
+                pick(i.id);
+                toggle(true);
+                document.querySelector(".editor")?.scrollTo(0, 0);
+              }}
               move={(i, x, z) => {
                 const next = place(room, { ...i, x, z }, snap);
                 pick(i.id);
@@ -234,10 +353,41 @@ function Workspace({ data: d }: { data: Library }) {
             />
           </div>
         )}
-        {!editing && (
+        {viewing && (
+          <ShelfBar
+            name={room.name}
+            view={{ ...viewing, page: Math.min(viewing.page, pages - 1) }}
+            count={inCase.length}
+            pages={pages}
+            shelves={shelves}
+            change={setShelf}
+            exit={leaveShelf}
+            turn={turn}
+            zoom={(amount) => setLens({ amount })}
+          />
+        )}
+        {tab === "Room" &&
+          !editing &&
+          inspection.zoomed &&
+          watched &&
+          !viewing?.covers && (
+            <button
+              className="now-looking"
+              aria-label={"Open centered book " + watched.title}
+              onClick={() => open(watched.id)}
+            >
+              <Cover book={watched} />
+              <span>
+                <strong>{watched.title}</strong>
+                <small>{watched.author}</small>
+              </span>
+              <Icon name="arrow" />
+            </button>
+          )}
+        {!editing && !viewing && (
           <div className="heading">
             <button className="title" onClick={() => show("rooms")}>
-              {tab === "Room" ? room.name : "My books"}
+              <span>{tab === "Room" ? room.name : "My books"}</span>
               <Icon name="down" />
             </button>
             <small>
@@ -262,7 +412,7 @@ function Workspace({ data: d }: { data: Library }) {
             )}
           </div>
         )}
-        {!editing && (
+        {!editing && !viewing && (
           <Search
             d={d}
             filters={filters}
@@ -274,12 +424,26 @@ function Workspace({ data: d }: { data: Library }) {
             find={(id) => {
               setTab("Room");
               close();
-              look({ action: "find", target: id });
+              browse(slots.get(id)?.shelf.id, id);
             }}
           />
         )}
-        {tab === "Room" && (
+        {tab === "Room" && !viewing && (
           <>
+            {!editing && !!shelves.length && (
+              <>
+                <button
+                  className={"shelf-open card" + (!rail.length ? " empty" : "")}
+                  onClick={() => browse()}
+                >
+                  <Icon name="books" />
+                  Browse shelf
+                </button>
+                {!!rail.length && (
+                  <BookRail books={rail} open={open} browse={() => browse()} />
+                )}
+              </>
+            )}
             <div className="tools card">
               <Btn
                 title="Zoom out"
@@ -320,6 +484,19 @@ function Workspace({ data: d }: { data: Library }) {
                   {room.light}
                   <Icon name="down" size={15} />
                 </button>
+                {inspection.zoomed && shelves.length > 0 && (
+                  <button
+                    className="inspect-shelf"
+                    aria-label="View shelf"
+                    onClick={() =>
+                      browse(
+                        watched ? slots.get(watched.id)?.shelf.id : undefined,
+                      )
+                    }
+                  >
+                    <Icon name="books" />
+                  </button>
+                )}
                 <div className="help card">
                   <Btn name="help" title="Help" click={() => show("help")} />
                 </div>
@@ -363,7 +540,32 @@ function Workspace({ data: d }: { data: Library }) {
         />
       )}
       {modal === "details" && b && currentPose && (
-        <aside className="detail card" role="region" aria-label="Book details">
+        <aside
+          key={b.id}
+          className="detail card"
+          role="region"
+          aria-label="Book details"
+        >
+          <PullHandle close={close} />
+          {reading && (
+            <div className="book-turn">
+              <Btn
+                name="back"
+                title="Previous book"
+                click={() => flip(-1)}
+                disabled={cursor === 0}
+              />
+              <span>
+                {cursor + 1} / {sequence.length}
+              </span>
+              <Btn
+                name="arrow"
+                title="Next book"
+                click={() => flip(1)}
+                disabled={cursor === sequence.length - 1}
+              />
+            </div>
+          )}
           <header>
             <h2>{b.title}</h2>
             <Btn name="close" title="Close" click={close} />
@@ -480,5 +682,9 @@ function Workspace({ data: d }: { data: Library }) {
 }
 createRoot(document.getElementById("root")!).render(<App />);
 boot();
-if (import.meta.env.PROD && "serviceWorker" in navigator)
+if (
+  import.meta.env.PROD &&
+  import.meta.env.MODE !== "ios" &&
+  "serviceWorker" in navigator
+)
   navigator.serviceWorker.register("./sw.js");

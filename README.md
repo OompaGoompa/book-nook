@@ -1,8 +1,32 @@
 # Book Nook
 
-A private 3D reading room for the web. Read your shelves by spine or jacket, look up real covers and arrange a library that stays in your browser. No sign-in, backend or API key.
+A private 3D reading room for the web and iPhone. Read your shelves by spine or jacket, look up real covers and arrange a library that stays on your device. No sign-in, backend or API key.
+
+[Run locally](#run-locally) · [Pick a roadmap task](ROADMAP.md) · [Make a first contribution](CONTRIBUTING.md) · [Build for iPhone](ios/README.md)
 
 ![A room with wood floors, a sage wall, a shelf of books, a sleeping cat and a window](docs/screenshots/room.png)
+
+## iPhone
+
+Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+
+### Browsing on a phone
+
+In the room, spread two fingers over the object you want to see. Slide one finger to pan while zoomed in. A gold line and a tappable title card identify the book nearest the center. Pinch back out or tap **Reset camera** to turn the room again.
+
+Tap **Browse shelf** or the wood of a bookcase. **Covers** opens a straight-on, steady view with up to nine jackets at once. Swipe sideways to turn the page. Tap a cover to bring it close, swipe between books or pull down to return. The strip under the room gives priority to books with saved images.
+
+Choose **As arranged** for your original rows and stacks. Pinch to zoom, drag to pan, and tap **Fit shelf** to center the entire case. Hold a book for a moment until its label appears before dragging it to move it. Both views preserve the room layout while browsing. **← Room** returns to free orbit.
+
+<img src="docs/screenshots/shelf.png" alt="Cover browsing on a phone" width="240"> <img src="docs/screenshots/book.png" alt="Book detail sheet" width="240"> <img src="docs/screenshots/as-arranged.png" alt="Front view of the original bookshelf" width="240">
+
+### Make the room yours
+
+Tap a plant, chair or other furnishing to open its controls. Drag to move or use the arrows for small steps. Tap a style to swap pieces. A larger replacement may be scaled down or moved nearby to fit. Use the swatches for color, the size controls for scale, or More options for precise changes. **Edit room → Objects** also lets you select an existing piece by name or add a new one. **Edit room → Room** has wallpaper, curtains, lighting and themes that coordinate seating and rug colors.
+
+**Edit room → Reset furniture** asks for confirmation before replacing furniture and decorations in this room. This removes imported decorations too. It keeps the books, bookcases, shelf positions, room name, walls, floor, curtains and lighting. If a custom bookcase blocks a starter piece the app tries another position or reports the skipped item. Use Undo to reverse the reset before reloading.
+
+<img src="docs/screenshots/immersive.png" alt="Zoomed room with the centered book title" width="240"> <img src="docs/screenshots/sofa.png" alt="Choosing seating and upholstery" width="240"> <img src="docs/screenshots/midnight.png" alt="Moonlight wallpaper, stars and coordinated furnishings" width="240">
 
 ## Run locally
 
@@ -22,8 +46,8 @@ For a built copy on Windows, run `pnpm build` once, then double-click **Open Boo
 1. Explore the furnished room and 72 sample books. **Settings → Remove sample books** leaves your own entries and furniture in place. The same menu can reload samples.
 2. Choose **Add book**. Search by title, author or ISBN. Hit **Add** on a result to save it immediately with its available cover, or tap the title to review the metadata first. **Enter manually** works offline.
 3. Tap a spine, then its large jacket or **Change cover**. Pick an edition, paste an image, drag in a file, choose a photo, or paste a public HTTPS image URL and press **Find**. Remote servers must permit browser downloads. If one refuses, use a local image. **Use a generated cover** restores the illustrated version. Images are resized locally and saved with the book.
-4. In book details, change the pose or choose a row. Drag a book onto a different row or before another book. Rows count from the bottom. If space runs out, titles stay in **Books**. Add a bookcase or increase its capacity. To sort a case, select it in **Edit room**.
-5. Drag to orbit, right-drag to pan, and scroll to zoom. Use one finger to orbit and two to pan or pinch. Tap the focus icon beside a search result to fly to it. Reset the camera to see the room again. Search, filters and presets carry between Room and Books.
+4. In book details, change the pose or choose a row. On touchscreens, hold before dragging. Drag a book onto a different row or before another book. Rows count from the bottom. If space runs out, titles stay in **Books**. Add a bookcase or increase its capacity. To sort a case, select it in **Edit room**.
+5. Drag to orbit, right-drag to pan, and scroll to zoom. On touchscreens, turn the room when zoomed out and pan with one finger when zoomed in. Tap the focus icon beside a search result to fly to it. Reset the camera to see the room again. Search, filters and presets carry between Room and Books.
 6. In **Edit room**, drag objects or use their position fields. Number edits apply on Enter or leaving the field. Choose an object from the selector if it is hard to reach. Small props snap onto furniture tops. Removing a surface removes its props too. Use Undo or Redo, Ctrl/Cmd+Z or Ctrl/Cmd+Shift+Z for layout changes. Choose the room name to create, duplicate or switch layouts.
 
 <img src="docs/screenshots/phone.png" alt="Book Nook at a 390 pixel phone width" width="260"> <img src="docs/screenshots/night.png" alt="Night lighting" width="560">
@@ -41,11 +65,12 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+node ios/web.mjs
 pnpm exec playwright install chromium
 pnpm e2e
 ```
 
-Set the environment variable `EDGE=1` to use an installed Microsoft Edge instead of downloading Chromium. Playwright uses ports 59911 and 59912. Build first for the service worker test. The tests use local image fixtures.
+Set the environment variable `EDGE=1` to use an installed Microsoft Edge instead of downloading Chromium. Playwright uses ports 59911 and 59912. Build first for the service worker test. The tests use local image fixtures. The iPhone web bundle step enables the simulated host test without Apple signing tools. A signed device launch still needs a separate check.
 
 ## Publish a static site
 

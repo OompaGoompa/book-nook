@@ -7,3 +7,12 @@ playwright-report
 docs
 *.local
 *.log
+ios/
+*.ipa
+.env*
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+book-nook*.json
+goodreads_library_export*.csv

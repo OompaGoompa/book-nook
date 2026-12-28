@@ -60,13 +60,11 @@ test("cover lookup, book and placed object survive restore", async ({
   await click("Settings");
   await click("Remove sample books");
   await click("Settings");
-  await p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "backup.json",
-      mimeType: "application/json",
-      buffer: readFileSync(a.path),
-    });
+  await p.locator("input[type=file]").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: readFileSync(a.path),
+  });
   await expect(p.getByText("Library restored")).toBeVisible();
   const b = await exportFile();
   expect(b.data).toEqual(a.data);

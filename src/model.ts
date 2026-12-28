@@ -1,5 +1,10 @@
 import { z } from "zod";
-export const id = () => crypto.randomUUID();
+export function id(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  // Local WebKit pages may expose getRandomValues without randomUUID.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (n) => n.toString(16).padStart(2, "0")).join("");
+}
 export const statuses = ["Read", "Reading", "Want to read"] as const;
 export const poses = ["Upright", "Flat", "Facing out"] as const;
 const str = z.string(),
@@ -77,6 +82,8 @@ const room = z.object({
   id: str,
   name: str,
   wall: str,
+  paper: z.enum(["Plain", "Botanical", "Stars"]).optional(),
+  curtains: str.regex(/^#[a-f0-9]{6}$/i).optional(),
   floor: str,
   light: z.enum(["Morning", "Evening", "Night"]),
   items: item.array(),

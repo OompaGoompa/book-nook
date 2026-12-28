@@ -1,10 +1,14 @@
 import Dexie from "dexie";
 import { create } from "zustand";
 import { initial } from "./sample";
+import { iphone, phoneStorage } from "./platform";
 import { migrate, type Library, type Room } from "./model";
-const db = new Dexie("BookNook");
-db.version(1).stores({ libraries: "" });
-const table = db.table<Library, string>("libraries");
+function webStorage() {
+  const db = new Dexie("BookNook");
+  db.version(1).stores({ libraries: "" });
+  return db.table<Library, string>("libraries");
+}
+const table = iphone ? phoneStorage : webStorage();
 type History = { rooms: Room[]; active: string };
 interface State {
   data: Library | null;
@@ -46,14 +50,12 @@ export function save(
         ? { undo: [], redo: [] }
         : {};
   useStore.setState({ data, ...history });
-  table
-    .put(data, "current")
-    .catch(() =>
-      useStore.setState({
-        error:
-          "Could not save changes. Export a backup before leaving and check available storage.",
-      }),
-    );
+  table.put(data, "current").catch(() =>
+    useStore.setState({
+      error:
+        "Could not save changes. Export a backup before leaving and check available storage.",
+    }),
+  );
 }
 const snapshot = ({ rooms, active }: Library) => ({ rooms, active });
 export function edit(room: Room) {

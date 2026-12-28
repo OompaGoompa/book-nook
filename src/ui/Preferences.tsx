@@ -141,16 +141,25 @@ export function Preferences({
     return (
       <Modal title="Using your library" close={close}>
         <p>
-          Drag the room to orbit. Right-drag or use two fingers to pan. Pinch or
-          scroll to zoom.
+          Drag the whole room to turn it. Pinch over a book to zoom, then slide
+          with one finger. The title card follows the book nearest the center.
+          Tap it to open the book. Reset camera returns to the full room.
         </p>
         <p>
-          Tap a spine to read its details or change its cover. Drag onto another
-          row to move it. You can also use the Shelf menu in book details.
+          Choose Browse shelf to see nine covers at once. Swipe left or right
+          for more. Tap a book to see it up close, swipe to the next book, or
+          pull down to put it back. Tap its jacket to change the cover.
         </p>
         <p>
-          Choose Edit room to move objects. With snapping on, small items can
-          sit on a table or bookcase. Use Ctrl+Z to undo.
+          As arranged shows your own rows. Pinch to zoom, drag to pan and tap
+          Fit shelf to recenter. Hold a book briefly before dragging it to
+          another row, or use the Shelf menu in book details.
+        </p>
+        <p>
+          Tap furniture to move it or try another style. Edit room → Room
+          changes wallpaper, lighting and colors. Reset furniture asks before
+          replacing decorations and keeps your books and bookcases. Use Undo to
+          go back.
         </p>
         <p>
           The starter collection uses fictional reading data. Remove it in
@@ -206,7 +215,7 @@ export function Preferences({
         Low graphics
       </label>
       <p>
-        Books and rooms are saved in this browser. Back up your collection to
+        Books and rooms are saved on this device. Back up your collection to
         move it to another device.
       </p>
       <button className="primary w-full mb-3" onClick={() => backup(d)}>

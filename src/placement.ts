@@ -1,5 +1,6 @@
 import { type Item, type Room, id, onShelf } from "./model";
 import { registry } from "./scene/models";
+import { newRoom } from "./sample";
 import { world } from "./layout";
 export const spec = (i: Item) =>
   registry[i.kind] ?? {
@@ -54,7 +55,7 @@ export function place(
       i.z = clamp(grid(z), b - 3, 3 - b);
       i.y = 0;
       i.parent = undefined;
-      if (snap) {
+      if (snap || (prior?.parent && item.x === prior.x && item.z === prior.z)) {
         if (i.x - a < -3.72) i.x = a - 4;
         if (i.z - b < -2.72) i.z = b - 3;
         if (type.small) {
@@ -102,15 +103,17 @@ export function place(
       ) {
         if (
           prior &&
+          prior.kind === i.kind &&
           prior.x === i.x &&
           prior.z === i.z &&
           prior.scale >= i.scale &&
           prior.width >= i.width &&
           prior.height >= i.height &&
           prior.y === i.y &&
-          i.kind === "chair"
+          i.angle === prior.angle
         )
           continue;
+        if ((i.angle || o.angle) && !intersectFootprints(i, o)) continue;
         return;
       }
     }
@@ -155,4 +158,111 @@ export function remove(room: Room, i: Item): Room {
 export function copyItem(i: Item) {
   const [x, , z] = world(i, [0.5, 0, 0.5]);
   return { ...i, id: id(), x, z, parent: undefined };
+}
+// The box check above is conservative when a sofa is diagonal.
+function intersectFootprints(i: Item, o: Item) {
+  const rad = (n: number) => (n * Math.PI) / 180;
+  for (const axis of [i.angle, i.angle + 90, o.angle, o.angle + 90]) {
+    const project = (a: Item) => {
+      const t = rad(a.angle - axis);
+      const w = onShelf(a.kind) ? a.width + 0.15 : spec(a).w;
+      return (
+        (Math.abs(Math.cos(t)) * w + Math.abs(Math.sin(t)) * spec(a).d) *
+        a.scale *
+        0.5
+      );
+    };
+    if (
+      Math.abs(
+        (o.x - i.x) * Math.cos(rad(axis)) - (o.z - i.z) * Math.sin(rad(axis)),
+      ) >=
+      project(o) + project(i) - 0.024
+    )
+      return false;
+  }
+  return true;
+}
+export function swapStyle(room: Room, item: Item, kind: string) {
+  const alt = { ...item, kind };
+  // Prefer staying at the same spot, then look for a nearby free space.
+  for (const ratio of [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]) {
+    const next = place(room, { ...alt, scale: item.scale * ratio }, true);
+    if (next) return next;
+  }
+  for (let radius = 0.25; radius <= 3.5; radius += 0.25) {
+    for (let step = 0; step < 16; step++) {
+      const a = (step * Math.PI) / 8;
+      const next = place(
+        room,
+        {
+          ...alt,
+          x: item.x + Math.cos(a) * radius,
+          z: item.z + Math.sin(a) * radius,
+        },
+        true,
+      );
+      if (next) return next;
+    }
+  }
+}
+export function resetFurniture(room: Room) {
+  const starter = newRoom();
+  const base = starter.items.find((i) => onShelf(i.kind))!;
+  const cases = room.items.filter((i) => onShelf(i.kind));
+  const only = cases[0];
+  if (
+    cases.length === 1 &&
+    only.kind === base.kind &&
+    only.x === base.x &&
+    only.z === base.z &&
+    only.angle === base.angle &&
+    only.scale === base.scale &&
+    only.width === base.width &&
+    only.height === base.height
+  ) {
+    const items = starter.items.map((i) =>
+      i === base ? only : i.parent === base.id ? { ...i, parent: only.id } : i,
+    );
+    return { room: { ...room, items }, skipped: 0 };
+  }
+  let result: Room = { ...room, items: cases };
+  let skipped = 0;
+  for (const original of starter.items) {
+    if (onShelf(original.kind)) continue;
+    let item = original;
+    if (original.parent === base.id) {
+      const s = cases[0];
+      if (!s) {
+        skipped++;
+        continue;
+      }
+      const [x, , z] = world(s, [
+        ((original.x - base.x) * s.width) / base.width,
+        0,
+        0,
+      ]);
+      item = { ...original, parent: s.id, x, z, y: height(s), angle: s.angle };
+    }
+    // Keep the original coordinates, including the starter room's angled seat.
+    const parent =
+      item.parent && result.items.find((o) => o.id === item.parent);
+    if (item.parent && !parent) {
+      skipped++;
+      continue;
+    }
+    const untouched =
+      parent && item.parent !== cases[0]?.id
+        ? { ...item, x: parent.x, y: height(parent), z: parent.z }
+        : item;
+    const probe = place(result, untouched, !!parent);
+    const positioned =
+      probe ?? (!parent ? place(result, untouched, true, true) : undefined);
+    const placed = positioned?.items.at(-1);
+    if (!positioned || (parent && placed?.parent !== item.parent)) {
+      skipped++;
+      continue;
+    }
+    result = positioned;
+  }
+  return { room: result, skipped };
 }

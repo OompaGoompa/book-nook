@@ -1,5 +1,6 @@
+import { illustration } from "./jacket";
 import type { Book } from "./model";
-export function artwork(b: Book, spine = false) {
+export function artwork(b: Book, spine = false, aspect = 0.24) {
   const c = document.createElement("canvas");
   c.width = spine ? 96 : 324;
   c.height = 480;
@@ -15,31 +16,14 @@ export function artwork(b: Book, spine = false) {
   g.textAlign = "center";
   if (spine) {
     for (const y of [18, 26, 420, 451, 459]) g.fillRect(0, y, 96, 4);
-    g.translate(37, 224);
+    g.translate(48, 224);
     g.rotate(Math.PI / 2);
-    g.font = "bold 39px Georgia";
+    g.textBaseline = "middle";
+    g.scale(1, 0.2 / Math.max(0.17, aspect));
+    g.font = "bold 47px Georgia";
     g.fillText(b.title, 0, 0, 360);
   } else {
-    g.strokeRect(12, 12, 300, 456);
-    g.strokeRect(20, 20, 284, 440);
-    g.beginPath();
-    g.arc(162, 279, 64, 0, Math.PI * 2);
-    g.fill();
-    g.save();
-    g.translate(162, 279);
-    for (let i = 0; i < 32; i++) {
-      g.rotate(Math.PI / 16);
-      g.fillRect(-1, 71, 2, i % 2 ? 11 : 22);
-    }
-    g.restore();
-    g.fillStyle = b.color;
-    g.beginPath();
-    g.moveTo(87, 319);
-    g.lineTo(132, 264);
-    g.lineTo(158, 296);
-    g.lineTo(186, 249);
-    g.lineTo(242, 319);
-    g.fill();
+    illustration(g, b, light);
     g.fillStyle = light ? "#392316" : "#fff2cf";
     g.font = "bold 35px Georgia";
     const lines = [""];
@@ -53,7 +37,7 @@ export function artwork(b: Book, spine = false) {
       lines[lines.length - 1] += (lines.at(-1) ? " " : "") + word;
     }
     lines.forEach((s, i) =>
-      g.fillText(s, 162, 116 + (i - (lines.length - 1) / 2) * 37, 254),
+      g.fillText(s, 162, 101 + (i - (lines.length - 1) / 2) * 32, 254),
     );
     g.font = "22px Georgia";
     g.fillText(b.author, 162, 427, 254);

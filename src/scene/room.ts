@@ -1,5 +1,11 @@
 import { builder, landscape, linen, shade, rng, texture } from "./shapes";
-export function shell(wall: string, floor: string, light: string) {
+export function shell(
+  wall: string,
+  floor: string,
+  light: string,
+  paper = "Plain",
+  curtains = "#fff2d6",
+) {
   const { box, tube, line, panel, haze, ball, finish } = builder("wood"),
     rand = rng();
   const wood =
@@ -36,6 +42,68 @@ export function shell(wall: string, floor: string, light: string) {
   }
   box(wall, 0, 2.48, -3.12, 8.36, 5, 0.21, 0.025);
   box(wall, -4.1, 2.48, 0, 0.21, 5, 6.3, 0.025);
+  if (paper !== "Plain") {
+    for (const side of [false, true]) {
+      const print = texture(side ? 768 : 1024, 448, (g) => {
+        g.fillStyle = g.strokeStyle = paper === "Stars" ? "#ffe2a5" : "#fff0c8";
+        g.lineWidth = 1.6;
+        for (let j = 0; j < 11; j++)
+          for (let k = -1; k < 16; k++) {
+            g.save();
+            g.translate(30 + 70 * k + (j % 2) * 35, 24 + j * 46);
+            if (paper === "Stars") {
+              const radius = (j + k) % 3 === 0 ? 13 : 6;
+              g.beginPath();
+              for (let m = 0; m < 4; m++) {
+                g.lineTo(0, -radius);
+                g.lineTo(1.8, -1.8);
+                g.rotate(Math.PI / 2);
+              }
+              g.fill();
+              g.beginPath();
+              g.arc(24, 16, 1.7, 0, Math.PI * 2);
+              g.fill();
+            } else {
+              g.beginPath();
+              g.moveTo(0, 18);
+              g.lineTo(0, -13);
+              g.stroke();
+              for (const dir of [-1, 1])
+                for (let l = 0; l < 2; l++) {
+                  g.beginPath();
+                  g.ellipse(
+                    dir * 6,
+                    9 - 12 * l,
+                    8,
+                    3,
+                    dir * -0.72,
+                    0,
+                    Math.PI * 2,
+                  );
+                  g.fill();
+                }
+              g.beginPath();
+              g.ellipse(0, -14, 3, 6, 0, 0, Math.PI * 2);
+              g.fill();
+            }
+            g.restore();
+          }
+      });
+      const layer = panel(
+        print,
+        side ? -3.988 : 0,
+        3.16,
+        side ? 0 : -3.007,
+        side ? 6.15 : 8.08,
+        3.6,
+        0,
+        side ? Math.PI / 2 : 0,
+        0,
+        paper === "Stars" ? 0.49 : 0.26,
+      );
+      layer.renderOrder = -2;
+    }
+  }
   const board = shade(wall, 0.56);
   for (let i = 0; i < 2; i++) {
     const wallBox = (
@@ -72,7 +140,7 @@ export function shell(wall: string, floor: string, light: string) {
   // Window and pleated drapes
   const z = 0.19;
   panel(
-    landscape(true),
+    landscape(true, light),
     -3.968,
     2.97,
     z,
@@ -80,7 +148,7 @@ export function shell(wall: string, floor: string, light: string) {
     3.1,
     0,
     Math.PI / 2,
-    light === "Night" ? -0.77 : light === "Evening" ? -0.16 : 0.18,
+    light === "Night" ? -0.12 : light === "Evening" ? -0.16 : 0.18,
   );
   for (const s of [-1, 1]) {
     box(linen, -3.88, 2.98, z + s * 1.49, 0.22, 3.27, 0.125, 0.018);
@@ -96,7 +164,7 @@ export function shell(wall: string, floor: string, light: string) {
       const x = -3.56 - 0.076 * Math.cos(j * 2.6),
         a = z + s * (1.14 + j * 0.129);
       line(
-        j % 2 ? "#fbe6bc" : "#fff2d6",
+        j % 2 ? shade(curtains, 0.87) : curtains,
         0.099,
         [x, 4.64, a],
         [x, 4.14, a],

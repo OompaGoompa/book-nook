@@ -29,7 +29,9 @@ const paths = {
   trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
   copy: "M9 9h12v12H9zM6 15H3V3h12v3",
   arrow: "M4 12h16m-7-7 7 7-7 7",
+  back: "M20 12H4m7-7-7 7 7 7",
 };
+import { useRef } from "react";
 export type Glyph = keyof typeof paths;
 export function Icon({ name, size = 20 }: { name: Glyph; size?: number }) {
   return (
@@ -59,13 +61,36 @@ export function Btn({
   click: () => void;
   disabled?: boolean;
 }) {
+  // WebKit may suppress the synthesized click after a fast canvas swipe.
+  // Accept one short touch release, while retaining keyboard and mouse clicks.
+  const touch = useRef<{ id: number; x: number; y: number } | null>(null);
+  const handled = useRef(-Infinity);
   return (
     <button
       type="button"
       aria-label={title}
       title={title}
       disabled={disabled}
-      onClick={click}
+      onPointerDown={(e) => {
+        if (e.pointerType === "touch" && e.isPrimary)
+          touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      }}
+      onPointerCancel={() => (touch.current = null)}
+      onPointerUp={(e) => {
+        const start = touch.current;
+        touch.current = null;
+        if (
+          !disabled &&
+          start?.id === e.pointerId &&
+          Math.hypot(e.clientX - start.x, e.clientY - start.y) < 12
+        ) {
+          handled.current = performance.now();
+          click();
+        }
+      }}
+      onClick={(e) => {
+        if (!e.detail || performance.now() - handled.current > 600) click();
+      }}
     >
       <Icon name={name} />
     </button>

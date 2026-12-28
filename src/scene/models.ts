@@ -73,6 +73,112 @@ const chair: Draw = (b, c) => {
       [0.932, 0.435 + 0.04 * Math.cos(j), 0.642 - j * 0.033],
     );
 };
+function sofa(count: number): Draw {
+  return (b, c) => {
+    const { box, ball, line } = b;
+    const width = count * 0.9 + 0.48;
+    legs(b, width / 2 - 0.23, 0.24, 0.47);
+    box(shade(c, 0.69), 0, 0.33, 0, width, 0.32, 1.33, 0.11);
+    box(c, 0, 0.88, -0.51, width, 1.28, 0.38, 0.18);
+    for (let j = 0; j < count; j++) {
+      const x = (j - (count - 1) / 2) * 0.9;
+      box(shade(c, 1.17), x, 0.56, 0.16, 0.91, 0.32, 1.12, 0.14);
+      box(c, x, 1.08, -0.285, 0.91, 0.95, 0.39, 0.16, 0, 0, -0.14);
+      for (const d of [-1, 1])
+        ball(shade(c, 0.6), x + 0.19 * d, 1.16, -0.096, 0.032);
+      line(
+        shade(c, 1.5),
+        0.012,
+        [x - 0.38, 0.57, 0.71],
+        [x, 0.57, 0.72],
+        [x + 0.38, 0.57, 0.71],
+      );
+    }
+    for (const d of [-1, 1]) {
+      const x = d * (width / 2 - 0.14);
+      box(c, x, 0.7, 0, 0.32, 0.8, 1.44, 0.145);
+      box(shade(c, 1.17), x, 1.025, 0, 0.33, 0.2, 1.42, 0.1);
+      const p = d * (width / 2 - 0.57);
+      box(
+        d === 1 ? "#f3d397" : "#436c60",
+        p,
+        0.997,
+        0.085,
+        0.6,
+        0.6,
+        0.266,
+        0.127,
+        -d * 0.23,
+        0,
+        -0.19,
+      );
+      ball(d === 1 ? "#c89062" : "#abb98c", p, 1, 0.226, 0.045);
+    }
+  };
+}
+const blossom: Draw = ({ tube, hoop, line, ball }, c) => {
+  tube(c, 0, 0.26, 0, 0.31, 0.52, 0.225);
+  hoop(shade(c, 1.25), 0, 0.489, 0, 0.31, 0.033, half);
+  tube(dark, 0, 0.51, 0, 0.286, 0.02);
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4,
+      x = Math.sin(a) * 0.31,
+      z = Math.cos(a) * 0.31,
+      h = 1.55 - (i % 4) * 0.146;
+    line("#40572f", 0.016, [0, 0.46, 0], [x * 0.65, 0.71, z * 0.65], [x, h, z]);
+    ball(
+      i % 2 ? "#70914a" : "#3d6949",
+      x * 0.85,
+      0.77 + (i % 3) * 0.08,
+      z * 0.85,
+      0.087,
+      0.249,
+      0.065,
+      -Math.sin(a) * 0.94,
+      0,
+      Math.cos(a) * 0.94,
+    );
+    for (let j = 0; j < 6; j++)
+      ball(
+        i % 3 ? "#fcead2" : "#ffab99",
+        x + Math.sin(j * 1.047) * 0.077,
+        h + Math.cos(j * 1.047) * 0.077,
+        z,
+        0.065,
+        0.066,
+        0.046,
+      );
+    ball("#efa22d", x, h, z + 0.048, 0.052);
+  }
+};
+const palm: Draw = ({ tube, hoop, line, ball }, c) => {
+  tube(c, 0, 0.308, 0, 0.36, 0.616, 0.252);
+  for (const y of [0.48, 0.54, 0.604])
+    hoop(shade(c, 1.38), 0, y, 0, 0.25 + y * 0.18, 0.018, half);
+  tube(dark, 0, 0.61, 0, 0.32, 0.024);
+  for (let j = 0; j < 3; j++) {
+    const h = 2.03 - j * 0.43,
+      x = [0.08, -0.21, 0.23][j],
+      z = j === 2 ? 0.16 : -0.08;
+    line("#785235", 0.046, [0, 0.5, 0], [x * 0.62, 1, z], [x, h, z]);
+    for (let k = 0; k < 8; k++) {
+      const a = k * 2.4 + j,
+        rad = 0.17 + 0.07 * (k % 2);
+      ball(
+        ["#446f42", "#6b913b", "#2d5d44"][k % 3],
+        x + Math.sin(a) * rad,
+        h + 0.04 + (k % 3) * 0.095,
+        z + Math.cos(a) * rad,
+        0.106,
+        0.319,
+        0.057,
+        -0.99,
+        half - a,
+        0,
+      );
+    }
+  }
+};
 const table: Draw = (b, c) => {
   const { tube, hoop } = b;
   tube(dark, 0, 0.43, 0, 0.088, 0.79, 0.137);
@@ -407,6 +513,40 @@ export const registry: Record<string, Spec> = {
       },
     ]),
   ),
+  sofa: {
+    title: "Sofa",
+    w: 3.21,
+    h: 1.6,
+    d: 1.45,
+    color: "#477468",
+    draw: sofa(3),
+  },
+  loveseat: {
+    title: "Loveseat",
+    w: 2.31,
+    h: 1.6,
+    d: 1.45,
+    color: "#b46460",
+    draw: sofa(2),
+  },
+  palm: {
+    title: "Parlor palm",
+    w: 1.08,
+    h: 2.56,
+    d: 1.04,
+    color: "#c48755",
+    draw: palm,
+    small: true,
+  },
+  flowers: {
+    title: "Daisies",
+    w: 0.88,
+    h: 1.7,
+    d: 0.88,
+    color: "#648b96",
+    draw: blossom,
+    small: true,
+  },
   chair: {
     title: "Armchair",
     w: 1.75,
@@ -572,7 +712,7 @@ export function model(i: Item) {
   const spec = registry[i.kind];
   if (["shelf", "arch", "ladder"].includes(i.kind)) return shelf(i);
   const b = builder(
-    i.kind === "chair"
+    ["chair", "sofa", "loveseat"].includes(i.kind)
       ? "cloth"
       : ["table", "desk", "fire", "frame", "clock"].includes(i.kind)
         ? "wood"

@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { iphone, share } from "./platform";
 import { blank, type Book, type Library } from "./model";
 export type Hit = Partial<Book> & {
   title: string;
@@ -135,12 +136,20 @@ export function goodreads(csv: string): Book[] {
   return list;
 }
 export function download(url: string, name: string) {
+  if (iphone && url.startsWith("data:image/png;base64,")) {
+    void share("photo", url.slice(url.indexOf(",") + 1));
+    return;
+  }
   const a = document.createElement("a");
   a.download = name;
   a.href = url;
   a.click();
 }
 export function backup(data: Library) {
+  if (iphone) {
+    void share("export", JSON.stringify(data));
+    return;
+  }
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(data)], { type: "application/json" }),
   );

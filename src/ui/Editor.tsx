@@ -3,7 +3,14 @@ import { registry } from "../scene/models";
 import { fromFile } from "../scene/custom";
 import { id, onShelf, type Item, type Room, type Book } from "../model";
 import { piece } from "../sample";
-import { copyItem, place, remove, spec } from "../placement";
+import {
+  copyItem,
+  place,
+  remove,
+  spec,
+  swapStyle,
+  resetFurniture,
+} from "../placement";
 import { edit, step, useStore } from "../storage";
 import { Btn, Icon } from "./Icon";
 import { arrange } from "../layout";
@@ -11,6 +18,29 @@ export const themes = [
   { name: "Garden", wall: "#80a99b", floor: "Honey oak", light: "Morning" },
   { name: "Rosewood", wall: "#c69586", floor: "Walnut", light: "Evening" },
   { name: "Moonlight", wall: "#576b87", floor: "Birch", light: "Night" },
+] as const;
+const palettes = [
+  ["Pine", "#356353"],
+  ["Ocean", "#507496"],
+  ["Lavender", "#877099"],
+  ["Rose", "#bf746c"],
+  ["Caramel", "#d19041"],
+  ["Cream", "#ffe4bb"],
+  ["Walnut", "#72402d"],
+  ["Charcoal", "#393539"],
+];
+const options = [
+  ["chair", "loveseat", "sofa"],
+  ["plant", "palm", "flowers", "ivy"],
+  ["table", "desk"],
+  ["shelf", "arch", "ladder"],
+  ["clock", "frame"],
+  ["globe", "candle", "mug", "ends", "cat"],
+];
+const outfits = [
+  ["#80a99b", "#bb722a", "#417766", "#ffedcf", "Botanical"],
+  ["#ca9780", "#8b3f43", "#9f4836", "#efbb87", "Plain"],
+  ["#505779", "#527397", "#67416b", "#8e91bb", "Stars"],
 ] as const;
 export function Editor({
   room: r,
@@ -34,12 +64,31 @@ export function Editor({
   const { undo, redo } = useStore();
   const [mode, set] = useState("Objects");
   const i = r.items.find((o) => o.id === chosen);
+  const styles = options.find((row) => i && row.includes(i.kind));
+  function reset() {
+    if (
+      !window.confirm(
+        "Reset furniture in " +
+          r.name +
+          "? This replaces furniture and decorations, including imported pieces. Your books, bookcases, shelf arrangements and room finishes will stay. You can undo this.",
+      )
+    )
+      return;
+    const result = resetFurniture(r);
+    edit(result.room);
+    pick();
+    notify(
+      result.skipped
+        ? "Furniture reset. " + result.skipped + " pieces could not fit."
+        : "Furniture reset. Your books stayed in place.",
+    );
+  }
   function change(o: Item, auto = false) {
     const next = place(r, o, snap, auto);
     if (next) {
       edit(next);
       pick(o.id);
-      document.querySelector(".editor")?.scrollTo(0, 0);
+      if (auto) document.querySelector(".editor")?.scrollTo(0, 0);
     } else notify("Not enough space. Move an object or reduce its size.");
   }
   function add(kind: string, model?: string) {
@@ -79,52 +128,115 @@ export function Editor({
       ),
     });
   }
+  const restore = (
+    <button className="reset-items" onClick={reset}>
+      <Icon name="undo" size={16} />
+      Reset furniture
+    </button>
+  );
   return (
     <aside className="editor card">
-      <header>
-        <h2>Edit room</h2>
-        <button className="primary" onClick={close}>
-          Done
-        </button>
-      </header>
-      <div className="row">
-        <Btn
-          name="undo"
-          title="Undo"
-          disabled={!undo.length}
-          click={() => step("undo")}
-        />
-        <Btn
-          name="redo"
-          title="Redo"
-          disabled={!redo.length}
-          click={() => step("redo")}
-        />
-        <label>
-          <input type="checkbox" checked={snap} onChange={toggle} /> Snap
-        </label>
-      </div>
-      <div className="row">
-        {["Objects", "Room"].map((k) => (
-          <button
-            key={k}
-            className={mode === k && !i ? "soft" : ""}
-            onClick={() => {
-              pick();
-              set(k);
-            }}
-          >
-            {k}
+      <div className="edit-head">
+        <header>
+          <h2>{i ? spec(i).title : "Edit room"}</h2>
+          <Btn
+            name="undo"
+            title="Undo"
+            disabled={!undo.length}
+            click={() => step("undo")}
+          />
+          <Btn
+            name="redo"
+            title="Redo"
+            disabled={!redo.length}
+            click={() => step("redo")}
+          />
+          <button className="primary" onClick={close}>
+            Done
           </button>
-        ))}
+        </header>
+        <div className="edit-tabs">
+          {["Objects", "Room"].map((k) => (
+            <button
+              key={k}
+              aria-pressed={mode === k && !i}
+              onClick={() => {
+                pick();
+                set(k);
+                document.querySelector(".editor")?.scrollTo(0, 0);
+              }}
+            >
+              {k}
+            </button>
+          ))}
+          <label>
+            <input type="checkbox" checked={snap} onChange={toggle} /> Snap
+          </label>
+          {i && <Btn name="close" title="Deselect" click={() => pick()} />}
+        </div>
       </div>
       {i ? (
-        <>
-          <header>
-            <b>{spec(i).title}</b>
-            <Btn name="close" title="Deselect" click={() => pick()} />
-          </header>
-          <div className="row">
+        <div key={i.id}>
+          {styles && (
+            <div className="variations">
+              {styles.map((kind) => (
+                <button
+                  key={kind}
+                  aria-pressed={kind === i.kind}
+                  onClick={() => {
+                    if (i.kind === kind) return;
+                    const replaced = swapStyle(r, i, kind);
+                    if (!replaced)
+                      return notify("Move the piece to an open area first.");
+                    const styled = replaced.items.find((t) => t.id === i.id)!;
+                    if (styled.scale !== i.scale)
+                      notify("Sized to fit this spot.");
+                    else if (styled.x !== i.x || styled.z !== i.z)
+                      notify("Moved to the nearest free spot.");
+                    edit(replaced);
+                  }}
+                >
+                  {registry[kind].title}
+                </button>
+              ))}
+            </div>
+          )}
+          {!i.model && i.kind !== "lights" && (
+            <div className="swatches" aria-label="Color choices">
+              {palettes.map(([name, color]) => (
+                <button
+                  key={name}
+                  aria-label={name}
+                  aria-pressed={i.color === color}
+                  style={{ background: color }}
+                  onClick={() =>
+                    edit({
+                      ...r,
+                      items: r.items.map((o) =>
+                        i === o ? { ...o, color } : o,
+                      ),
+                    })
+                  }
+                />
+              ))}
+            </div>
+          )}
+          <div className="row size-row">
+            <Btn
+              name="minus"
+              title="Make smaller"
+              disabled={i.scale <= 0.25}
+              click={() =>
+                change({ ...i, scale: Math.max(0.2, i.scale - 0.1) })
+              }
+            />
+            <span>{Math.round(i.scale * 100)}%</span>
+            <Btn
+              name="plus"
+              title="Make larger"
+              disabled={i.scale >= 3}
+              click={() => change({ ...i, scale: i.scale + 0.1 })}
+            />
             {!spec(i).wall && (
               <Btn
                 name="rotate"
@@ -146,88 +258,132 @@ export function Editor({
               }}
             />
           </div>
-          <div className="fields my-3">
-            {(
-              [
-                "x",
-                spec(i).wall ? "y" : "z",
-                "scale",
-                ...(onShelf(i.kind) ? ["width", "height", "rows"] : []),
-              ] as (keyof Item)[]
-            ).map((k) => (
-              <label key={k}>
-                {k}
-                <input
-                  type="number"
-                  step={
-                    k === "rows" ? 1 : k === "scale" ? 0.1 : snap ? 0.25 : 0.05
-                  }
-                  key={String(i[k])}
-                  defaultValue={Number(Number(i[k]).toFixed(2))}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") e.currentTarget.blur();
-                  }}
-                  onBlur={(e) => {
-                    const v = +e.target.value;
-                    if (
-                      v !== Number(Number(i[k]).toFixed(2)) &&
-                      (k === "x" ||
-                        k === "y" ||
-                        k === "z" ||
-                        (v >= (k === "scale" ? 0.2 : 1) &&
-                          v <= (k === "scale" ? 3 : k === "rows" ? 9 : 8) &&
-                          (k !== "rows" || Number.isInteger(v))))
-                    )
-                      change({ ...i, [k]: v });
-                    e.target.value = String(i[k]);
-                  }}
-                />
-              </label>
-            ))}
-            {!i.model && i.kind !== "lights" && (
-              <label>
-                Color
-                <input
-                  type="color"
-                  value={i.color}
-                  onChange={(e) =>
-                    edit({
-                      ...r,
-                      items: r.items.map((o) =>
-                        o === i ? { ...i, color: e.target.value } : o,
-                      ),
+          <p className="edit-tip">
+            Drag in the room to move. Use the arrows for small steps.
+          </p>
+          <div className="nudge">
+            {(["Left", "Right", "Back", "Forward"] as const).map((label, j) => {
+              const axis = j < 2 ? "x" : spec(i).wall ? "y" : "z";
+              const title = axis === "y" ? (j === 2 ? "Up" : "Down") : label;
+              return (
+                <button
+                  aria-label={"Move " + title.toLowerCase()}
+                  key={label}
+                  onClick={() =>
+                    change({
+                      ...i,
+                      [axis]:
+                        i[axis] +
+                        (j % 2 ? 1 : -1) *
+                          (axis === "y" ? -1 : 1) *
+                          (snap ? 0.25 : 0.08),
                     })
                   }
-                />
-              </label>
-            )}
-            {onShelf(i.kind) && (
-              <>
-                <label>
-                  Material
-                  <select
-                    value={i.material}
-                    onChange={(e) => change({ ...i, material: e.target.value })}
+                >
+                  <span
+                    style={{
+                      transform: "rotate(" + [180, 0, 270, 90][j] + "deg)",
+                    }}
                   >
-                    {["Oak", "Walnut", "Maple"].map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="col-span-2">
-                  Auto-arrange
-                  <select value="" onChange={(e) => sort(e.target.value)}>
-                    <option value="">Sort by…</option>
-                    {["Author", "Title", "Date read", "Rating", "Color"].map(
-                      (s) => (
-                        <option key={s}>{s}</option>
-                      ),
-                    )}
-                  </select>
-                </label>
-              </>
-            )}
+                    <Icon name="arrow" />
+                  </span>
+                </button>
+              );
+            })}
           </div>
+          <details>
+            <summary>More options</summary>
+            <div className="fields my-3">
+              {(
+                [
+                  "x",
+                  spec(i).wall ? "y" : "z",
+                  "scale",
+                  ...(onShelf(i.kind) ? ["width", "height", "rows"] : []),
+                ] as (keyof Item)[]
+              ).map((k) => (
+                <label key={k}>
+                  {k}
+                  <input
+                    type="number"
+                    step={
+                      k === "rows"
+                        ? 1
+                        : k === "scale"
+                          ? 0.1
+                          : snap
+                            ? 0.25
+                            : 0.05
+                    }
+                    key={String(i[k])}
+                    defaultValue={Number(Number(i[k]).toFixed(2))}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.currentTarget.blur();
+                    }}
+                    onBlur={(e) => {
+                      const v = +e.target.value;
+                      if (
+                        v !== Number(Number(i[k]).toFixed(2)) &&
+                        (k === "x" ||
+                          k === "y" ||
+                          k === "z" ||
+                          (v >= (k === "scale" ? 0.2 : 1) &&
+                            v <= (k === "scale" ? 3 : k === "rows" ? 9 : 8) &&
+                            (k !== "rows" || Number.isInteger(v))))
+                      )
+                        change({ ...i, [k]: v });
+                      e.target.value = String(i[k]);
+                    }}
+                  />
+                </label>
+              ))}
+              {!i.model && i.kind !== "lights" && (
+                <label>
+                  Color
+                  <input
+                    type="color"
+                    value={i.color}
+                    onChange={(e) =>
+                      edit({
+                        ...r,
+                        items: r.items.map((o) =>
+                          o === i ? { ...i, color: e.target.value } : o,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+              )}
+              {onShelf(i.kind) && (
+                <>
+                  <label>
+                    Material
+                    <select
+                      value={i.material}
+                      onChange={(e) =>
+                        change({ ...i, material: e.target.value })
+                      }
+                    >
+                      {["Oak", "Walnut", "Maple"].map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="col-span-2">
+                    Auto-arrange
+                    <select value="" onChange={(e) => sort(e.target.value)}>
+                      <option value="">Sort by…</option>
+                      {["Author", "Title", "Date read", "Rating", "Color"].map(
+                        (s) => (
+                          <option key={s}>{s}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                </>
+              )}
+            </div>
+          </details>
           <button
             className="soft w-full"
             onClick={() => {
@@ -238,73 +394,130 @@ export function Editor({
             <Icon name="plus" />
             Add object
           </button>
-        </>
+        </div>
       ) : mode === "Room" ? (
         <>
-          <label>
-            Theme
-            <select
-              value=""
-              onChange={(e) => {
-                const t = themes.find((t) => t.name === e.target.value);
-                if (t) edit({ ...r, ...t, name: r.name });
-              }}
-            >
-              <option value="">Choose a theme</option>
-              {themes.map((t) => (
-                <option key={t.name}>{t.name}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Wall color
-            <input
-              type="color"
-              value={r.wall}
-              onChange={(e) => edit({ ...r, wall: e.target.value })}
-            />
-          </label>
-          <label>
-            Floor
-            <select
-              value={r.floor}
-              onChange={(e) => edit({ ...r, floor: e.target.value })}
-            >
-              {themes.map((t) => (
-                <option key={t.floor}>{t.floor}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Lighting
-            <select
-              value={r.light}
-              onChange={(e) =>
-                edit({ ...r, light: e.target.value as Room["light"] })
-              }
-            >
-              {themes.map((t) => (
-                <option key={t.light}>{t.light}</option>
-              ))}
-            </select>
-          </label>
+          <div className="schemes">
+            {themes.map((theme, j) => {
+              const [wall, seat, rug, curtains, paper] = outfits[j];
+              return (
+                <button
+                  key={theme.name}
+                  onClick={() => {
+                    edit({
+                      ...r,
+                      wall,
+                      curtains,
+                      paper,
+                      floor: theme.floor,
+                      light: theme.light,
+                      items: r.items.map((o) =>
+                        ["chair", "sofa", "loveseat"].includes(o.kind)
+                          ? { ...o, color: seat }
+                          : o.kind === "rug"
+                            ? { ...o, color: rug }
+                            : o,
+                      ),
+                    });
+                  }}
+                >
+                  <span
+                    style={{
+                      background:
+                        "linear-gradient(120deg," +
+                        wall +
+                        " 45%," +
+                        seat +
+                        " 45% 72%," +
+                        rug +
+                        " 72%)",
+                    }}
+                  />
+                  {theme.name}
+                </button>
+              );
+            })}
+          </div>
+          <div className="fields my-3">
+            <label>
+              Wallpaper
+              <select
+                value={r.paper ?? "Plain"}
+                onChange={(e) =>
+                  edit({ ...r, paper: e.target.value as Room["paper"] })
+                }
+              >
+                {["Plain", "Botanical", "Stars"].map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Curtains
+              <input
+                type="color"
+                value={r.curtains ?? "#fff2d6"}
+                onChange={(e) => edit({ ...r, curtains: e.target.value })}
+              />
+            </label>
+            <label>
+              Wall color
+              <input
+                type="color"
+                value={r.wall}
+                onChange={(e) => edit({ ...r, wall: e.target.value })}
+              />
+            </label>
+            <label>
+              Floor
+              <select
+                value={r.floor}
+                onChange={(e) => edit({ ...r, floor: e.target.value })}
+              >
+                {themes.map((t) => (
+                  <option key={t.floor}>{t.floor}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Lighting
+              <select
+                value={r.light}
+                onChange={(e) =>
+                  edit({ ...r, light: e.target.value as Room["light"] })
+                }
+              >
+                {themes.map((t) => (
+                  <option key={t.light}>{t.light}</option>
+                ))}
+              </select>
+            </label>
+          </div>
         </>
       ) : (
         <>
-          <label>
-            Select in room
-            <select value="" onChange={(e) => pick(e.target.value)}>
-              <option value="">Tap or drag any object</option>
+          <div className="object-actions">
+            <select
+              aria-label="Select in room"
+              value=""
+              onChange={(e) => pick(e.target.value)}
+            >
+              <option value="">Select in room</option>
               {r.items.map((o, j) => (
                 <option key={o.id} value={o.id}>
                   {j + 1}. {spec(o).title}
                 </option>
               ))}
             </select>
-          </label>
-          <div className="grid grid-cols-2 gap-1 my-3">
+            {restore}
+          </div>
+          <div className="catalog grid grid-cols-2 gap-1 my-3">
             {Object.entries(registry).map(([kind, def]) => (
               <button className="soft" key={kind} onClick={() => add(kind)}>
+                <span
+                  className="furniture-chip"
+                  style={{ backgroundColor: def.color }}
+                />
                 {def.title}
               </button>
             ))}
@@ -327,6 +540,7 @@ export function Editor({
           </label>
         </>
       )}
+      {(i || mode === "Room") && restore}
     </aside>
   );
 }

@@ -194,6 +194,7 @@ export function builder(surface: "cloth" | "wood" | "plain" = "plain") {
     );
     m.rotation.set(rx, ry, 0);
     m.position.set(x, y, z);
+    m.raycast = () => {};
     group.add(m);
     return m;
   }
@@ -259,20 +260,39 @@ export function clean(group: T.Object3D) {
     }
   });
 }
-export function landscape(window = false) {
+export function landscape(window = false, light = "Morning") {
   return texture(512, 640, (g) => {
     const random = rng(45);
     const sky = g.createLinearGradient(0, 0, 0, 640);
-    sky.addColorStop(0, window ? "#95cfe3" : "#437073");
-    sky.addColorStop(0.52, window ? "#fff5c8" : "#ffcf8d");
+    const night = light === "Night",
+      sunset = light === "Evening";
+    sky.addColorStop(
+      0,
+      night ? "#132047" : sunset ? "#955d80" : window ? "#95cfe3" : "#437073",
+    );
+    sky.addColorStop(
+      0.52,
+      night ? "#6374aa" : sunset ? "#ffac66" : window ? "#fff5c8" : "#ffcf8d",
+    );
     sky.addColorStop(1, "#fdf0af");
     g.fillStyle = sky;
     g.fillRect(0, 0, 512, 640);
+    if (night) {
+      g.fillStyle = "#fff6cb";
+      for (let k = 0; k < 94; k++) {
+        g.beginPath();
+        g.arc(random() * 512, random() * 320, 1 + random() * 2, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
     g.fillStyle = "#fff1b0";
     g.beginPath();
     g.arc(340, 196, 66, 0, 7);
     g.fill();
-    ["#c8b788", "#8da896", "#5e8777", "#275853"].forEach((c, i) => {
+    (night
+      ? ["#52598b", "#363e73", "#2b3757", "#1c2744"]
+      : ["#c8b788", "#8da896", "#5e8777", "#275853"]
+    ).forEach((c, i) => {
       g.fillStyle = c;
       g.beginPath();
       g.moveTo(0, 640);
@@ -300,7 +320,7 @@ export function landscape(window = false) {
         g.fill();
       }
     }
-    if (window)
+    if (window && !night)
       for (let i = 0; i < 740; i++) {
         const x = random() * 512,
           y = random() * 640;

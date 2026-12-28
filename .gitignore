@@ -5,3 +5,14 @@ test-results/
 *.local
 *.log
 .DS_Store
+ios/build/
+*.ipa
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+*.pem
+book-nook*.json
+goodreads_library_export*.csv
+__pycache__/

@@ -6,11 +6,11 @@ All bundled artwork is original to Book Nook, generated in code and released und
 | --- | --- |
 | Book and leaf app mark, 192 and 512 pixel icon renders | public/mark.svg, public/icon192.png, public/icon512.png |
 | Interface symbols | Inline SVG paths in src/ui/Icon.tsx |
-| Book jackets, spine lettering, cloth binding, gold foil and paper | src/art.ts and src/scene/Books.tsx |
+| Book jackets, spine lettering, cloth binding, gold foil and paper | src/art.ts, src/jacket.ts and src/scene/Books.tsx |
 | Wood grain, fabric, gradients, contact shadows, hills, trees and sky | src/scene/shapes.ts |
-| Wall panels, planks, window, curtains, sunlight and trim | src/scene/room.ts |
+| Botanical and star wallpapers, wall panels, planks, window, curtains, sunlight and trim | src/scene/room.ts |
 | Bookcases, ledges and trim | src/scene/shelf.ts |
-| Rug, armchair, table, plant, ivy, lamp, mug, cat, globe, candle, framed landscape, clock, string lights, desk, fireplace and bookends | src/scene/models.ts |
+| Rug, sofa, loveseat, armchair, table, plant, palm, daisies, ivy, lamp, mug, cat, globe, candle, framed landscape, clock, string lights, desk, fireplace and bookends | src/scene/models.ts |
 | Sample metadata and invented reading records | src/sample.ts |
 | Documentation screenshots | Local renders using the sample collection only |
 
