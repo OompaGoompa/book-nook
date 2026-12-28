@@ -13,6 +13,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const backdrop = useRef(false);
   useEffect(() => {
     const d = ref.current!;
     d.showModal();
@@ -23,8 +24,12 @@ export function Modal({
       aria-label={title}
       ref={ref}
       onCancel={close}
+      onPointerDown={(e) => {
+        backdrop.current = e.target === ref.current;
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (backdrop.current && e.target === ref.current) close();
+        backdrop.current = false;
       }}
     >
       <article>

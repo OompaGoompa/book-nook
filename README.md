@@ -12,6 +12,18 @@ Use the [iPhone build and installation guide](ios/README.md) to package and sign
 
 ### Browsing on a phone
 
+Tap the **full-screen icon** at the top left to hide the navigation and controls. Tap the top-right icon to leave, or press **F** on a keyboard. On phones without browser full-screen support the app hides its own interface while the browser controls may remain. In a full-screen room, tap the lamp to cycle through morning, evening and night. Use the camera reset icon to see the entire room.
+
+<img src="docs/screenshots/full.png" alt="A close view of the room in full screen" width="240"> <img src="docs/screenshots/kitty.png" alt="Visiting Maple the cat" width="240"> <img src="docs/screenshots/hunt.png" alt="Catching fireflies at night" width="240">
+
+### Nook time
+
+Tap the paw to visit a pet, catch five fireflies or let the app pick a book from the matching shelves. **Surprise me** favors your Want to read list and avoids repeating a book when another is available. The firefly hunt temporarily switches to night lighting. Tap **Done** to return to your usual lighting.
+
+Tap the cat in the starter room to get closer. Pet, treat, play with or settle your companion for a nap. Tap the name to rename it. **Style** opens the editor, where you can switch between a cat, dog and rabbit. Add more pets from **Edit room → Objects**. Names are saved with each room and included in backups. Reset furniture replaces pets along with other decorations.
+
+### Shelf controls
+
 In the room, spread two fingers over the object you want to see. Slide one finger to pan while zoomed in. A gold line and a tappable title card identify the book nearest the center. Pinch back out or tap **Reset camera** to turn the room again.
 
 Tap **Browse shelf** or the wood of a bookcase. **Covers** opens a straight-on, steady view with up to nine jackets at once. Swipe sideways to turn the page. Tap a cover to bring it close, swipe between books or pull down to return. The strip under the room gives priority to books with saved images.

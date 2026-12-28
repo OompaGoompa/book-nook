@@ -11,6 +11,7 @@ import {
   texture,
   type Shapes,
 } from "./shapes";
+import { drawPet } from "./companion";
 import type { Item } from "../model";
 import { shelf } from "./shelf";
 import * as T from "three";
@@ -354,57 +355,6 @@ const ivy: Draw = ({ ball, tube, line }, c) => {
         i % 2 ? 0.61 : -0.63,
       );
 };
-const cat: Draw = ({ ball, tube, line }, c) => {
-  ball(c, 0, 0.223, 0, 0.62, 0.246, 0.41);
-  ball(linen, -0.08, 0.199, 0.18, 0.42, 0.197, 0.295);
-  for (let i = 0; i < 3; i++)
-    ball(
-      shade(c, 0.55),
-      0.09 + i * 0.127,
-      0.406 - i * 0.018,
-      -0.022,
-      0.044,
-      0.055,
-      0.182,
-      0.08,
-      0.39,
-    );
-  line(
-    c,
-    0.095,
-    [0.49, 0.21, 0],
-    [0.49, 0.14, 0.265],
-    [0.27, 0.118, 0.447],
-    [-0.23, 0.108, 0.449],
-  );
-  ball(linen, -0.23, 0.108, 0.449, 0.111);
-  ball(c, -0.343, 0.337, 0.176, 0.305, 0.262, 0.255);
-  for (const i of [-1, 1]) {
-    tube(
-      c,
-      -0.344 + i * 0.19,
-      0.57,
-      0.168,
-      0.01,
-      0.233,
-      0.134,
-      -i * 0.26,
-      0,
-      4,
-    );
-    ball("#eda884", -0.344 + i * 0.19, 0.565, 0.241, 0.063, 0.064, 0.028);
-    const x = -0.343 + i * 0.121;
-    line(
-      "#40271f",
-      0.014,
-      [x - 0.057, 0.357, 0.403],
-      [x, 0.335, 0.423],
-      [x + 0.057, 0.357, 0.407],
-    );
-    ball("#ffe5bf", -0.343 + i * 0.064, 0.27, 0.423, 0.084, 0.058, 0.037);
-  }
-  ball("#703b34", -0.343, 0.299, 0.469, 0.031, 0.026, 0.02);
-};
 const frame: Draw = ({ box, panel }, c) => {
   box(c, 0, 0.75, 0, 1.236, 1.5, 0.115, 0.025);
   box(linen, 0, 0.75, 0.059, 1.116, 1.38, 0.018);
@@ -640,12 +590,30 @@ export const registry: Record<string, Spec> = {
     wall: true,
   },
   cat: {
-    title: "Sleeping cat",
+    title: "Cat",
     w: 1.34,
-    h: 0.72,
+    h: 0.82,
     d: 1.05,
     color: "#dc853b",
-    draw: cat,
+    draw: (b, c) => drawPet(b, c, "cat"),
+    small: true,
+  },
+  dog: {
+    title: "Dog",
+    w: 1.34,
+    h: 0.75,
+    d: 1.05,
+    color: "#c48c54",
+    draw: (b, c) => drawPet(b, c, "dog"),
+    small: true,
+  },
+  bunny: {
+    title: "Rabbit",
+    w: 1.34,
+    h: 1.04,
+    d: 1.05,
+    color: "#efcca1",
+    draw: (b, c) => drawPet(b, c, "bunny"),
     small: true,
   },
   globe: {

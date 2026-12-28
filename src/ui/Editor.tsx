@@ -35,7 +35,8 @@ const options = [
   ["table", "desk"],
   ["shelf", "arch", "ladder"],
   ["clock", "frame"],
-  ["globe", "candle", "mug", "ends", "cat"],
+  ["globe", "candle", "mug", "ends"],
+  ["cat", "dog", "bunny"],
 ];
 const outfits = [
   ["#80a99b", "#bb722a", "#417766", "#ffedcf", "Botanical"],

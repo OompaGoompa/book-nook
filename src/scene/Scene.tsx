@@ -16,11 +16,16 @@ import { shell } from "./room";
 import { model } from "./models";
 import { place, spec } from "../placement";
 import { clean } from "./shapes";
+import { Companion } from "./companion";
+import { isPet, type Visit } from "../companions";
 import { Books, Lift } from "./Books";
 import { fitCase, gesturePage, type ShelfView } from "../shelfView";
 export type View = { action: "home" | "in" | "out" };
 export interface SceneProps {
   snap: boolean;
+  full: boolean;
+  visit?: Visit;
+  greet: (id: string) => void;
   watching?: string;
   inspect: (id: string | undefined, zoomed: boolean) => void;
   covers: () => void;
@@ -90,6 +95,12 @@ function Things({
       onPointerDown={(e) => down(e, item)}
     >
       {item.model ? <Custom source={item.model} /> : <Model object={obj} />}
+      {isPet(item) && (
+        <Companion
+          object={obj}
+          visit={item.id === props.visit?.id ? props.visit : undefined}
+        />
+      )}
       {props.editing && props.chosen === item.id && (
         <mesh
           rotation-x={-Math.PI / 2}
@@ -137,16 +148,21 @@ function Inside(props: SceneProps) {
   const fit = display
     ? fitCase(display.item, size.width, Math.max(150, size.height - 188))
     : 1;
-  const lock = !!display || !!selected;
+  const friend = room.items.find((i) => i.id === props.visit?.id);
+  const lock = !!display || !!selected || !!friend;
   const manual = window.matchMedia("(pointer: coarse)").matches;
   const enabled = !lock && !manual;
   const controls = useRef<Controls>(null!);
-  const base = compact
-    ? Math.min(
-        (size.width - 8) / 10.5,
-        (size.height - (editing ? 24 : size.height < 655 ? 299 : 342)) / 8.65,
-      )
-    : Math.min((size.height - 119) / 9.32, (size.width - 20) / 10.95);
+  const base =
+    props.full && !editing
+      ? Math.min((size.height - 25) / 8.74, (size.width - 5) / 10.5)
+      : compact
+        ? Math.min(
+            (size.width - 8) / 10.5,
+            (size.height - (editing ? 24 : size.height < 655 ? 299 : 342)) /
+              8.65,
+          )
+        : Math.min((size.height - 119) / 9.32, (size.width - 20) / 10.95);
   const zoom = Math.max(19, base);
   const target = useRef<{
     aim: T.Vector3;
@@ -177,7 +193,8 @@ function Inside(props: SceneProps) {
     display?.item.kind,
   ]);
   const home = () => {
-    const offset = compact && !editing ? (size.height < 655 ? 8 : 36) : 0;
+    const offset =
+      compact && !editing && !props.full ? (size.height < 655 ? 8 : 36) : 0;
     const aim = new T.Vector3(0, compact ? 2.06 - offset / zoom : 1.97, 0);
     return {
       aim,
@@ -220,7 +237,34 @@ function Inside(props: SceneProps) {
     if (!controls.current) return;
     pan.current.set(0, 0);
     let dest = home();
-    if (display) {
+    if (friend) {
+      const z =
+        Math.min((size.height - 212) / 2.45, size.width / 2.43) / friend.scale;
+      const aim = new T.Vector3(
+        friend.x,
+        friend.y +
+          0.44 * friend.scale -
+          Math.min(105, size.height * 0.127) / Math.max(1, z),
+        friend.z,
+      );
+      const a = (friend.angle * Math.PI) / 180;
+      const position = aim
+        .clone()
+        .add(new T.Vector3(Math.sin(a) * 12, 5.4, Math.cos(a) * 12));
+      dest = { aim, position, zoom: Math.max(zoom, z) };
+    } else if (
+      props.full &&
+      !display &&
+      compact &&
+      size.height > size.width * 1.25
+    ) {
+      const aim = new T.Vector3(-0.24, 1.9, 0);
+      dest = {
+        aim,
+        zoom: Math.min((size.height - 102) / 8.2, zoom * 1.92),
+        position: aim.clone().add(new T.Vector3(3.25, 5.6, 14)),
+      };
+    } else if (display) {
       const found =
         mode?.focus && display.list.find((s) => s.book.id === mode.focus);
       if (found && !mode?.covers) {
@@ -247,6 +291,8 @@ function Inside(props: SceneProps) {
     size.width,
     size.height,
     room.id,
+    friend?.id,
+    props.full,
     mode?.id,
     mode?.covers,
     mode?.focus,
@@ -254,7 +300,7 @@ function Inside(props: SceneProps) {
     fit,
   ]);
   useEffect(() => {
-    if (display || !controls.current) return;
+    if (display || friend || !controls.current) return;
     if (view.action === "home") target.current = home();
     else {
       const newZoom = T.MathUtils.clamp(
@@ -300,7 +346,7 @@ function Inside(props: SceneProps) {
   // Surface the title nearest the center without a raycast on every book.
   const last = useRef("");
   useFrame(() => {
-    if (selected) return;
+    if (selected || friend) return;
     const near =
       !editing && !mode?.covers && camera.zoom > (physical ? fit : zoom) * 1.08;
     let best = Infinity,
@@ -554,7 +600,7 @@ function Inside(props: SceneProps) {
         return;
       moved = true;
       clearTimeout(timer);
-      if (selected) return;
+      if (selected || friend) return;
       if (
         !multi &&
         hit.current &&
@@ -618,6 +664,10 @@ function Inside(props: SceneProps) {
       const tap =
         !moved && Math.hypot(dx, dy) < (e.pointerType === "touch" ? 11 : 6);
       const direction = gesturePage(dx, dy);
+      if (friend) {
+        if (tap && d?.i.id === friend.id) next.current.greet(friend.id);
+        return;
+      }
       if (selected) {
         if (direction) next.current.flip(direction);
         else if (dy > 55 && dy > Math.abs(dx)) next.current.dismiss();
@@ -670,7 +720,7 @@ function Inside(props: SceneProps) {
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
     };
-  }, [gl, slots, display, selected, editing, size, fit, zoom, room]);
+  }, [gl, slots, display, selected, editing, size, fit, zoom, room, friend]);
   const grouped = useMemo(() => {
     const groups = display
       ? [display]
@@ -700,7 +750,9 @@ function Inside(props: SceneProps) {
         maxPolarAngle={display ? Math.PI / 2 : 1.49}
         minPolarAngle={0.09}
         minZoom={display ? 1 : zoom * 0.58}
-        maxZoom={display ? Math.max(zoom * 8, fit * 4.6) : zoom * 10}
+        maxZoom={
+          friend ? 2200 : display ? Math.max(zoom * 8, fit * 4.6) : zoom * 10
+        }
         onStart={() => {
           target.current = null;
         }}
@@ -732,6 +784,14 @@ function Inside(props: SceneProps) {
         intensity={night ? 0 : evening ? 4 : 8}
         distance={6}
       />
+      {friend && (
+        <pointLight
+          position={[friend.x, friend.y + 2.3, friend.z + 1.4]}
+          color="#ffe0b2"
+          intensity={night ? 6 : 2}
+          distance={5}
+        />
+      )}
       {night && (
         <pointLight
           position={[0, 3.8, -0.84]}

@@ -8,6 +8,7 @@ import {
   updateBooks,
   poses,
   type Library,
+  type Item,
   type Book,
   type Room,
 } from "./model";
@@ -27,6 +28,14 @@ import type { Filters } from "./model";
 import "./style.css";
 import "./ui/shelf.css";
 import "./ui/nook.css";
+import "./ui/quiet.css";
+import {
+  useRoomScreen,
+  Activities,
+  Fireflies,
+  PetPanel,
+} from "./ui/Activities";
+import { isPet, pickBook, type Visit, type Reaction } from "./companions";
 function App() {
   const { data, error } = useStore();
   return (
@@ -55,6 +64,38 @@ function Workspace({ data: d }: { data: Library }) {
     [snap, setSnap] = useState(true),
     [view, look] = useState<View>({ action: "home" }),
     [message, info] = useState("");
+  const screen = useRoomScreen();
+  const [visit, meet] = useState<Visit>();
+  const pet = room.items.find((i) => i.id === visit?.id);
+  const [hunt, play] = useState(false);
+  const lastPick = useRef<string | undefined>(undefined);
+  const pause = !!pet || hunt;
+  const dusk = useMemo(
+    () => (hunt ? { ...room, light: "Night" as const } : room),
+    [room, hunt],
+  );
+  function greet(id: string, reaction: Reaction = "Pet") {
+    close();
+    meet((prev) => ({ id, reaction, tick: (prev?.tick ?? 0) + 1 }));
+  }
+  function decorate(item?: Item) {
+    meet(undefined);
+    play(false);
+    close();
+    if (screen.full) screen.leave();
+    pick(item?.id);
+    toggle(true);
+  }
+  function surprise() {
+    const picked = pickBook(
+      onDisplay.map((s) => s.book),
+      lastPick.current,
+    );
+    if (picked) {
+      lastPick.current = picked.id;
+      open(picked.id);
+    }
+  }
   const timer = useRef(0);
   const notify = (s: string) => {
     info(s);
@@ -220,8 +261,43 @@ function Workspace({ data: d }: { data: Library }) {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (modal && modal !== "details") return;
+      if (
+        (modal && modal !== "details") ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (
+        e.key.toLowerCase() === "f" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.repeat &&
+        tab === "Room" &&
+        !editing &&
+        !pause &&
+        !modal &&
+        !(
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement ||
+          e.target instanceof HTMLSelectElement
+        )
+      ) {
+        if (screen.full) screen.leave();
+        else screen.enter();
+      }
       if (e.key === "Escape") {
+        if (visit) {
+          meet(undefined);
+          return;
+        }
+        if (hunt) {
+          play(false);
+          return;
+        }
+        if (!modal && screen.full) {
+          screen.leave();
+          return;
+        }
         if (!modal && viewing) leaveShelf();
         close();
         toggle(false);
@@ -233,7 +309,7 @@ function Workspace({ data: d }: { data: Library }) {
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [modal, editing, viewing]);
+  }, [modal, editing, viewing, tab, visit, hunt, screen.full]);
   const currentPose = room.order.find((p) => p.id === selected);
   const open = (id: string) => {
     toggle(false);
@@ -250,10 +326,29 @@ function Workspace({ data: d }: { data: Library }) {
     select(sequence[cursor + n].book.id);
   }
   return (
-    <main>
+    <main
+      className={
+        (screen.full ? "immersive " : "") +
+        (pause ? "paused " : "") +
+        (hunt ? "playing " : "")
+      }
+    >
       <nav>
         <div className="brand">
-          <img src="./mark.svg" alt="" />
+          {tab === "Room" && !editing && !modal ? (
+            <button
+              ref={screen.button}
+              type="button"
+              className="enter-screen"
+              title="Full screen (F)"
+              aria-label="Full screen"
+              onClick={screen.enter}
+            >
+              <Icon name="expand" size={21} />
+            </button>
+          ) : (
+            <img src="./mark.svg" alt="" />
+          )}
           <span>Book Nook</span>
         </div>
         <div className="tabs">
@@ -301,7 +396,7 @@ function Workspace({ data: d }: { data: Library }) {
             ? " close-look "
             : "") +
           (tab === "Room" && !viewing
-            ? " " + room.light.toLowerCase() + " "
+            ? " " + dusk.light.toLowerCase() + " "
             : "") +
           (editing ? "editing" : "") +
           (tab === "Books" ? " browsing" : "") +
@@ -315,6 +410,9 @@ function Workspace({ data: d }: { data: Library }) {
         {tab === "Room" && (
           <div className="canvas">
             <Scene
+              full={screen.full}
+              visit={visit}
+              greet={greet}
               watching={inspection.id}
               snap={snap}
               inspect={(id, zoomed) => inspect({ id, zoomed })}
@@ -327,7 +425,7 @@ function Workspace({ data: d }: { data: Library }) {
               flip={flip}
               dismiss={close}
               {...{
-                room,
+                room: dusk,
                 slots,
                 matched,
                 low: d.low,
@@ -338,6 +436,23 @@ function Workspace({ data: d }: { data: Library }) {
                 chosen,
               }}
               pick={(i) => {
+                if (!editing && isPet(i)) {
+                  greet(i.id);
+                  return;
+                }
+                if (screen.full) {
+                  if (i.kind === "lamp")
+                    edit({
+                      ...room,
+                      light:
+                        room.light === "Night"
+                          ? "Morning"
+                          : room.light === "Morning"
+                            ? "Evening"
+                            : "Night",
+                    });
+                  return;
+                }
                 close();
                 pick(i.id);
                 toggle(true);
@@ -498,7 +613,13 @@ function Workspace({ data: d }: { data: Library }) {
                   </button>
                 )}
                 <div className="help card">
-                  <Btn name="help" title="Help" click={() => show("help")} />
+                  <button
+                    aria-label="Nook time"
+                    title="Nook time"
+                    onClick={() => show("activities")}
+                  >
+                    <Icon name="paw" />
+                  </button>
                 </div>
               </>
             )}
@@ -511,7 +632,68 @@ function Workspace({ data: d }: { data: Library }) {
             )}
           </>
         )}
+        {screen.full && !pause && !modal && (
+          <div className="screen-actions">
+            {!viewing && (
+              <button
+                aria-label="Nook time"
+                title="Nook time"
+                onClick={() => show("activities")}
+              >
+                <Icon name="paw" />
+              </button>
+            )}
+            {!viewing && inspection.zoomed && (
+              <Btn
+                name="reset"
+                title="Reset camera"
+                click={() => look({ action: "home" })}
+              />
+            )}
+            {viewing && (
+              <Btn name="back" title="Back to room" click={leaveShelf} />
+            )}
+          </div>
+        )}
+        {screen.full && (
+          <button
+            ref={screen.exit}
+            className="exit-screen"
+            aria-label="Exit full screen"
+            title="Exit full screen (F)"
+            onClick={screen.leave}
+          >
+            <Icon name="shrink" size={21} />
+          </button>
+        )}
+        {hunt && <Fireflies close={() => play(false)} />}
+        {pet && visit && isPet(pet) && (
+          <PetPanel
+            room={room}
+            pet={pet}
+            visit={visit}
+            close={() => meet(undefined)}
+            react={(action) => greet(pet.id, action)}
+            decorate={() => decorate(pet)}
+          />
+        )}
       </section>
+      {modal === "activities" && (
+        <Activities
+          room={room}
+          visit={greet}
+          close={close}
+          help={() => show("help")}
+          hunt={() => {
+            close();
+            play(true);
+            look({ action: "home" });
+          }}
+          canPick={onDisplay.length > 0}
+          pick={surprise}
+          decorate={() => decorate()}
+        />
+      )}
       <Preferences {...{ modal, close, d, notify }} />
       {modal === "lighting" && (
         <Modal title="Lighting" close={close}>

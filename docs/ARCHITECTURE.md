@@ -4,6 +4,8 @@ React renders the navigation, editor and dialogs. Tailwind utilities and src/sty
 
 ## Data flow
 
+**Companions and activities.** The furniture registry builds each pet in [companion.tsx](../src/scene/companion.tsx). The body, head, ears, eyes and tail animate independently on demand. The optional `petName` field travels with the room item. Reactions and the firefly round are transient. [Activities.tsx](../src/ui/Activities.tsx) manages full-screen controls and [companions.ts](../src/companions.ts) handles surprise picks. The firefly hunt applies a temporary lighting override without writing a room edit.
+
 - **src/model.ts** defines the versioned Zod schema. One collection owns every book. Each room has its own items and an ordered list with one reference per book. An empty shelf ID means automatic placement. Version 1 migrates to version 2 by initializing presets and graphics preferences. Never reuse an existing version for an incompatible change.
 - **src/storage.ts** opens Dexie, validates the saved state and initializes Zustand. Dexie schema version 1 stores a single snapshot under the current key. A change writes the snapshot in one transaction. A failed write leaves an exportable in-memory copy and displays an error. The layout history stores up to 40 room snapshots in memory. Adding or deleting books and restoring backups clear this history.
 - **src/providers.ts** adapts Open Library search results, imports Goodreads CSV and encodes covers as bounded data URLs. **src/art.ts** renders fallback jackets and spines. **src/ui/Covers.tsx** handles editions, clipboard, file and URL input.

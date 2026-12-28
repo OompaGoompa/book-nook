@@ -75,6 +75,7 @@ const item = z.object({
   rows: positive.int().max(9),
   material: str,
   parent: str.optional(),
+  petName: str.max(32).optional(),
   model: str.optional(),
 });
 export type Item = z.infer<typeof item>;

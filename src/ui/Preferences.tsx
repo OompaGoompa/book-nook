@@ -141,6 +141,16 @@ export function Preferences({
     return (
       <Modal title="Using your library" close={close}>
         <p>
+          Tap the corners icon at the top left for full screen. Tap the top
+          right to exit. On a keyboard, press F to toggle. Tap a lamp in full
+          screen to cycle the lighting.
+        </p>
+        <p>
+          Tap a pet to visit, its name to rename it or Style to change its
+          appearance. The paw button opens Nook time with your pets, a firefly
+          hunt and a surprise book from the current selection.
+        </p>
+        <p>
           Drag the whole room to turn it. Pinch over a book to zoom, then slide
           with one finger. The title card follows the book nearest the center.
           Tap it to open the book. Reset camera returns to the full room.
