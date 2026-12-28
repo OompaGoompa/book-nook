@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@source './';
+:root{font:15px/1.4 'Segoe UI',Arial,sans-serif;color:#36382d;background:#f6efdf}
+button,select,input[type=file]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;padding:10px 14px;border-radius:13px;transition:background .15s,box-shadow .15s}
+button:hover{background:#8275591a}button:disabled{opacity:.45;cursor:default}
+.primary{background:#b95030;color:white}.primary:hover{background:#9c3e24}
+.soft{background:#eee8d9}
+dialog{margin:auto;width:min(485px,96vw);max-height:91dvh;border-radius:24px;color:inherit;background:#fffaf0;box-shadow:0 18px 90px #341f1433}
+dialog::backdrop{background:#30271c55;backdrop-filter:blur(4px)}
+article{padding:22px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}header button{font-size:25px;padding:2px 12px}
+h2{font:bold 26px Georgia}p{margin:12px 0}small{display:block;color:#756958}
+input:not([type=checkbox]),textarea,select{width:100%;min-width:0;font:400 16px 'Segoe UI',sans-serif;padding:9px;border-radius:10px;border:1px solid #ddd5c5;background:#fffdf7;color:#36291d}
+input[type=color]{height:42px}input[type=checkbox]{accent-color:#596744;width:18px;height:18px;vertical-align:middle}
+label{display:block;font-size:13px;font-weight:600;text-transform:capitalize;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}
+.cover{width:85px;aspect-ratio:2/3;object-fit:contain;box-shadow:1px 4px 8px #37271633;border-radius:3px}
+.hit{width:100%;justify-content:start;text-align:left}
+article *{min-width:0;overflow-wrap:anywhere}

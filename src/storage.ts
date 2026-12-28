@@ -1,0 +1,30 @@
+import Dexie from 'dexie'
+import {create} from 'zustand'
+import {initial} from './sample'
+import {migrate,type Library,type Room} from './model'
+const db=new Dexie('BookNook')
+db.version(1).stores({libraries:''})
+const table=db.table<Library,string>('libraries')
+type History={rooms:Room[],active:string}
+interface State{data:Library|null;undo:History[];redo:History[];error:string}
+export const useStore=create<State>(()=>({data:null,undo:[],redo:[],error:''}))
+export async function boot(){
+try{const raw=await table.get('current');const data=raw?migrate(raw):initial();await table.put(data,'current');useStore.setState({data})}
+catch{useStore.setState({error:'Could not open your local library. Check site storage permissions and reload.'})}}
+export const current=()=>useStore.getState().data!
+export const activeRoom=(d:Library)=>d.rooms.find(r=>r.id===d.active)!
+export function save(data:Library,mode:'layout'|'reset'|'keep'='keep'){
+const s=useStore.getState()
+const history=mode==='layout'?{undo:[...s.undo.slice(-39),snapshot(current())],redo:[]}:mode==='reset'?{undo:[],redo:[]}:{}
+useStore.setState({data,...history})
+table.put(data,'current').catch(()=>useStore.setState({error:'Could not save changes. Export a backup before leaving and check available storage.'}))
+}
+const snapshot=({rooms,active}:Library)=>({rooms,active})
+export function edit(room:Room){const d=current();save({...d,rooms:d.rooms.map(r=>r.id===room.id?room:r)},'layout')}
+export function step(key:'undo'|'redo'){
+const s=useStore.getState(),other=key==='undo'?'redo':'undo',to=s[key].at(-1)
+if(!to)return
+const data=current()
+useStore.setState({[key]:s[key].slice(0,-1),[other]:[...s[other],snapshot(data)]})
+save({...data,...to})
+}
