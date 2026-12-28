@@ -290,7 +290,7 @@ const lamp: Draw = ({ tube, ball, hoop, haze }, c) => {
   ball(gold, 0, 3.004, 0, 0.064);
   haze("#ffbc39", 0, 2.52, -0.32, 2.5, 2.6, 0.4, true);
 };
-const plant: Draw = ({ tube, line, ball, hoop }, c) => {
+const plant: Draw = ({ tube, line, add, hoop }, c) => {
   tube(c, 0, 0.279, 0, 0.364, 0.546, 0.25);
   tube(shade(c, 1.27), 0, 0.512, 0, 0.386, 0.122);
   hoop(shade(c, 1.48), 0, 0.336, 0, 0.32, 0.018, half);
@@ -310,17 +310,42 @@ const plant: Draw = ({ tube, line, ball, hoop }, c) => {
       [x, h, z],
     );
     const leaf = ["#315932", "#738e37", "#4e802e", "#93a338"][i % 4];
-    ball(
-      leaf,
-      x,
-      h,
-      z,
-      0.133,
-      0.318,
-      0.038,
-      Math.cos(a) * (l - 0.94),
-      a,
-      Math.sin(a) * 0.8,
+    // Fold each leaf around a curved midrib. Give both faces a surface
+    // so the foliage stays readable from either side of the room.
+    const point = (t: number, side: number): [number, number, number] => {
+      const across = Math.sin(t * Math.PI) ** 0.78 * 0.14 * side;
+      const reach = l * (0.53 + 0.95 * t) + 0.05 * Math.sin(t * Math.PI);
+      return [
+        reach * Math.cos(a) - Math.sin(a) * across,
+        h -
+          0.224 +
+          (0.75 - l * 0.65) * t +
+          0.15 * Math.sin(t * Math.PI) +
+          Math.abs(across) * 0.35,
+        reach * Math.sin(a) + Math.cos(a) * across,
+      ];
+    };
+    for (const side of [-1, 1]) {
+      const points: number[] = [],
+        indices: number[] = [];
+      for (let j = 0; j <= 12; j++) {
+        points.push(...point(j / 12, 0), ...point(j / 12, side));
+        if (j === 12) break;
+        const u = j * 2;
+        indices.push(u, u + 1, u + 2, u + 1, u + 3, u + 2);
+      }
+      for (const back of [false, true]) {
+        const geo = new T.BufferGeometry();
+        geo.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+        geo.setIndex(back ? [...indices].reverse() : indices);
+        geo.computeVertexNormals();
+        add(geo, side === 1 ? leaf : shade(leaf, 1.28), 0, 0, 0);
+      }
+    }
+    line(
+      shade(leaf, 1.8),
+      0.006,
+      ...[0, 0.25, 0.5, 0.75, 1].map((t) => point(t, 0)),
     );
   }
 };

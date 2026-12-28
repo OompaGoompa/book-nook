@@ -1,3 +1,4 @@
+import * as T from "three";
 import { builder, landscape, linen, shade, rng, texture } from "./shapes";
 export function shell(
   wall: string,
@@ -27,16 +28,6 @@ export function shell(
         0.337,
         0.009,
       );
-      for (let k = 0; k < 5; k++)
-        box(
-          shade(wood, 0.71 + rand() * 0.28),
-          x + w * 0.5,
-          0.004,
-          z + (rand() - 0.5) * 0.27,
-          w * rand(),
-          0.001,
-          0.005,
-        );
       x += w;
     }
   }
@@ -130,6 +121,9 @@ export function shell(
         0.126,
       );
     wallBox(trim, 0, 5, -0.084, length + 0.18, 0.115, 0.26);
+    wallBox(shade(trim, 1.3), 0, 4.912, 0.018, length, 0.065, 0.164);
+    wallBox(shade(trim, 0.74), 0, 4.853, 0.006, length, 0.046, 0.11);
+    wallBox("#c79152", 0, 4.888, 0.103, length, 0.012, 0.012);
     wallBox(trim, length / 2 - 0.043, 2.5, -0.055, 0.13, 5, 0.28);
   }
   box(trim, -3.94, 2.49, -2.94, 0.15, 5, 0.15);
@@ -137,6 +131,46 @@ export function shell(
   haze("#45200e", -3.66, 0.009, 0, 0.68, 6, 0.62);
   haze("#361e08", -3.63, 2.44, -2.963, 0.74, 4.9, 0.38, true);
   haze("#ffde85", -3.04, 0.019, 0.24, 2.34, 4.94, 0.39);
+  // A soft contact gradient follows the wall moldings, even in low graphics.
+  for (const side of [false, true]) {
+    const wash = texture(512, 384, (g) => {
+      const shade = g.createLinearGradient(0, 0, 0, 384);
+      for (const [p, color] of [
+        [0, "#24150ec2"],
+        [0.15, "#3015082c"],
+        [0.44, "#30150800"],
+        [0.69, "#30150800"],
+        [1, "#35140877"],
+      ] as const)
+        shade.addColorStop(p, color);
+      g.fillStyle = shade;
+      g.fillRect(0, 0, 512, 384);
+      const corner = g.createLinearGradient(
+        side ? 512 : 0,
+        0,
+        side ? 0 : 512,
+        0,
+      );
+      corner.addColorStop(0, "#29161aa1");
+      corner.addColorStop(0.24, "#29161a00");
+      corner.addColorStop(0.93, "#29161a00");
+      corner.addColorStop(1, "#29161a55");
+      g.fillStyle = corner;
+      g.fillRect(0, 0, 512, 384);
+    });
+    panel(
+      wash,
+      side ? -3.988 : 0,
+      3.13,
+      side ? 0 : -3.006,
+      side ? 6.05 : 8.08,
+      3.52,
+      0,
+      side ? Math.PI / 2 : 0,
+      0,
+      0.78,
+    ).renderOrder = -1;
+  }
   // Window and pleated drapes
   const z = 0.19;
   panel(
@@ -184,7 +218,40 @@ export function shell(
         for (let j = 0; j < 3; j++)
           g.fillRect(12 + i * 251, 34 + j * 112, 232, 102);
     });
-    panel(sun, -1.86, 0.013, 0.47, 4.2, 4.8, -Math.PI / 2, 0, 0, 0.39);
+    const ray = panel(
+      sun,
+      -1.69,
+      0.045,
+      0.46,
+      light === "Morning" ? 4.42 : 5.1,
+      4.75,
+      -Math.PI / 2,
+      0,
+      0,
+      light === "Morning" ? 0.16 : 0.105,
+    );
+    ray.material.blending = T.AdditiveBlending;
+    ray.renderOrder = -1;
+    const glow = texture(256, 256, (g) => {
+      const a = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      a.addColorStop(0, "#fff0bba0");
+      a.addColorStop(1, "#ffedaa00");
+      g.fillStyle = a;
+      g.fillRect(0, 0, 256, 256);
+    });
+    const windowLight = panel(
+      glow,
+      -3.32,
+      2.98,
+      z,
+      4.8,
+      4.86,
+      0,
+      Math.PI / 2,
+      0,
+      0.47,
+    );
+    windowLight.material.blending = T.AdditiveBlending;
   }
   return finish();
 }

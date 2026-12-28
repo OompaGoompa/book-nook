@@ -16,7 +16,7 @@ os.chdir(ROOT)
 OUT = Path("ios/build")
 APP = "BookNook"
 PREFIX = f"Payload/{APP}.app/"
-IPA = Path("Book-Nook-1.3.0-Unsigned.ipa")
+IPA = Path("Book-Nook-1.4.0-Unsigned.ipa")
 MINIMUM = "17.4"
 
 def commands(binary):
@@ -143,7 +143,7 @@ def package():
                  UISceneDelegateClassName="NookScene")
     info = dict(CFBundleName=APP, CFBundleDisplayName="Book Nook", CFBundleExecutable=APP,
         CFBundleIdentifier="com.oompagoompa.booknook", CFBundlePackageType="APPL",
-        CFBundleShortVersionString="1.3.0", CFBundleVersion="5", CFBundleDevelopmentRegion="en",
+        CFBundleShortVersionString="1.4.0", CFBundleVersion="6", CFBundleDevelopmentRegion="en",
         CFBundleSupportedPlatforms=["iPhoneOS"], CFBundleInfoDictionaryVersion="6.0",
         UIDeviceFamily=[1], MinimumOSVersion=MINIMUM, LSRequiresIPhoneOS=True,
         UIRequiredDeviceCapabilities=["arm64"], UIUserInterfaceStyle="Light", UILaunchScreen={},

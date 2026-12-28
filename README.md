@@ -16,6 +16,18 @@ Tap the **full-screen icon** at the top left to hide the navigation and controls
 
 <img src="docs/screenshots/full.png" alt="A close view of the room in full screen" width="240"> <img src="docs/screenshots/kitty.png" alt="Visiting Maple the cat" width="240"> <img src="docs/screenshots/hunt.png" alt="Catching fireflies at night" width="240">
 
+### Room photos
+
+Tap the camera in the room to save a fresh 4K PNG without the controls. Portrait photos are 2160 × 3840 and landscape photos are 3840 × 2160. The live view adapts to your display. **Settings → Low graphics** reduces the live resolution, turns off shadow maps and saves 1080p photos.
+
+### Empty a bookshelf
+
+Open **Edit room → Empty bookshelf**. If you have several bookcases, tap the one you want to clear first. The confirmation includes books hidden by filters. You can also remove the decorations on top. Books, covers and notes stay in **Books**.
+
+**Undo** restores the whole edit, including decorations. **Put books back** returns the books that fit, even after a reload. To return just one book, open it in **Books** and choose a row under **Shelf**.
+
+<img src="docs/screenshots/confirm-empty.png" alt="Confirmation with the option to clear the top of the bookcase" width="220"> <img src="docs/screenshots/empty.png" alt="Empty bookcase with all 72 books safely off the shelf" width="220">
+
 ### Nook time
 
 Tap the paw to visit a pet, catch five fireflies or let the app pick a book from the matching shelves. **Surprise me** favors your Want to read list and avoids repeating a book when another is available. The firefly hunt temporarily switches to night lighting. Tap **Done** to return to your usual lighting.

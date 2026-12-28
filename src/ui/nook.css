@@ -419,6 +419,18 @@
 .editor .object-actions select {
   font-size: 14px;
 }
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.case-actions button {
+  min-height: 44px;
+  font-size: 14px;
+  flex: auto;
+  gap: 7px;
+}
 .furniture-chip {
   border-radius: 50%;
   height: 10px;

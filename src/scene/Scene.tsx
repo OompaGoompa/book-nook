@@ -13,6 +13,7 @@ import { type Item, type Room, onShelf } from "../model";
 import { anchoredPan } from "./gesture";
 import { world, type Slot } from "../layout";
 import { shell } from "./room";
+import { pixelRatio, photograph } from "./quality";
 import { model } from "./models";
 import { place, spec } from "../placement";
 import { clean } from "./shapes";
@@ -22,6 +23,7 @@ import { Books, Lift } from "./Books";
 import { fitCase, gesturePage, type ShelfView } from "../shelfView";
 export type View = { action: "home" | "in" | "out" };
 export interface SceneProps {
+  capture: React.RefObject<(() => string) | null>;
   snap: boolean;
   full: boolean;
   visit?: Visit;
@@ -139,6 +141,14 @@ function Things({
 function Inside(props: SceneProps) {
   const { room, low, slots, view, selected, editing } = props;
   const { size, camera, invalidate, gl, scene } = useThree();
+  const { capture } = props;
+  useEffect(() => {
+    capture.current = () =>
+      photograph(gl, scene, camera as T.OrthographicCamera, room.light, low);
+    return () => {
+      capture.current = null;
+    };
+  }, [gl, scene, camera, room.light, low, capture]);
   const { display, shelfView: mode } = props;
   const compact = size.width < 700;
   const physical = !!display && !mode?.covers;
@@ -155,7 +165,10 @@ function Inside(props: SceneProps) {
   const controls = useRef<Controls>(null!);
   const base =
     props.full && !editing
-      ? Math.min((size.height - 25) / 8.74, (size.width - 5) / 10.5)
+      ? Math.min(
+          (size.height - 25) / (compact ? 8.74 : 9.42),
+          (size.width - 5) / 10.5,
+        )
       : compact
         ? Math.min(
             (size.width - 8) / 10.5,
@@ -195,7 +208,11 @@ function Inside(props: SceneProps) {
   const home = () => {
     const offset =
       compact && !editing && !props.full ? (size.height < 655 ? 8 : 36) : 0;
-    const aim = new T.Vector3(0, compact ? 2.06 - offset / zoom : 1.97, 0);
+    const aim = new T.Vector3(
+      0,
+      compact ? 2.06 - offset / zoom : props.full ? 2.23 : 1.97,
+      0,
+    );
     return {
       aim,
       zoom,
@@ -759,19 +776,21 @@ function Inside(props: SceneProps) {
       />
       <hemisphereLight
         args={[
-          night ? "#849bea" : "#fffaf1",
-          "#ffd9bb",
-          night ? 1.07 : evening ? 1.28 : 2.01,
+          night ? "#8c9fe9" : "#fffaf1",
+          night ? "#aa7877" : "#ecc8b6",
+          night ? 0.99 : evening ? 1.16 : 1.61,
         ]}
       />
       <directionalLight
         position={[-3.4, 7, 3.5]}
-        intensity={night ? 0.61 : 1.69}
+        intensity={night ? 0.63 : 1.84}
         color={night ? "#a3baff" : evening ? "#ffad67" : "#fff0d2"}
         castShadow={!low}
-        shadow-mapSize={[1536, 1536]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.012}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-near={0.5}
+        shadow-camera-far={19}
+        shadow-bias={-0.00032}
+        shadow-normalBias={0.008}
         shadow-radius={3}
         shadow-camera-left={-6}
         shadow-camera-right={6}
@@ -780,10 +799,17 @@ function Inside(props: SceneProps) {
       />
       <pointLight
         position={[-2.95, 3, 0]}
-        color="#ffebbf"
-        intensity={night ? 0 : evening ? 4 : 8}
-        distance={6}
+        color={night ? "#93befe" : evening ? "#ffad64" : "#fff0cd"}
+        intensity={night ? 3.6 : evening ? 7 : 11}
+        distance={7}
       />
+      {!low && (
+        <directionalLight
+          position={[4, 4, -3]}
+          intensity={night ? 0.38 : 0.52}
+          color={evening ? "#ffd298" : "#c2ddff"}
+        />
+      )}
       {friend && (
         <pointLight
           position={[friend.x, friend.y + 2.3, friend.z + 1.4]}
@@ -842,7 +868,21 @@ function Inside(props: SceneProps) {
     </>
   );
 }
+function density() {
+  return pixelRatio(
+    window.innerWidth,
+    window.innerHeight,
+    window.devicePixelRatio,
+    window.matchMedia("(pointer: coarse)").matches,
+  );
+}
 export default function Scene(props: SceneProps) {
+  const [ratio, setRatio] = useState(density);
+  useEffect(() => {
+    const resize = () => setRatio(density());
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
   return (
     <Canvas
       key={String(props.low)}
@@ -850,7 +890,7 @@ export default function Scene(props: SceneProps) {
       camera={{ position: [8, 9.35, 13], near: 0.01, far: 100 }}
       shadows={props.low ? false : "soft"}
       frameloop="demand"
-      dpr={props.low ? 0.875 : [1.35, 2]}
+      dpr={props.low ? 0.875 : ratio}
       gl={{ antialias: !props.low, preserveDrawingBuffer: true, alpha: true }}
     >
       <Inside {...props} />

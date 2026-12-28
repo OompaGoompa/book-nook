@@ -13,7 +13,7 @@ export function texture(
   paint(canvas.getContext("2d")!);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
+  map.anisotropy = 8;
   return map;
 }
 export function rng(seed = 32) {
@@ -36,7 +36,10 @@ function grain(woven: boolean) {
           Math.sin(i * 0.012 + Math.sin(j * 0.047)) * 3 +
           Math.sin(i * 0.037 + j * 0.04);
         const k = woven
-          ? 210 + noise() * 35 + 10 * Math.sin(i * 3) * Math.sin(j * 3)
+          ? 217 +
+            noise() * 32 +
+            12 * Math.sin(i * 1.57) * Math.sin(j * 1.57) +
+            7 * Math.sin((i + j) * 0.785)
           : 234 +
             noise() * 15 +
             5 * Math.sin(t * 1.6) +
@@ -80,7 +83,9 @@ export function builder(surface: "cloth" | "wood" | "plain" = "plain") {
           z = p.getZ(i);
         const side = Math.abs(n.getX(i)) > 0.75,
           top = Math.abs(n.getY(i)) > 0.75;
-        uv.push((side ? z : x) * 0.74, (top ? z : y) * 1.85);
+        const u = side ? z : x,
+          v = top ? z : y;
+        uv.push(u * 0.68, v * (surface === "wood" ? 1.28 : 0.77));
       }
       g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     }
@@ -126,7 +131,20 @@ export function builder(surface: "cloth" | "wood" | "plain" = "plain") {
     ry = 0,
     rx = 0,
   ) {
-    add(new T.SphereGeometry(1, 14, 10).scale(w, h, d), c, x, y, z, rx, ry, rz);
+    add(
+      new T.SphereGeometry(1, w > 0.1 ? 28 : 14, w > 0.1 ? 18 : 10).scale(
+        w,
+        h,
+        d,
+      ),
+      c,
+      x,
+      y,
+      z,
+      rx,
+      ry,
+      rz,
+    );
   }
   function tube(
     c: string,
@@ -138,7 +156,7 @@ export function builder(surface: "cloth" | "wood" | "plain" = "plain") {
     bottom = r,
     rz = 0,
     rx = 0,
-    n = 28,
+    n = r >= 0.22 ? 48 : 28,
   ) {
     add(new T.CylinderGeometry(r, bottom, h, n), c, x, y, z, rx, 0, rz);
   }
@@ -148,7 +166,7 @@ export function builder(surface: "cloth" | "wood" | "plain" = "plain") {
         new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))),
         Math.max(6, points.length * 4),
         r,
-        7,
+        r > 0.05 ? 14 : 8,
         false,
       ),
       c,
@@ -224,7 +242,8 @@ export function builder(surface: "cloth" | "wood" | "plain" = "plain") {
         mergeGeometries(parts),
         new T.MeshStandardMaterial({
           vertexColors: true,
-          roughness: 0.83,
+          roughness:
+            surface === "wood" ? 0.59 : surface === "cloth" ? 0.94 : 0.71,
           map:
             surface === "plain"
               ? null

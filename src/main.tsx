@@ -65,6 +65,7 @@ function Workspace({ data: d }: { data: Library }) {
     [view, look] = useState<View>({ action: "home" }),
     [message, info] = useState("");
   const screen = useRoomScreen();
+  const capture = useRef<(() => string) | null>(null);
   const [visit, meet] = useState<Visit>();
   const pet = room.items.find((i) => i.id === visit?.id);
   const [hunt, play] = useState(false);
@@ -251,6 +252,7 @@ function Workspace({ data: d }: { data: Library }) {
       order.unshift(...prefix, { id, shelf: shelfId, row, pose: old.pose });
     }
     const r = { ...room, order };
+    if (pose && old.stored) return edit(r);
     const arranged = arrange(r, books);
     if (
       !arranged.has(id) ||
@@ -410,6 +412,7 @@ function Workspace({ data: d }: { data: Library }) {
         {tab === "Room" && (
           <div className="canvas">
             <Scene
+              capture={capture}
               full={screen.full}
               visit={visit}
               greet={greet}
@@ -580,15 +583,15 @@ function Workspace({ data: d }: { data: Library }) {
                 title="Screenshot"
                 name="camera"
                 click={() => {
-                  const canvas = document.querySelector("canvas")!;
-                  const out = document.createElement("canvas");
-                  out.width = canvas.width;
-                  out.height = canvas.height;
-                  const ctx = out.getContext("2d")!;
-                  ctx.fillStyle = "#f6efe2";
-                  ctx.fillRect(0, 0, out.width, out.height);
-                  ctx.drawImage(canvas, 0, 0);
-                  download(out.toDataURL(), "book-nook.png");
+                  try {
+                    const photo = capture.current?.();
+                    if (photo) download(photo, "book-nook.png");
+                    else notify("Wait for your room to load, then try again.");
+                  } catch {
+                    notify(
+                      "Couldn’t save a photo. Try Low graphics in Settings.",
+                    );
+                  }
                 }}
               />
             </div>

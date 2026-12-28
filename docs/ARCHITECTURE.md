@@ -4,6 +4,10 @@ React renders the navigation, editor and dialogs. Tailwind utilities and src/sty
 
 ## Data flow
 
+**Room photos.** [quality.ts](../src/scene/quality.ts) caps live pixel density by screen area. The photo button clones the orthographic camera, renders eight tiles with one shadow update, composites a backdrop, and restores the live buffer in a finally block. The photo goes through the existing PNG download or iPhone share path.
+
+**Shelf storage.** In version 2, an order entry can carry an optional `stored` bookcase ID. Automatic placement skips these entries. The optional `skip` list prevents overflow and automatic placements from filling a cleared case. Explicitly moving a book creates a fresh placement. Book records and other rooms are untouched.
+
 **Companions and activities.** The furniture registry builds each pet in [companion.tsx](../src/scene/companion.tsx). The body, head, ears, eyes and tail animate independently on demand. The optional `petName` field travels with the room item. Reactions and the firefly round are transient. [Activities.tsx](../src/ui/Activities.tsx) manages full-screen controls and [companions.ts](../src/companions.ts) handles surprise picks. The firefly hunt applies a temporary lighting override without writing a room edit.
 
 - **src/model.ts** defines the versioned Zod schema. One collection owns every book. Each room has its own items and an ordered list with one reference per book. An empty shelf ID means automatic placement. Version 1 migrates to version 2 by initializing presets and graphics preferences. Never reuse an existing version for an incompatible change.

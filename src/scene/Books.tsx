@@ -39,7 +39,9 @@ function paint(
   map: T.Texture,
   invalidate: () => void,
 ) {
-  g.drawImage(artwork(b), x, y, w, h);
+  const art = artwork(b, false, 0.24, h > 960 ? 3 : h > 480 ? 2 : 1);
+  g.drawImage(art, x, y, w, h);
+  art.width = art.height = 1;
   if (!b.cover) return;
   const image = new Image();
   image.onload = () => {
@@ -62,8 +64,11 @@ function batch(
   low: boolean,
   invalidate: () => void,
 ) {
-  const u = low ? 32 : slots.length <= 9 ? 104 : slots.length > 150 ? 36 : 71,
-    n = Math.ceil(Math.sqrt(slots.length)),
+  const n = Math.ceil(Math.sqrt(slots.length)),
+    u = Math.min(
+      Math.floor(3072 / (n * 4)),
+      low ? 32 : slots.length <= 9 ? 160 : slots.length > 150 ? 36 : 82,
+    ),
     dim = n * u * 4;
   const atlas = texture(dim, dim, () => {});
   const g = atlas.image.getContext("2d") as CanvasRenderingContext2D;
@@ -74,15 +79,25 @@ function batch(
     g.fillStyle = b.color;
     g.fillRect(x, y, 4 * u, 4 * u);
     paint(g, b, x + u, y, u * 2.75, u * 4, atlas, invalidate);
-    g.drawImage(
-      artwork(b, true, pose === "Flat" ? size[1] / size[0] : size[0] / size[1]),
-      x,
-      y,
-      u * 0.87,
-      u * 4,
+    const spine = artwork(
+      b,
+      true,
+      pose === "Flat" ? size[1] / size[0] : size[0] / size[1],
+      u > 120 ? 2 : 1,
     );
-    g.fillStyle = "#ffe4bb";
-    g.fillRect(x + u * 3.8, y, u * 0.2, u * 4);
+    g.drawImage(spine, x, y, u * 0.87, u * 4);
+    spine.width = spine.height = 1;
+    const edge = x + u * 3.83;
+    const paper = g.createLinearGradient(edge, y, edge, y + 4 * u);
+    paper.addColorStop(0, "#aa734b");
+    paper.addColorStop(0.06, "#f4d7ac");
+    paper.addColorStop(0.45, "#fff4d4");
+    paper.addColorStop(1, "#dab184");
+    g.fillStyle = paper;
+    g.fillRect(edge, y, u * 0.135, u * 4);
+    g.fillStyle = "#76452350";
+    for (let px = 1; px < u * 0.13; px += 2)
+      g.fillRect(edge + px, y, 0.75, u * 4);
     const uv = geo.attributes.uv;
     for (let j = 0; j < 24; j++) {
       const face = Math.floor(j / 4),
@@ -90,7 +105,7 @@ function batch(
         front = face === 0,
         pages = [2, 3, 5].includes(face);
       const a = spine ? 0 : front ? 1 : pages ? 3.82 : 0.89,
-        w = spine ? 0.87 : front ? 2.75 : pages ? 0.15 : 0.08;
+        w = spine ? 0.87 : front ? 2.75 : pages ? 0.16 : 0.08;
       uv.setXY(
         j,
         (x + u * (a + w * (0.008 + 0.984 * uv.getX(j)))) / dim,
@@ -112,7 +127,7 @@ function batch(
       roughness: 0.85,
       emissiveMap: matched ? null : atlas,
       emissive: matched ? "#bb7928" : "#ffffff",
-      emissiveIntensity: matched ? 0.36 : 0.26,
+      emissiveIntensity: matched ? 0.36 : 0.17,
     }),
   );
   mesh.castShadow = mesh.receiveShadow = true;
@@ -191,8 +206,8 @@ export function Lift({
   const invalidate = useThree((state) => state.invalidate);
   const group = useRef<T.Group>(null);
   const map = useMemo(() => {
-    const m = texture(448, 660, () => {});
-    paint(m.image.getContext("2d")!, s.book, 0, 0, 448, 660, m, invalidate);
+    const m = texture(816, 1200, () => {});
+    paint(m.image.getContext("2d")!, s.book, 0, 0, 816, 1200, m, invalidate);
     return m;
   }, [s, invalidate]);
   useEffect(() => () => map.dispose(), [map]);

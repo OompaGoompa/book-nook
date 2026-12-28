@@ -14,6 +14,7 @@ import {
 import { edit, step, useStore } from "../storage";
 import { Btn, Icon } from "./Icon";
 import { arrange } from "../layout";
+import { EmptyShelf } from "./EmptyShelf";
 export const themes = [
   { name: "Garden", wall: "#80a99b", floor: "Honey oak", light: "Morning" },
   { name: "Rosewood", wall: "#c69586", floor: "Walnut", light: "Evening" },
@@ -65,6 +66,23 @@ export function Editor({
   const { undo, redo } = useStore();
   const [mode, set] = useState("Objects");
   const i = r.items.find((o) => o.id === chosen);
+  const cases = r.items.filter((o) => onShelf(o.kind));
+  const shelf = i
+    ? onShelf(i.kind)
+      ? i
+      : undefined
+    : cases.length === 1
+      ? cases[0]
+      : undefined;
+  const clear = shelf && (
+    <EmptyShelf
+      key={shelf.id}
+      room={r}
+      books={books}
+      shelf={shelf}
+      notify={notify}
+    />
+  );
   const styles = options.find((row) => i && row.includes(i.kind));
   function reset() {
     if (
@@ -178,6 +196,7 @@ export function Editor({
       </div>
       {i ? (
         <div key={i.id}>
+          {clear}
           {styles && (
             <div className="variations">
               {styles.map((kind) => (
@@ -512,6 +531,7 @@ export function Editor({
             </select>
             {restore}
           </div>
+          {clear}
           <div className="catalog grid grid-cols-2 gap-1 my-3">
             {Object.entries(registry).map(([kind, def]) => (
               <button className="soft" key={kind} onClick={() => add(kind)}>

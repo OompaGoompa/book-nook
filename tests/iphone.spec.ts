@@ -46,7 +46,11 @@ test("iPhone bundle boots from disk, saves and exports through the host", async 
   ).toBeVisible();
   await click("Clear");
   await click("Screenshot");
-  await expect.poll(() => store.photo?.slice(0, 8)).toBe("iVBORw0K");
+  await expect
+    .poll(() => store.photo?.slice(0, 8), { timeout: 45000 })
+    .toBe("iVBORw0K");
+  const png = Buffer.from(store.photo, "base64");
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2160, 3840]);
   await click("Settings");
   await click("Export library");
   await expect.poll(() => store.export).toBe(store.write);

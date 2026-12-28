@@ -151,7 +151,11 @@ export function remove(room: Room, i: Item): Room {
     ...room,
     items: room.items.filter((o) => o.id !== i.id && o.parent !== i.id),
     order: room.order.map((p) =>
-      p.shelf === i.id ? { ...p, shelf: "", row: -1 } : p,
+      p.shelf === i.id || p.stored === i.id
+        ? { ...p, shelf: "", row: -1, stored: undefined }
+        : p.skip?.includes(i.id)
+          ? { ...p, skip: p.skip.filter((id) => id !== i.id) }
+          : p,
     ),
   };
 }

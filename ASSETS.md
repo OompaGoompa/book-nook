@@ -10,6 +10,7 @@ All bundled artwork is original to Book Nook, generated in code and released und
 | Wood grain, fabric, gradients, contact shadows, hills, trees and sky | src/scene/shapes.ts |
 | Botanical and star wallpapers, wall panels, planks, window, curtains, sunlight and trim | src/scene/room.ts |
 | Bookcases, ledges and trim | src/scene/shelf.ts |
+| Room photo backdrops and silhouette shadows | src/scene/quality.ts |
 | Rug, sofa, loveseat, armchair, table, plant, palm, daisies, ivy, lamp, mug, globe, candle, framed landscape, clock, string lights, desk, fireplace and bookends | src/scene/models.ts |
 | Articulated cat, dog, rabbit, play ball and treat | src/scene/companion.tsx |
 | Fireflies, glow and night sky dots | src/ui/quiet.css |

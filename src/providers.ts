@@ -84,14 +84,14 @@ export async function localCover(source: string | File) {
       new Promise((_, fail) => setTimeout(fail, 9000)),
     ]);
     const c = document.createElement("canvas"),
-      scale = Math.min(1, 600 / img.width, 900 / img.height);
+      scale = Math.min(1, 840 / img.width, 1260 / img.height);
     c.width = img.width * scale;
     c.height = img.height * scale;
     const ctx = c.getContext("2d")!;
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL("image/webp", 0.84);
+    return c.toDataURL("image/webp", 0.92);
   } finally {
     if (typeof source !== "string") URL.revokeObjectURL(url);
   }

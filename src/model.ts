@@ -89,7 +89,14 @@ const room = z.object({
   light: z.enum(["Morning", "Evening", "Night"]),
   items: item.array(),
   order: z
-    .object({ id: str, row: z.number().int(), shelf: str, pose: z.enum(poses) })
+    .object({
+      id: str,
+      row: z.number().int(),
+      shelf: str,
+      pose: z.enum(poses),
+      stored: str.optional(),
+      skip: str.array().optional(),
+    })
     .array(),
 });
 export type Room = z.infer<typeof room>;
