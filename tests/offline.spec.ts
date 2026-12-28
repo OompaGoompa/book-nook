@@ -28,6 +28,7 @@ test("built app reopens offline with a custom image and room", async ({
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator("canvas")).toBeVisible();
+    await click("Books");
     await page
       .getByLabel("Search books", { exact: true })
       .fill("Winter Notebook");

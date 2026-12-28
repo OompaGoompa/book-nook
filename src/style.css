@@ -147,58 +147,9 @@ main {
   flex-direction: column;
 }
 nav,
-.row,
-.actions,
-.tabs,
-.brand,
-.tools {
+.row {
   display: flex;
   align-items: center;
-}
-nav {
-  height: 76px;
-  flex: none;
-  justify-content: space-between;
-  border-bottom: 1px solid #d7cdbb99;
-  padding: 0 32px;
-  position: relative;
-  background: #fffcf5;
-  z-index: 2;
-}
-.brand {
-  font: bold 27px Georgia;
-  letter-spacing: -1px;
-  gap: 11px;
-}
-.brand img {
-  width: 42px;
-}
-.tabs {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 15px;
-  background: #eeeade;
-  padding: 4px;
-  gap: 4px;
-}
-.tabs button {
-  color: #756c5d;
-  padding: 9px 21px;
-  border-radius: 12px;
-  font-size: 14px;
-}
-.tabs button[aria-pressed="true"] {
-  background: var(--green);
-  color: #fff9e9;
-  box-shadow: 0 2px 4px #43210f19;
-}
-.actions {
-  gap: 4px;
-}
-.actions .primary {
-  margin-left: 13px;
-  padding: 12px 19px;
 }
 .primary {
   background: #be5935;
@@ -250,47 +201,6 @@ nav {
   font-size: 14px;
   margin: 7px 0 19px;
 }
-.edit {
-  font-size: 14px;
-  background: #fffbf2b5;
-  border: 1px solid #bcb8a1;
-  color: var(--green);
-  padding: 10px 16px;
-}
-.tools,
-.light,
-.help {
-  position: absolute;
-  bottom: 26px;
-}
-.tools {
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px;
-  border-radius: 17px;
-}
-.tools i {
-  height: 21px;
-  width: 1px;
-  background: #e3ddce;
-  margin: 0 3px;
-}
-.tools button,
-.help button {
-  padding: 12px 14px;
-}
-.light {
-  left: 32px;
-  gap: 10px;
-  font-size: 14px;
-  padding: 13px 16px;
-}
-.light svg:first-child {
-  color: #b9752c;
-}
-.help {
-  right: 32px;
-}
 .editor,
 .detail {
   z-index: 2;
@@ -328,9 +238,6 @@ nav {
 .editing .canvas {
   right: 316px;
 }
-.editing .tools {
-  left: calc(50% - 158px);
-}
 .toast {
   position: fixed;
   left: 50%;
@@ -344,22 +251,6 @@ nav {
   pointer-events: none;
 }
 @media (max-width: 950px) {
-  nav {
-    padding: 0 15px;
-  }
-  .brand span {
-    display: none;
-  }
-  .actions button,
-  .tabs button {
-    padding: 10px;
-  }
-  .actions .primary {
-    margin: 0;
-  }
-  .actions .primary span {
-    display: none;
-  }
   .heading {
     left: 16px;
     top: 18px;
@@ -372,59 +263,6 @@ nav {
   }
 }
 @media (max-width: 699px) {
-  nav {
-    height: 65px;
-    padding: 0 11px;
-  }
-  .brand img {
-    width: 38px;
-  }
-  .tabs {
-    position: static;
-    transform: none;
-    padding: 3px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .tabs button {
-    gap: 5px;
-    font-size: 13px;
-    padding: 10px 8px;
-  }
-  .actions {
-    gap: 0;
-  }
-  .actions button {
-    padding: 9px;
-  }
-  .tabs svg {
-    width: 16px;
-  }
-  .actions .primary {
-    padding: 9px;
-  }
-  .tools,
-  .light,
-  .help {
-    bottom: max(18px, env(safe-area-inset-bottom));
-  }
-  .light {
-    left: 10px;
-    padding: 11px 9px;
-    font-size: 12px;
-    gap: 4px;
-  }
-  .tools {
-    left: 57%;
-    padding: 2px;
-  }
-  .tools button,
-  .help button {
-    padding: 11px 10px;
-  }
-  .help {
-    right: 10px;
-  }
   .editor,
   .detail {
     inset: auto 6px 6px;
@@ -440,15 +278,8 @@ nav {
   .editing .canvas {
     inset: 0 0 34dvh;
   }
-  .editing .tools {
-    display: none;
-  }
   .heading small {
     margin: 4px 0 10px;
-  }
-  .edit {
-    padding: 9px 12px;
-    font-size: 13px;
   }
   .editor header {
     margin: 0;
@@ -466,12 +297,6 @@ nav {
   }
   .toast {
     width: 85%;
-  }
-}
-@media (max-width: 380px) {
-  .tabs svg,
-  .light svg:last-child {
-    display: none;
   }
 }
 .searchbox {
@@ -501,14 +326,6 @@ nav {
   padding: 6px 12px;
   border-radius: 0;
   border-left: 1px solid #d9d1bf;
-}
-.results {
-  margin-top: 8px;
-  overflow: hidden;
-}
-.hits {
-  overflow: auto;
-  max-height: 48dvh;
 }
 .book {
   display: flex;
@@ -590,11 +407,6 @@ nav {
   .heading {
     right: 16px;
   }
-  .heading .edit {
-    position: absolute;
-    right: 0;
-    top: 4px;
-  }
   .title {
     max-width: calc(100% - 110px);
     white-space: nowrap;
@@ -613,9 +425,6 @@ nav {
   .search input[type="search"] {
     font-size: 16px;
   }
-  .hits {
-    max-height: 26vh;
-  }
   .browsing .searchbox {
     top: 78px;
   }
@@ -630,16 +439,8 @@ nav {
   }
 }
 @media (max-height: 580px) and (orientation: landscape) {
-  nav {
-    height: 51px;
-  }
   .canvas {
     inset: -36px 0;
-  }
-  .tools,
-  .light,
-  .help {
-    bottom: 8px;
   }
   .searchbox {
     max-width: 205px;
@@ -679,8 +480,5 @@ button[hidden] {
 @media (max-width: 699px) {
   .detail {
     z-index: 3;
-  }
-  .searchbox:has(.results) {
-    z-index: 2;
   }
 }

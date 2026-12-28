@@ -12,17 +12,23 @@ Use the [iPhone build and installation guide](ios/README.md) to package and sign
 
 ### Browsing on a phone
 
+Use the floating bar to switch between **Room** and **Books**. The center **+** adds a book. **Nook** opens pets and activities, and **Edit** opens the room editor. Tap the room name to switch rooms. Tap **•••** for lighting, camera controls, statistics and settings. Swipe down on a sheet title to close it.
+
+In **Books**, search or filter your library, then return to **Room** to see matching titles highlighted. Tap the match count to refine your selection, or the × beside it to clear it. For a specific book, choose **Find in room** in its details.
+
+<img src="docs/screenshots/phone.png" alt="Room with floating navigation" width="230"> <img src="docs/screenshots/books.png" alt="Books tab with jackets and search" width="230"> <img src="docs/screenshots/options.png" alt="Lighting and camera sheet" width="230">
+
 Tap the **full-screen icon** at the top left to hide the navigation and controls. Tap the top-right icon to leave, or press **F** on a keyboard. On phones without browser full-screen support the app hides its own interface while the browser controls may remain. In a full-screen room, tap the lamp to cycle through morning, evening and night. Use the camera reset icon to see the entire room.
 
 <img src="docs/screenshots/full.png" alt="A close view of the room in full screen" width="240"> <img src="docs/screenshots/kitty.png" alt="Visiting Maple the cat" width="240"> <img src="docs/screenshots/hunt.png" alt="Catching fireflies at night" width="240">
 
 ### Room photos
 
-Tap the camera in the room to save a fresh 4K PNG without the controls. Portrait photos are 2160 × 3840 and landscape photos are 3840 × 2160. The live view adapts to your display. **Settings → Low graphics** reduces the live resolution, turns off shadow maps and saves 1080p photos.
+Choose **••• → Screenshot** in the room to save a fresh 4K PNG without the controls. Portrait photos are 2160 × 3840 and landscape photos are 3840 × 2160. The live view adapts to your display. **••• → Settings → Low graphics** reduces the live resolution, turns off shadow maps and saves 1080p photos.
 
 ### Empty a bookshelf
 
-Open **Edit room → Empty bookshelf**. If you have several bookcases, tap the one you want to clear first. The confirmation includes books hidden by filters. You can also remove the decorations on top. Books, covers and notes stay in **Books**.
+Open **Edit → Empty bookshelf**. If you have several bookcases, tap the one you want to clear first. The confirmation includes books hidden by filters. You can also remove the decorations on top. Books, covers and notes stay in **Books**.
 
 **Undo** restores the whole edit, including decorations. **Put books back** returns the books that fit, even after a reload. To return just one book, open it in **Books** and choose a row under **Shelf**.
 
@@ -32,13 +38,13 @@ Open **Edit room → Empty bookshelf**. If you have several bookcases, tap the o
 
 Tap the paw to visit a pet, catch five fireflies or let the app pick a book from the matching shelves. **Surprise me** favors your Want to read list and avoids repeating a book when another is available. The firefly hunt temporarily switches to night lighting. Tap **Done** to return to your usual lighting.
 
-Tap the cat in the starter room to get closer. Pet, treat, play with or settle your companion for a nap. Tap the name to rename it. **Style** opens the editor, where you can switch between a cat, dog and rabbit. Add more pets from **Edit room → Objects**. Names are saved with each room and included in backups. Reset furniture replaces pets along with other decorations.
+Tap the cat in the starter room to get closer. Pet, treat, play with or settle your companion for a nap. Tap the name to rename it. **Style** opens the editor, where you can switch between a cat, dog and rabbit. Add more pets from **Edit → Objects**. Names are saved with each room and included in backups. Reset furniture replaces pets along with other decorations.
 
 ### Shelf controls
 
 In the room, spread two fingers over the object you want to see. Slide one finger to pan while zoomed in. A gold line and a tappable title card identify the book nearest the center. Pinch back out or tap **Reset camera** to turn the room again.
 
-Tap **Browse shelf** or the wood of a bookcase. **Covers** opens a straight-on, steady view with up to nine jackets at once. Swipe sideways to turn the page. Tap a cover to bring it close, swipe between books or pull down to return. The strip under the room gives priority to books with saved images.
+Tap **Browse shelf** or the wood of a bookcase. **Covers** opens a straight-on, steady view with up to nine jackets at once. Swipe sideways to turn the page. Tap a cover to bring it close, swipe between books or pull down to return. The little stack beside Browse shelf shows up to three jackets, giving priority to saved images. Tap it to open the front book.
 
 Choose **As arranged** for your original rows and stacks. Pinch to zoom, drag to pan, and tap **Fit shelf** to center the entire case. Hold a book for a moment until its label appears before dragging it to move it. Both views preserve the room layout while browsing. **← Room** returns to free orbit.
 
@@ -46,9 +52,9 @@ Choose **As arranged** for your original rows and stacks. Pinch to zoom, drag to
 
 ### Make the room yours
 
-Tap a plant, chair or other furnishing to open its controls. Drag to move or use the arrows for small steps. Tap a style to swap pieces. A larger replacement may be scaled down or moved nearby to fit. Use the swatches for color, the size controls for scale, or More options for precise changes. **Edit room → Objects** also lets you select an existing piece by name or add a new one. **Edit room → Room** has wallpaper, curtains, lighting and themes that coordinate seating and rug colors.
+Tap a plant, chair or other furnishing to open its controls. Drag to move or use the arrows for small steps. Tap a style to swap pieces. A larger replacement may be scaled down or moved nearby to fit. Use the swatches for color, the size controls for scale, or More options for precise changes. **Edit → Objects** also lets you select an existing piece by name or add a new one. **Edit → Room** has wallpaper, curtains, lighting and themes that coordinate seating and rug colors.
 
-**Edit room → Reset furniture** asks for confirmation before replacing furniture and decorations in this room. This removes imported decorations too. It keeps the books, bookcases, shelf positions, room name, walls, floor, curtains and lighting. If a custom bookcase blocks a starter piece the app tries another position or reports the skipped item. Use Undo to reverse the reset before reloading.
+**Edit → Reset furniture** asks for confirmation before replacing furniture and decorations in this room. This removes imported decorations too. It keeps the books, bookcases, shelf positions, room name, walls, floor, curtains and lighting. If a custom bookcase blocks a starter piece the app tries another position or reports the skipped item. Use Undo to reverse the reset before reloading.
 
 <img src="docs/screenshots/immersive.png" alt="Zoomed room with the centered book title" width="240"> <img src="docs/screenshots/sofa.png" alt="Choosing seating and upholstery" width="240"> <img src="docs/screenshots/midnight.png" alt="Moonlight wallpaper, stars and coordinated furnishings" width="240">
 
@@ -67,18 +73,18 @@ For a built copy on Windows, run `pnpm build` once, then double-click **Open Boo
 
 ## First visit
 
-1. Explore the furnished room and 72 sample books. **Settings → Remove sample books** leaves your own entries and furniture in place. The same menu can reload samples.
-2. Choose **Add book**. Search by title, author or ISBN. Hit **Add** on a result to save it immediately with its available cover, or tap the title to review the metadata first. **Enter manually** works offline.
+1. Explore the furnished room and 72 sample books. **••• → Settings → Remove sample books** leaves your own entries and furniture in place. The same menu can reload samples.
+2. Tap **+** to add a book. Search by title, author or ISBN. Hit **Add** on a result to save it immediately with its available cover, or tap the title to review the metadata first. **Enter manually** works offline.
 3. Tap a spine, then its large jacket or **Change cover**. Pick an edition, paste an image, drag in a file, choose a photo, or paste a public HTTPS image URL and press **Find**. Remote servers must permit browser downloads. If one refuses, use a local image. **Use a generated cover** restores the illustrated version. Images are resized locally and saved with the book.
-4. In book details, change the pose or choose a row. On touchscreens, hold before dragging. Drag a book onto a different row or before another book. Rows count from the bottom. If space runs out, titles stay in **Books**. Add a bookcase or increase its capacity. To sort a case, select it in **Edit room**.
+4. In book details, change the pose or choose a row. On touchscreens, hold before dragging. Drag a book onto a different row or before another book. Rows count from the bottom. If space runs out, titles stay in **Books**. Add a bookcase or increase its capacity. To sort a case, select it in **Edit**.
 5. Drag to orbit, right-drag to pan, and scroll to zoom. On touchscreens, turn the room when zoomed out and pan with one finger when zoomed in. Tap the focus icon beside a search result to fly to it. Reset the camera to see the room again. Search, filters and presets carry between Room and Books.
-6. In **Edit room**, drag objects or use their position fields. Number edits apply on Enter or leaving the field. Choose an object from the selector if it is hard to reach. Small props snap onto furniture tops. Removing a surface removes its props too. Use Undo or Redo, Ctrl/Cmd+Z or Ctrl/Cmd+Shift+Z for layout changes. Choose the room name to create, duplicate or switch layouts.
+6. In **Edit**, drag objects or use their position fields. Number edits apply on Enter or leaving the field. Choose an object from the selector if it is hard to reach. Small props snap onto furniture tops. Removing a surface removes its props too. Use Undo or Redo, Ctrl/Cmd+Z or Ctrl/Cmd+Shift+Z for layout changes. Choose the room name to create, duplicate or switch layouts.
 
-<img src="docs/screenshots/phone.png" alt="Book Nook at a 390 pixel phone width" width="260"> <img src="docs/screenshots/night.png" alt="Night lighting" width="560">
+<img src="docs/screenshots/night.png" alt="Night lighting" width="250">
 
 ## Local data and backups
 
-Use **Settings → Export library** regularly. A JSON backup includes all rooms, covers, custom models, presets and reading records. Importing a backup replaces the collection after confirmation. A Goodreads CSV appends titles, shelves, dates, ratings and notes when available. CSV files do not contain cover images. Use Change cover for imported entries.
+Use **••• → Settings → Export library** regularly. A JSON backup includes all rooms, covers, custom models, presets and reading records. Importing a backup replaces the collection after confirmation. A Goodreads CSV appends titles, shelves, dates, ratings and notes when available. CSV files do not contain cover images. Use Change cover for imported entries.
 
 The site uses IndexedDB on this device. Clearing site data, private browsing or storage eviction can erase books. Avoid simultaneous edits in multiple tabs. Exports are unencrypted. Keep them private. Online lookups send search text to Open Library and fetch images from its cover service. Imported images and notes stay local. Import only trusted self-contained models with embedded resources, up to 12 MB each.
 

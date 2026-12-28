@@ -16,14 +16,10 @@ main:is(.immersive, .paused) > nav,
 main:is(.immersive, .paused)
   .stage
   > :is(
-    .heading,
-    .tools,
-    .rail,
-    .help,
-    .light,
-    .searchbox,
-    .inspect-shelf,
-    .shelf-open,
+    .room-bar,
+    .shelf-preview,
+    .filter-chip,
+    .look-tools,
     .shelf-header,
     .now-looking,
     .shelf-controls

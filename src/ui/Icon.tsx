@@ -1,4 +1,7 @@
 const paths = {
+  home: "M3 10 12 2.8 21 10v9a2 2 0 0 1-2 2h-4v-6a3 3 0 0 0-6 0v6H5a2 2 0 0 1-2-2Z",
+  more: "M5 12a.85.85 0 1 0 0 .01ZM12 12a.85.85 0 1 0 0 .01ZM19 12a.85.85 0 1 0 0 .01Z",
+  next: "m9 5 7 7-7 7",
   expand:
     "M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5",
   shrink: "M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6",
@@ -62,45 +65,59 @@ export function Btn({
   name,
   title,
   click,
+  label,
+  size,
+  pressed,
+  className,
   disabled = false,
 }: {
   name: Glyph;
   title: string;
   click: () => void;
+  label?: string;
+  size?: number;
+  pressed?: boolean;
+  className?: string;
   disabled?: boolean;
 }) {
-  // WebKit may suppress the synthesized click after a fast canvas swipe.
-  // Accept one short touch release, while retaining keyboard and mouse clicks.
+  // Consume the touch before changing layers. Otherwise a compatibility
+  // click can land on the editor or book revealed underneath this button.
   const touch = useRef<{ id: number; x: number; y: number } | null>(null);
-  const handled = useRef(-Infinity);
   return (
     <button
       type="button"
       aria-label={title}
+      aria-pressed={pressed}
+      className={className}
       title={title}
       disabled={disabled}
-      onPointerDown={(e) => {
-        if (e.pointerType === "touch" && e.isPrimary)
-          touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      onTouchStart={(e) => {
+        const first = e.touches[0];
+        touch.current =
+          e.touches.length === 1
+            ? { id: first.identifier, x: first.clientX, y: first.clientY }
+            : null;
       }}
-      onPointerCancel={() => (touch.current = null)}
-      onPointerUp={(e) => {
+      onTouchCancel={() => (touch.current = null)}
+      onTouchEnd={(e) => {
         const start = touch.current;
         touch.current = null;
+        if (!e.cancelable) return;
+        e.preventDefault();
+        const end = e.changedTouches[0];
         if (
           !disabled &&
-          start?.id === e.pointerId &&
-          Math.hypot(e.clientX - start.x, e.clientY - start.y) < 12
+          !e.touches.length &&
+          start?.id === end.identifier &&
+          Math.hypot(end.clientX - start.x, end.clientY - start.y) < 12
         ) {
-          handled.current = performance.now();
           click();
         }
       }}
-      onClick={(e) => {
-        if (!e.detail || performance.now() - handled.current > 600) click();
-      }}
+      onClick={click}
     >
-      <Icon name={name} />
+      <Icon name={name} size={size} />
+      {label}
     </button>
   );
 }

@@ -4,6 +4,7 @@ function actions(p: Page) {
   const click = (name: string) =>
     p.getByRole("button", { name, exact: true }).first().click();
   async function exportFile() {
+    await click("More");
     await click("Settings");
     const file = p.waitForEvent("download");
     await click("Export library");
@@ -57,8 +58,10 @@ test("cover lookup, book and placed object survive restore", async ({
   expect(a.data.books.at(-1).cover).toMatch(/^data:image/);
   expect(a.data.rooms[0].items.at(-1).kind).toBe("clock");
   expect(a.data.rooms[0].order[0].pose).toBe("Facing out");
+  await click("More");
   await click("Settings");
   await click("Remove sample books");
+  await click("More");
   await click("Settings");
   await p.locator("input[type=file]").setInputFiles({
     name: "backup.json",
@@ -68,10 +71,13 @@ test("cover lookup, book and placed object survive restore", async ({
   await expect(p.getByText("Library restored")).toBeVisible();
   const b = await exportFile();
   expect(b.data).toEqual(a.data);
+  await click("Books");
   await p.getByLabel("Search books", { exact: true }).fill("garden");
   await expect(
     p.getByRole("button", { name: "Find An Atlas of Trees in room" }),
   ).toBeVisible();
+  await click("Room");
+  await expect(p.getByRole("button", { name: "Clear filters" })).toBeVisible();
   await click("Books");
   await expect(p.locator(".library .book")).toHaveCount(2);
   await click("List");
@@ -96,8 +102,8 @@ test("phone manual entry, upload, filters, edit and undo", async ({
   await click("Change cover");
   await p.getByLabel("Upload cover").setInputFiles("public/icon192.png");
   await click("Save book");
-  await p.getByLabel("Search books", { exact: true }).fill("keepsake");
   await click("Books");
+  await p.getByLabel("Search books", { exact: true }).fill("keepsake");
   await expect(p.locator(".library .book")).toHaveCount(1);
   await p.locator(".library .book button").first().tap();
   await click("Toggle favorite");

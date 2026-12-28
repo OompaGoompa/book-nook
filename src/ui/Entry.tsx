@@ -14,6 +14,7 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const backdrop = useRef(false);
+  const start = useRef<number | null>(null);
   useEffect(() => {
     const d = ref.current!;
     d.showModal();
@@ -33,7 +34,26 @@ export function Modal({
       }}
     >
       <article>
-        <header>
+        <header
+          className="sheet-head"
+          onTouchStart={(e) => {
+            start.current =
+              e.touches.length === 1 && !ref.current?.scrollTop
+                ? e.touches[0].clientY
+                : null;
+          }}
+          onTouchCancel={() => {
+            start.current = null;
+          }}
+          onTouchEnd={(e) => {
+            if (
+              start.current !== null &&
+              e.changedTouches[0].clientY - start.current > 58
+            )
+              close();
+            start.current = null;
+          }}
+        >
           <h2>{title}</h2>
           <button aria-label="Close" onClick={close}>
             ×
@@ -150,7 +170,10 @@ export function Entry({
               value={query}
               onChange={(e) => q(e.target.value)}
             />
-            <button disabled={busy} className="primary">
+            <button
+              disabled={busy}
+              className="primary shrink-0 whitespace-nowrap"
+            >
               Search
             </button>
           </form>

@@ -27,6 +27,7 @@ for (const phone of [true, false]) {
       if (phone) expect(width).toBe(1170);
       const mode = phone ? "portrait" : "wide";
       await p.screenshot({ path: "test-results/" + mode + ".png" });
+      await button("More").click();
       const shot = p.waitForEvent("download", { timeout: 60000 });
       await button("Screenshot").click();
       const path = "test-results/" + mode + "4k.png";

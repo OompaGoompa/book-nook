@@ -40,17 +40,22 @@ test("iPhone bundle boots from disk, saves and exports through the host", async 
   await click("Save book");
   await expect.poll(() => store.write?.includes("Evening Notes")).toBe(true);
   await page.reload();
+  await click("Books");
   await page.getByLabel("Search books", { exact: true }).fill("Evening Notes");
   await expect(
     page.getByRole("button", { name: "Find Evening Notes in room" }),
   ).toBeVisible();
   await click("Clear");
+  await click("Room");
+  await page.locator("canvas").waitFor();
+  await click("More");
   await click("Screenshot");
   await expect
     .poll(() => store.photo?.slice(0, 8), { timeout: 45000 })
     .toBe("iVBORw0K");
   const png = Buffer.from(store.photo, "base64");
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2160, 3840]);
+  await click("More");
   await click("Settings");
   await click("Export library");
   await expect.poll(() => store.export).toBe(store.write);
@@ -61,7 +66,7 @@ test("iPhone bundle boots from disk, saves and exports through the host", async 
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Evening Notes Read", exact: true }),
+    page.getByRole("button", { name: "Evening Notes", exact: true }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });

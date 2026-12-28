@@ -143,12 +143,18 @@ export function Preferences({
         <p>
           Tap the corners icon at the top left for full screen. Tap the top
           right to exit. On a keyboard, press F to toggle. Tap a lamp in full
-          screen to cycle the lighting.
+          screen to cycle the lighting. The three dots open lighting, camera
+          controls, statistics and settings. Swipe down on a sheet title to
+          close it.
+        </p>
+        <p>
+          Choose Books for search and filters. Tap Room to see matches in 3D, or
+          open a book and choose Find in room.
         </p>
         <p>
           Tap a pet to visit, its name to rename it or Style to change its
-          appearance. The paw button opens Nook time with your pets, a firefly
-          hunt and a surprise book from the current selection.
+          appearance. Nook opens your pets, a firefly hunt and a surprise book
+          from the current selection.
         </p>
         <p>
           Drag the whole room to turn it. Pinch over a book to zoom, then slide

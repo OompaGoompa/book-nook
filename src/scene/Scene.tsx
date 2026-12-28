@@ -172,10 +172,12 @@ function Inside(props: SceneProps) {
       : compact
         ? Math.min(
             (size.width - 8) / 10.5,
-            (size.height - (editing ? 24 : size.height < 655 ? 299 : 342)) /
-              8.65,
+            (size.height - (editing ? 24 : 236)) / 8.65,
           )
-        : Math.min((size.height - 119) / 9.32, (size.width - 20) / 10.95);
+        : Math.min(
+            (size.height - (editing ? 90 : 195)) / 9.32,
+            (size.width - 20) / 10.95,
+          );
   const zoom = Math.max(19, base);
   const target = useRef<{
     aim: T.Vector3;
@@ -206,8 +208,7 @@ function Inside(props: SceneProps) {
     display?.item.kind,
   ]);
   const home = () => {
-    const offset =
-      compact && !editing && !props.full ? (size.height < 655 ? 8 : 36) : 0;
+    const offset = compact && !editing && !props.full ? 4 : 0;
     const aim = new T.Vector3(
       0,
       compact ? 2.06 - offset / zoom : props.full ? 2.23 : 1.97,
@@ -364,8 +365,12 @@ function Inside(props: SceneProps) {
   const last = useRef("");
   useFrame(() => {
     if (selected || friend) return;
+    // Keep the dock stable while returning from a pet or the room editor.
     const near =
-      !editing && !mode?.covers && camera.zoom > (physical ? fit : zoom) * 1.08;
+      !editing &&
+      !mode?.covers &&
+      Math.min(camera.zoom, target.current?.zoom ?? Infinity) >
+        (physical ? fit : zoom) * 1.08;
     let best = Infinity,
       id: string | undefined;
     if (near) {

@@ -7,22 +7,10 @@
   visibility: hidden;
   pointer-events: none;
 }
-.shelf-open {
-  position: absolute;
-  top: 195px;
-  left: 36px;
-  background: var(--green);
-  color: #fff9e8;
-}
-.shelf-open:hover,
-.rail-head button:hover {
-  background: #284635;
-}
 .shelf-header,
 .shelf-controls,
 .switcher,
 .turn,
-.rail-head,
 .book-turn {
   display: flex;
   align-items: center;
@@ -45,8 +33,7 @@
   padding: 3px 12px 3px 5px;
   gap: 4px;
 }
-.shelf-header strong,
-.rail-head strong {
+.shelf-header strong {
   font:
     bold 20px Georgia,
     serif;
@@ -126,15 +113,8 @@
   color: #71634d;
   font-size: 14px;
 }
-.pull-handle,
-.rail {
+.pull-handle {
   display: none;
-}
-@media (max-width: 950px) {
-  .shelf-open {
-    left: 16px;
-    top: 162px;
-  }
 }
 @media (max-width: 699px) {
   body {
@@ -156,24 +136,6 @@
     scale: 0.96;
     transition: scale 0.11s;
   }
-  .brand img {
-    width: 35px;
-  }
-  .tabs {
-    gap: 1px;
-  }
-  .tabs button {
-    padding: 7px 10px;
-    min-height: 40px;
-  }
-  .actions button {
-    padding: 9px;
-    min-width: 40px;
-  }
-  .actions .primary {
-    min-width: 43px;
-    margin-left: 3px;
-  }
   .heading {
     top: 14px;
     left: 18px;
@@ -189,9 +151,6 @@
   .heading small {
     margin: 1px 0;
     font-size: 13px;
-  }
-  .heading .edit {
-    top: 2px;
   }
   .searchbox {
     top: 78px;
@@ -214,57 +173,6 @@
   .stage:not(.editing) .canvas {
     inset: 0;
   }
-  .stage {
-    --rail: 154px;
-  }
-  .tools,
-  .light,
-  .help {
-    bottom: 9px;
-  }
-  .light {
-    min-width: 48px;
-    justify-content: center;
-    gap: 3px;
-    padding: 10px 8px;
-  }
-  .help {
-    right: 12px;
-  }
-  .tools {
-    padding: 0;
-  }
-  .tools button,
-  .help button {
-    min-width: 42px;
-    padding: 10px;
-  }
-  .furnished:has(.rail) :is(.light, .tools, .help) {
-    bottom: var(--rail);
-  }
-  .shelf-open {
-    display: none;
-  }
-  .shelf-open.empty {
-    display: flex;
-    top: auto;
-    bottom: 75px;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-  .rail {
-    display: block;
-    position: absolute;
-    inset: auto 0 0;
-    box-sizing: border-box;
-    height: calc(var(--rail) - 12px);
-    background: #fffdf5d9;
-    box-shadow: 0 -4px 24px #6043220b;
-    border-top: 1px solid #93836433;
-    border-radius: 24px 24px 0 0;
-    padding-top: 5px;
-  }
   main:has(.furnished) .toast[role="status"] {
     top: calc(195px + env(safe-area-inset-top));
     bottom: auto;
@@ -275,45 +183,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .rail-head {
-    padding: 0 17px;
-    justify-content: space-between;
-  }
-  .rail-head button {
-    font-size: 14px;
-    gap: 6px;
-    color: #385d4a;
-    padding: 6px 2px 6px 9px;
-  }
-  .rail-head button:hover {
-    background: transparent;
-  }
-  .jackets {
-    display: flex;
-    overflow-x: auto;
-    gap: 13px;
-    scroll-snap-type: x proximity;
-    scroll-padding-left: 18px;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    padding: 1px 18px 14px;
-  }
-  .jackets::-webkit-scrollbar {
-    display: none;
-  }
-  .jackets button {
-    flex: none;
-    scroll-snap-align: start;
-    padding: 0;
-    border-radius: 5px;
-    touch-action: pan-x;
-  }
-  .jackets .cover {
-    height: calc(var(--rail) - 73px);
-    width: auto;
-    background: #f0e2cb;
-    box-shadow: 1px 3px 6px #482a1636;
   }
   .detail.card {
     inset: auto 0 0;
@@ -417,27 +286,8 @@
   }
 }
 @media (max-width: 372px) {
-  .tabs svg {
-    display: none;
-  }
   .heading .title {
     font-size: 21px;
-  }
-  .actions button {
-    min-width: 37px;
-    padding: 7px;
-  }
-  .tools {
-    left: 55%;
-  }
-  .light {
-    font-size: 0;
-    gap: 0;
-    width: 44px;
-    min-width: 44px;
-  }
-  .light svg:last-child {
-    display: none;
   }
   .shelf-header strong {
     font-size: 18px;
@@ -448,25 +298,6 @@
   }
   .shelf-header .back {
     padding: 8px 6px;
-  }
-}
-@container (max-height:654px) and (max-width:699px) {
-  .furnished:has(.rail) .tools,
-  .furnished:has(.rail) .light,
-  .furnished:has(.rail) .help {
-    bottom: 85px;
-  }
-  .rail {
-    height: 72px;
-    padding: 10px 0;
-  }
-  .rail .jackets {
-    display: none;
-  }
-  .rail-head button {
-    background: #355744;
-    color: white;
-    padding: 9px 15px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

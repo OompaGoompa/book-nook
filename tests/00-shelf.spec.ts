@@ -54,6 +54,7 @@ test("phone pinches on a book, pans and customizes furniture with safe reset", a
   ]);
   await touch("touchEnd", []);
   await shot("immersive");
+  await expect(p.locator("nav")).toBeHidden();
   await expect(p.locator(".now-looking")).toBeVisible();
   const before = await p.locator(".now-looking strong").textContent();
   await swipe(75, 386, 250, 386);
@@ -68,7 +69,8 @@ test("phone pinches on a book, pans and customizes furniture with safe reset", a
   await expect(p.getByRole("heading", { name: "Sofa" })).toBeVisible();
   await tap("Pine");
   await shot("sofa");
-  await swipe(64, 315, 118, 293);
+  // The editor uses the whole screen. Start the drag on the ceramic pot.
+  await swipe(64, 295, 118, 273);
   await shot("plant-drag");
   await expect(p.getByRole("heading", { name: "Houseplant" })).toBeVisible();
   await tap("Daisies");
@@ -247,7 +249,7 @@ test("phone shelf locks, pages by swipe, lifts a jacket and returns to the room"
   await expect(p.getByLabel("Book details")).toHaveCount(0);
   await tap("Fit shelf");
   await p.locator(".shelf-header .back").tap();
-  await expect(p.locator(".rail")).toBeVisible();
+  await expect(p.getByRole("button", { name: "Browse shelf" })).toBeVisible();
   await p.setViewportSize({ width: 375, height: 667 });
   await shot("small");
   await expect(p.locator("body")).toHaveJSProperty("scrollWidth", 375);

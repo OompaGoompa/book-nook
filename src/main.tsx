@@ -13,9 +13,10 @@ import {
   type Room,
 } from "./model";
 import { place } from "./placement";
-import { Editor, themes } from "./ui/Editor";
+import { Dock, Options } from "./ui/Navigation";
+import { Editor } from "./ui/Editor";
 import { Btn, Icon } from "./ui/Icon";
-import { Entry, Cover, Modal } from "./ui/Entry";
+import { Entry, Cover } from "./ui/Entry";
 import { Covers } from "./ui/Covers";
 import { download } from "./providers";
 import { Search } from "./ui/Search";
@@ -29,6 +30,7 @@ import "./style.css";
 import "./ui/shelf.css";
 import "./ui/nook.css";
 import "./ui/quiet.css";
+import "./ui/navigation.css";
 import {
   useRoomScreen,
   Activities,
@@ -141,7 +143,7 @@ function Workspace({ data: d }: { data: Library }) {
       onDisplay
         .map((s) => s.book)
         .sort((a, b) => Number(!!b.cover) - Number(!!a.cover))
-        .slice(0, 16),
+        .slice(0, 3),
     [onDisplay],
   );
   const inCase = useMemo(
@@ -312,6 +314,23 @@ function Workspace({ data: d }: { data: Library }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [modal, editing, viewing, tab, visit, hunt, screen.full]);
+  function go(name: string) {
+    setTab(name);
+    toggle(false);
+    setShelf(undefined);
+    close();
+    look({ action: "home" });
+  }
+  function photo() {
+    close();
+    try {
+      const url = capture.current?.();
+      if (url) download(url, "book-nook.png");
+      else notify("Wait for your room to load, then try again.");
+    } catch {
+      notify("Couldn’t save a photo. Try Low graphics in Settings.");
+    }
+  }
   const currentPose = room.order.find((p) => p.id === selected);
   const open = (id: string) => {
     toggle(false);
@@ -335,62 +354,24 @@ function Workspace({ data: d }: { data: Library }) {
         (hunt ? "playing " : "")
       }
     >
-      <nav>
-        <div className="brand">
-          {tab === "Room" && !editing && !modal ? (
-            <button
-              ref={screen.button}
-              type="button"
-              className="enter-screen"
-              title="Full screen (F)"
-              aria-label="Full screen"
-              onClick={screen.enter}
-            >
-              <Icon name="expand" size={21} />
-            </button>
-          ) : (
-            <img src="./mark.svg" alt="" />
-          )}
-          <span>Book Nook</span>
-        </div>
-        <div className="tabs">
-          {["Room", "Books"].map((t, j) => (
-            <button
-              key={t}
-              aria-pressed={tab === t}
-              onClick={() => {
-                setTab(t);
-                toggle(false);
-                setShelf(undefined);
-                close();
-                look({ action: "home" });
-              }}
-            >
-              <Icon name={j ? "books" : "room"} />
-              {t}
-            </button>
-          ))}
-        </div>
-        <div className="actions">
-          <Btn title="Statistics" name="stats" click={() => show("stats")} />
-          <Btn
-            title="Settings"
-            name="settings"
-            click={() => show("settings")}
-          />
-          <button
-            className="primary"
-            aria-label="Add book"
-            onClick={() => {
-              select(undefined);
-              show("entry");
-            }}
-          >
-            <Icon name="plus" />
-            <span>Add book</span>
-          </button>
-        </div>
-      </nav>
+      {!editing && !viewing && modal !== "details" && (
+        <Dock
+          tab={tab}
+          go={go}
+          add={() => {
+            select(undefined);
+            show("entry");
+          }}
+          edit={() => {
+            go("Room");
+            decorate();
+          }}
+          play={() => {
+            go("Room");
+            show("activities");
+          }}
+        />
+      )}
       <section
         className={
           "stage " +
@@ -473,6 +454,7 @@ function Workspace({ data: d }: { data: Library }) {
         )}
         {viewing && (
           <ShelfBar
+            full={screen.enter}
             name={room.name}
             view={{ ...viewing, page: Math.min(viewing.page, pages - 1) }}
             count={inCase.length}
@@ -503,41 +485,62 @@ function Workspace({ data: d }: { data: Library }) {
             </button>
           )}
         {!editing && !viewing && (
-          <div className="heading">
-            <button className="title" onClick={() => show("rooms")}>
-              <span>{tab === "Room" ? room.name : "My books"}</span>
-              <Icon name="down" />
-            </button>
-            <small>
-              {books.length} {books.length === 1 ? "book" : "books"} ·{" "}
-              {shelves.length} {shelves.length === 1 ? "bookcase" : "bookcases"}
-              {books.length > slots.size
-                ? " · " + (books.length - slots.size) + " off shelf"
-                : ""}
-            </small>
-            {tab === "Room" && (
+          <div className="room-bar">
+            {tab === "Room" ? (
               <button
-                className="edit"
-                onClick={() => {
-                  close();
-                  toggle(true);
-                  pick(undefined);
-                }}
+                ref={screen.button}
+                type="button"
+                className="enter-screen"
+                title="Full screen (F)"
+                aria-label="Full screen"
+                onClick={screen.enter}
               >
-                <Icon name="edit" size={16} />
-                Edit room
+                <Icon name="expand" size={19} />
               </button>
+            ) : (
+              <Btn
+                name="stats"
+                title="Statistics"
+                click={() => show("stats")}
+              />
             )}
+            <div className="heading">
+              {tab === "Room" ? (
+                <button className="title" onClick={() => show("rooms")}>
+                  <span>{room.name}</span>
+                  <Icon name="down" size={17} />
+                </button>
+              ) : (
+                <h1>My books</h1>
+              )}
+              <small>
+                {books.length} {books.length === 1 ? "book" : "books"} ·{" "}
+                {shelves.length}{" "}
+                {shelves.length === 1 ? "bookcase" : "bookcases"}
+                {books.length > slots.size
+                  ? " · " + (books.length - slots.size) + " off shelf"
+                  : ""}
+              </small>
+            </div>
+            <Btn name="more" title="More" click={() => show("options")} />
           </div>
         )}
-        {!editing && !viewing && (
+        {tab === "Room" && matched && !editing && !viewing && (
+          <div className="filter-chip">
+            <button onClick={() => go("Books")}>
+              <Icon name="filters" size={16} />
+              {filtered.length} {filtered.length === 1 ? "match" : "matches"}
+            </button>
+            <Btn name="close" title="Clear filters" click={() => set({})} />
+          </div>
+        )}
+        {tab === "Books" && (
           <Search
             d={d}
             filters={filters}
             set={set}
             books={filtered}
             open={open}
-            room={tab === "Room"}
             placed={(id) => slots.has(id)}
             find={(id) => {
               setTab("Room");
@@ -548,83 +551,28 @@ function Workspace({ data: d }: { data: Library }) {
         )}
         {tab === "Room" && !viewing && (
           <>
-            {!editing && !!shelves.length && (
-              <>
-                <button
-                  className={"shelf-open card" + (!rail.length ? " empty" : "")}
-                  onClick={() => browse()}
-                >
-                  <Icon name="books" />
-                  Browse shelf
-                </button>
-                {!!rail.length && (
-                  <BookRail books={rail} open={open} browse={() => browse()} />
-                )}
-              </>
+            {!editing && !!shelves.length && !inspection.zoomed && (
+              <BookRail books={rail} open={open} browse={() => browse()} />
             )}
-            <div className="tools card">
-              <Btn
-                title="Zoom out"
-                name="minus"
-                click={() => look({ action: "out" })}
-              />
-              <Btn
-                title="Zoom in"
-                name="plus"
-                click={() => look({ action: "in" })}
-              />
-              <i />
-              <Btn
-                title="Reset camera"
-                name="reset"
-                click={() => look({ action: "home" })}
-              />
-              <Btn
-                title="Screenshot"
-                name="camera"
-                click={() => {
-                  try {
-                    const photo = capture.current?.();
-                    if (photo) download(photo, "book-nook.png");
-                    else notify("Wait for your room to load, then try again.");
-                  } catch {
-                    notify(
-                      "Couldn’t save a photo. Try Low graphics in Settings.",
-                    );
-                  }
-                }}
-              />
-            </div>
-            {!editing && (
-              <>
-                <button className="light card" onClick={() => show("lighting")}>
-                  <Icon name={room.light === "Night" ? "moon" : "sun"} />
-                  {room.light}
-                  <Icon name="down" size={15} />
-                </button>
-                {inspection.zoomed && shelves.length > 0 && (
-                  <button
-                    className="inspect-shelf"
-                    aria-label="View shelf"
-                    onClick={() =>
+            {!editing && inspection.zoomed && (
+              <div className="look-tools">
+                <Btn
+                  title="Reset camera"
+                  name="reset"
+                  click={() => look({ action: "home" })}
+                />
+                {!!shelves.length && (
+                  <Btn
+                    name="books"
+                    title="View shelf"
+                    click={() =>
                       browse(
                         watched ? slots.get(watched.id)?.shelf.id : undefined,
                       )
                     }
-                  >
-                    <Icon name="books" />
-                  </button>
+                  />
                 )}
-                <div className="help card">
-                  <button
-                    aria-label="Nook time"
-                    title="Nook time"
-                    onClick={() => show("activities")}
-                  >
-                    <Icon name="paw" />
-                  </button>
-                </div>
-              </>
+              </div>
             )}
             {editing && (
               <Editor
@@ -698,20 +646,22 @@ function Workspace({ data: d }: { data: Library }) {
         />
       )}
       <Preferences {...{ modal, close, d, notify }} />
-      {modal === "lighting" && (
-        <Modal title="Lighting" close={close}>
-          {themes.map((t) => (
-            <button
-              key={t.light}
-              onClick={() => {
-                edit({ ...room, light: t.light });
-                close();
-              }}
-            >
-              {t.light}
-            </button>
-          ))}
-        </Modal>
+      {modal === "options" && (
+        <Options
+          room={tab === "Room" ? room : undefined}
+          low={d.low}
+          show={show}
+          close={close}
+          photo={photo}
+          zoom={(action) => {
+            look({ action });
+            close();
+          }}
+          change={(light) => {
+            if (room.light !== light) edit({ ...room, light });
+            close();
+          }}
+        />
       )}
       {modal === "entry" && <Entry book={b} done={store} close={close} />}
       {modal === "covers" && b && (
@@ -766,6 +716,18 @@ function Workspace({ data: d }: { data: Library }) {
           <p>
             {b.author} {b.year && " · " + b.year}
           </p>
+          {tab === "Books" && slots.has(b.id) && (
+            <button
+              className="soft mr-2 mb-2"
+              onClick={() => {
+                setTab("Room");
+                browse(slots.get(b.id)!.shelf.id, b.id);
+              }}
+            >
+              <Icon name="reset" size={17} />
+              Find in room
+            </button>
+          )}
           <button className="soft" onClick={() => show("covers")}>
             Change cover
           </button>

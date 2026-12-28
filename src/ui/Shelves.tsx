@@ -5,6 +5,7 @@ import { Btn, Icon } from "./Icon";
 import { Cover } from "./Entry";
 
 export function ShelfBar({
+  full,
   view,
   name,
   shelves,
@@ -15,6 +16,7 @@ export function ShelfBar({
   turn,
   zoom,
 }: {
+  full: () => void;
   view: ShelfView;
   name: string;
   shelves: Item[];
@@ -53,6 +55,7 @@ export function ShelfBar({
         <span>
           {count} {count === 1 ? "book" : "books"}
         </span>
+        <Btn name="expand" title="Full screen" click={full} />
       </div>
       <div className="shelf-controls">
         <div className="switcher">
@@ -120,27 +123,22 @@ export function BookRail({
   browse: () => void;
 }) {
   return (
-    <section className="rail" aria-label="Books on display">
-      <div className="rail-head">
-        <strong>On the shelf</strong>
-        <button onClick={browse}>
-          Browse shelf <Icon name="arrow" size={17} />
-        </button>
-      </div>
-      {!!books.length && (
-        <div className="jackets" key={books[0].id}>
-          {books.map((b) => (
-            <button
-              aria-label={"Open " + b.title}
-              key={b.id}
-              onClick={() => open(b.id)}
-            >
-              <Cover book={b} />
-              <span>{b.title}</span>
-            </button>
+    <section className="shelf-preview" aria-label="Books on display">
+      {books.length > 0 && (
+        <button
+          className="fan"
+          aria-label={"Open " + books[0].title}
+          onClick={() => open(books[0].id)}
+        >
+          {books.map((book) => (
+            <Cover book={book} key={book.id} />
           ))}
-        </div>
+        </button>
       )}
+      <button className="browse" onClick={browse}>
+        {!books.length && <Icon name="books" size={18} />} Browse shelf{" "}
+        <Icon name="next" size={15} />
+      </button>
     </section>
   );
 }

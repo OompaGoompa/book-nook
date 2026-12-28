@@ -4,7 +4,9 @@ The first priority is a library that opens reliably on iPhone and keeps every bo
 
 **New here?** Start with [a reading-room theme](#first-contribution). For each task, open or claim one GitHub issue, link it from your pull request, and check the box here when the change lands. The milestones below are proposals with no promised dates.
 
-## Available in 1.4.0
+## Available in 1.5.0
+
+- [x] Keep room navigation in a floating bar, search in Books and camera controls in the three-dot menu.
 
 - [x] Use the screen's pixel density on supported phones and share a 4K room photo in either orientation.
 - [x] Empty a bookcase with confirmation, keep the books in the library and put them back later.

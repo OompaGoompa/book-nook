@@ -5,6 +5,7 @@ All bundled artwork is original to Book Nook, generated in code and released und
 | Asset | Source |
 | --- | --- |
 | Book and leaf app mark, 192 and 512 pixel icon renders | public/mark.svg, public/icon192.png, public/icon512.png |
+| Morning, evening and night illustrations | Inline SVG landscapes in src/ui/Navigation.tsx |
 | Interface symbols | Inline SVG paths in src/ui/Icon.tsx |
 | Book jackets, spine lettering, cloth binding, gold foil and paper | src/art.ts, src/jacket.ts and src/scene/Books.tsx |
 | Wood grain, fabric, gradients, contact shadows, hills, trees and sky | src/scene/shapes.ts |

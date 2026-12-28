@@ -32,10 +32,6 @@
   color: #fffbeb;
   text-shadow: 0 1px 6px #3422175c;
 }
-.stage:is(.evening, .night) .edit {
-  background: #fff9ec;
-  color: #463932;
-}
 .stage.night .canvas canvas {
   filter: drop-shadow(0 19px 19px #120b2399);
 }
@@ -86,9 +82,6 @@
 }
 .now-looking svg {
   flex: none;
-}
-.inspect-shelf {
-  display: none;
 }
 .editor.card {
   padding: 0 14px 22px;
@@ -248,98 +241,12 @@
   .title svg {
     flex: none;
   }
-  .stage .tools,
-  .stage .help,
-  .stage .light,
-  .rail,
   .shelf-controls,
   .shelf-header {
     background: #fffaf2ed;
     border: 1px solid #fff9;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-  }
-  .tools,
-  .help,
-  .light,
-  .tabs {
-    border-radius: 24px;
-  }
-  .tabs button,
-  .actions .primary,
-  .edit {
-    border-radius: 22px;
-  }
-  .stage .rail {
-    --strip: 76px;
-    box-shadow: 0 -4px 20px #3923150a;
-  }
-  .rail .jackets {
-    gap: 12px;
-    padding-top: 0;
-  }
-  .rail .jackets button {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: var(--strip);
-    align-items: center;
-    justify-content: flex-start;
-  }
-  .rail .jackets img.cover {
-    height: 56px;
-    width: 39px;
-    object-fit: contain;
-  }
-  .jackets span {
-    overflow: hidden;
-    white-space: normal;
-    line-height: 1.12;
-    font-size: 11px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    width: 100%;
-    font-weight: 600;
-  }
-  .close-look.furnished .rail,
-  .close-look:not(.focused)
-    :is(.heading small, .searchbox, .edit, .help, .shelf-open) {
-    display: none;
-  }
-  .stage.close-look:not(.focused) .heading {
-    left: 50%;
-    right: auto;
-    max-width: 91%;
-    transform: translateX(-50%);
-    border-radius: 25px;
-    background: #fffaf2eb;
-    backdrop-filter: blur(12px);
-    padding: 5px 15px;
-    box-shadow: 0 4px 18px #28140c28;
-  }
-  .stage.close-look:not(.focused) .heading .title {
-    font-size: 18px;
-    letter-spacing: -0.3px;
-    max-width: 100%;
-    color: #354334;
-    text-shadow: none;
-  }
-  .close-look.furnished:has(.rail) :is(.light, .tools),
-  .close-look .inspect-shelf {
-    bottom: 12px;
-  }
-  .close-look .inspect-shelf {
-    display: flex;
-    position: absolute;
-    right: 12px;
-    background: #fffaf2ed;
-    border-radius: 50%;
-    width: 45px;
-    padding: 10px;
-  }
-  .close-look:not(.focused) .now-looking {
-    bottom: 72px;
   }
   .editing .canvas {
     inset: 0 0 46%;
@@ -381,20 +288,6 @@
 @media (max-width: 360px) {
   .stage .editor.card {
     padding-inline: 10px;
-  }
-  .tools button {
-    min-width: 36px;
-    padding-inline: 7px;
-  }
-  .light {
-    font-size: 0;
-    min-width: 44px;
-  }
-  .light svg:last-child {
-    display: none;
-  }
-  .stage .tools {
-    left: 51%;
   }
 }
 .editor .size-row {
@@ -449,9 +342,6 @@
     max-width: 90%;
     font-size: 14px;
     padding: 9px 16px;
-  }
-  .rail .jackets button {
-    padding-bottom: 1px;
   }
   .stage .editor .catalog button {
     flex-direction: column;

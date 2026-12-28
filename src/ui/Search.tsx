@@ -10,7 +10,6 @@ export function Search({
   books,
   open,
   find,
-  room,
   placed,
 }: {
   d: Library;
@@ -19,24 +18,20 @@ export function Search({
   books: Book[];
   open: (id: string) => void;
   find: (id: string) => void;
-  room: boolean;
   placed: (id: string) => boolean;
 }) {
   const [modal, show] = useState(false),
     [name, input] = useState(""),
-    [list, mode] = useState(false),
-    [expand, toggle] = useState(true);
+    [list, mode] = useState(false);
   const active = Object.values(f).some(Boolean);
   function change(p: Filters) {
     set(p);
-    toggle(true);
   }
   function item(b: Book) {
     return (
       <div key={b.id} className="book">
         <button
           onClick={() => {
-            toggle(false);
             open(b.id);
           }}
         >
@@ -44,7 +39,7 @@ export function Search({
           <span>
             {b.title}
             <small>{b.author}</small>
-            {!room && (
+            {list && (
               <small>
                 {b.status} {b.favorite ? "♥" : ""}
               </small>
@@ -52,14 +47,15 @@ export function Search({
           </span>
         </button>
         {placed(b.id) ? (
-          <Btn
-            name="reset"
-            title={"Find " + b.title + " in room"}
-            click={() => {
-              toggle(false);
-              find(b.id);
-            }}
-          />
+          (list || active) && (
+            <Btn
+              name="reset"
+              title={"Find " + b.title + " in room"}
+              click={() => {
+                find(b.id);
+              }}
+            />
+          )
         ) : (
           <small>Off shelf</small>
         )}
@@ -76,47 +72,34 @@ export function Search({
             placeholder="Search books…"
             aria-label="Search books"
             value={f.query || ""}
-            onFocus={() => toggle(true)}
             onChange={(e) => change({ ...f, query: e.target.value })}
           />
           <Btn name="filters" title="Filters" click={() => show(true)} />
         </div>
-        {(active || !room) && (
-          <div className="results card">
-            <div className="row px-2">
-              <button onClick={() => toggle(!expand)}>
-                {books.length} {books.length === 1 ? "book" : "books"}
-                {room && <Icon name="down" size={14} />}
-              </button>
-              {active && <button onClick={() => change({})}>Clear</button>}
-              {!room && (
-                <Btn
-                  name={list ? "grid" : "list"}
-                  title={list ? "Grid" : "List"}
-                  click={() => mode(!list)}
-                />
-              )}
-            </div>
-            {expand && room && <div className="hits">{books.map(item)}</div>}
-          </div>
+        <div className="library-actions">
+          <span>{active ? books.length + " matching" : "All books"}</span>
+          {active && <button onClick={() => change({})}>Clear</button>}
+          <Btn
+            name={list ? "grid" : "list"}
+            title={list ? "Grid" : "List"}
+            click={() => mode(!list)}
+          />
+        </div>
+      </div>
+      <div
+        className={"library " + (list ? "compact" : "")}
+        key={String(active)}
+      >
+        {books.length ? (
+          books.map(item)
+        ) : (
+          <p>
+            {d.books.length
+              ? "No books match these filters."
+              : "Add your first book or load samples in Settings."}
+          </p>
         )}
       </div>
-      {!room && (
-        <div
-          className={"library " + (list ? "compact" : "")}
-          key={String(active)}
-        >
-          {books.length ? (
-            books.map(item)
-          ) : (
-            <p>
-              {d.books.length
-                ? "No books match these filters."
-                : "Add your first book or load samples in Settings."}
-            </p>
-          )}
-        </div>
-      )}
       {modal && (
         <Modal title="Filter books" close={() => show(false)}>
           {d.presets.map((p, i) => (
