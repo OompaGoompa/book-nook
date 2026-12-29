@@ -36,7 +36,7 @@ export function groupFiles<T extends { name: string; size: number }>(
   };
 }
 let db: Dexie;
-function files() {
+export function files() {
   if (!db) {
     db = new Dexie("NookFiles");
     db.version(1).stores({ files: "" });
@@ -71,7 +71,8 @@ export async function bytes(file: Attachment, offset: number, length: number) {
         length: Math.min(1048576, end - at),
       }),
     );
-    if (!part) throw Error("File is missing. Please reattach it.");
+    if (!part || atob(part).length !== Math.min(1048576, end - at))
+      throw Error("File is missing. Please reattach it.");
     data.set(
       Uint8Array.from(atob(part), (c) => c.charCodeAt(0)),
       at - offset,
@@ -106,7 +107,11 @@ export async function discard(list: Attachment[]) {
 }
 export function remember(file: Attachment, data: object) {
   try {
-    localStorage.setItem("bp-" + file.key, JSON.stringify(data));
+    localStorage.setItem(
+      "bp-" + file.key,
+      JSON.stringify({ ...data, stamp: Date.now() }),
+    );
+    window.dispatchEvent(new Event("bp-position"));
   } catch {
     /* reading remains available */
   }

@@ -7,7 +7,7 @@ import type { Attachment } from "../model";
 import { bytes } from "./files";
 import { localCover } from "../providers";
 
-class LocalReader extends Reader<Attachment> {
+export class LocalReader extends Reader<Attachment> {
   constructor(public file: Attachment) {
     super(file);
     this.size = file.size;

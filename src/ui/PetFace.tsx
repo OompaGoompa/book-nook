@@ -1,5 +1,13 @@
 /** Small portraits for choosing a companion without loading another WebGL canvas. */
-export function PetFace({ kind, color }: { kind: string; color: string }) {
+export function PetFace({
+  kind,
+  color,
+  sleep,
+}: {
+  kind: string;
+  color: string;
+  sleep?: boolean;
+}) {
   const ink = "#382c32",
     cream = "#fff3de",
     pink = "#eea08d";
@@ -62,8 +70,19 @@ export function PetFace({ kind, color }: { kind: string; color: string }) {
             />
           )}
           {fox && <path d="M0 11 Q10 11 19 2 Q17 18 0 20Z" fill={cream} />}
-          <ellipse cx="7" cy="4" rx="2.4" ry="3" fill="#21161b" />
-          <circle cx="6.5" cy="3" r=".9" fill="white" />
+          {sleep ? (
+            <path
+              d="M3 4q4 4 8 0"
+              fill="none"
+              stroke="#291710"
+              strokeWidth="2"
+            />
+          ) : (
+            <>
+              <ellipse cx="7" cy="4" rx="2.4" ry="3" fill="#21161b" />
+              <circle cx="6.5" cy="3" r=".9" fill="white" />
+            </>
+          )}
           <ellipse cx="3" cy="11" rx="5" ry="4" fill={cream} />
           <path
             d="M0 10q1.8 3 4 1"

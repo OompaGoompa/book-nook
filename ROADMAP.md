@@ -1,5 +1,14 @@
 # Books & Paws roadmap
 
+## Available in 1.8.0
+
+- [x] Jump to M4B chapters, bookmark audio with a note, and return to the same second or track.
+- [x] Save EPUB highlights, bookmark pages and continue reading or listening from the room.
+- [x] Export a complete ZIP with attached media and progress. Restore to a fresh library.
+- [x] Earn a bow and a crown for each pet, see one explore the room, and read beside a sleeping companion.
+- [x] Switch between rain, snow, clear skies and changing weather. Follow the local clock and choose rain, fireplace or breeze sounds.
+- [x] Support system playback seeking and conditional interruption recovery. Test these on a signed phone before declaring device support verified.
+
 ## Available in 1.7.0
 
 - [x] Attach one EPUB or PDF and an optional set of naturally sorted MP3, M4B, M4A, AAC or WAV tracks. The same book can have both reading and listening copies.
@@ -12,9 +21,9 @@
 Start with the [device checks](#next-release--iphone-reliability). Pick a task below, link your issue in a pull request and include a repeatable test. No delivery dates are promised.
 
 1. **Verify real-world listening.** Use the signed app for a long commute, then check recovery after an interruption or a low-storage warning.
-2. **Make long books easier to navigate.** Read embedded M4B chapters, offer a chapter list, and add named bookmarks.
-3. **Build a reading journal.** Link notes to a page, passage or listening position.
-4. **Make attachments portable.** Show storage usage, manage unattached copies and transfer media between devices.
+2. **Navigate complex books.** Support EPUB navigation files, chapter time remaining and custom track ordering.
+3. **Expand the reading journal.** Search all notes, edit highlights and export a personal reading log.
+4. **Manage storage.** Measure large archive restores, reclaim unused attachments and relink moved files.
 
 ## Earlier releases
 
@@ -53,14 +62,14 @@ A signed iPhone launch is still unverified. Keep R1 open until there is device e
 | Task | How we will know it works |
 | --- | --- |
 | A1 · Signed-device acceptance | Test Files and iCloud imports, a 12-hour M4B, locked screen for 30 minutes, Bluetooth disconnect, phone calls and sleep timer. Confirm system controls and resume within two seconds. |
-| A2 · Chapters | Parse M4B chapter markers and EPUB navigation files. Show chapter titles and time remaining. Support seeking and reordering a multi-file book. |
-| A3 · Storage and transfer | Show bytes before copying, remaining space, interrupted copies, orphans and missing media. Relink without losing progress and export optional media separately. |
-| J1 · Reading journal | Add multiple dated notes and highlights per book, including page and chapter links. Keep the existing searchable notes and Goodreads text. |
-| J2 · Timed notes | Save the timestamp before typing. Return to the same passage with one tap and preserve note text if the track is missing. |
+| A2 · Chapters | Parse EPUB navigation files and support more M4B variants. Show chapter titles and time remaining. Support seeking and reordering a multi-file book. |
+| A3 · Storage and transfer | Show bytes before copying, remaining space, interrupted copies, orphans and missing media. Relink without losing progress and support incremental backups. |
+| J1 · Reading journal | Add dates, search, editing and export for notes and highlights. Keep the existing searchable notes and Goodreads text. |
+| J2 · Timed notes | Add a journal view that works even when an attached track is missing. |
 | E1 · Reader fidelity | Improve illustrated spreads, footnotes, internal links and unusual EPUB encodings. Add accessible text selection and text search for PDFs. |
 | E2 · Read and listen together | Give the reading screen an optional playback bar and let a page carry a matching narration bookmark. |
 
-Use only DRM-free media you have permission to use. Keep personal reading files and recordings out of Git. Current JSON backups carry attachment references, not file contents or positions. Keep original files for reattachment.
+Use only DRM-free media you have permission to use. Keep personal reading files and recordings out of Git. Use the full ZIP for media transfers and keep the originals. JSON backups only carry attachment references.
 
 ## First contribution
 

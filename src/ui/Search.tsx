@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Library, Book, Filters } from "../model";
 import { save } from "../storage";
+import { Progress } from "../media/Journal";
 import { Cover, Modal } from "./Entry";
 import { Btn, Icon } from "./Icon";
 export function Search({
@@ -39,6 +40,7 @@ export function Search({
           <span>
             {b.title}
             <small>{b.author}</small>
+            {(b.audio || b.ebook) && <Progress book={b} />}
             {list && (
               <small>
                 {b.status} {b.favorite ? "♥" : ""}

@@ -17,6 +17,7 @@ import { pixelRatio, photograph } from "./quality";
 import { model } from "./models";
 import { place, spec } from "../placement";
 import { clean } from "./shapes";
+import { Weather } from "./Weather";
 import { Companion } from "./companion";
 import { isPet, type Visit } from "../companions";
 import { Books, Lift } from "./Books";
@@ -26,6 +27,7 @@ const visitAngle = 0.14;
 export interface SceneProps {
   capture: React.RefObject<(() => string) | null>;
   snap: boolean;
+  resting?: boolean;
   full: boolean;
   visit?: Visit;
   greet: (id: string) => void;
@@ -104,6 +106,17 @@ function Things({
       {isPet(item) && (
         <Companion
           object={obj}
+          item={item}
+          room={props.room}
+          active={
+            !props.editing &&
+            !props.low &&
+            !props.visit &&
+            !props.shelfView &&
+            !props.room.still &&
+            props.room.items.find((i) => isPet(i) && !i.parent)?.id === item.id
+          }
+          resting={!!props.resting && !props.editing && !props.visit}
           visit={item.id === props.visit?.id ? props.visit : undefined}
         />
       )}
@@ -367,6 +380,20 @@ function Inside(props: SceneProps) {
     if (done) target.current = null;
   });
   // Surface the title nearest the center without a raycast on every book.
+  const centers = useMemo(
+    () =>
+      Array.from(display?.list ?? slots.values(), (slot) => {
+        const [x, y, z] = slot.position;
+        return {
+          id: slot.book.id,
+          point: new T.Vector3(
+            ...world(slot.shelf, [x, y, z + slot.size[2] / 2]),
+          ),
+        };
+      }),
+    [display, slots],
+  );
+  const projected = useMemo(() => new T.Vector3(), []);
   const last = useRef("");
   useFrame(() => {
     if (selected || friend) return;
@@ -380,12 +407,9 @@ function Inside(props: SceneProps) {
       id: string | undefined;
     if (near) {
       camera.updateMatrixWorld();
-      for (const slot of display?.list ?? slots.values()) {
-        if (props.matched && !props.matched.has(slot.book.id)) continue;
-        const [sx, sy, sz] = slot.position;
-        const p = new T.Vector3(
-          ...world(slot.shelf, [sx, sy, sz + slot.size[2] / 2]),
-        ).project(camera);
+      for (const slot of centers) {
+        if (props.matched && !props.matched.has(slot.id)) continue;
+        const p = projected.copy(slot.point).project(camera);
         const x = (p.x * size.width) / 2,
           y = (p.y * size.height) / 2;
         const distance = x * x + y * y;
@@ -395,7 +419,7 @@ function Inside(props: SceneProps) {
           Math.abs(y) < Math.min(130, size.height * 0.31)
         ) {
           best = distance;
-          id = slot.book.id;
+          id = slot.id;
         }
       }
     }
@@ -847,6 +871,15 @@ function Inside(props: SceneProps) {
         />
       )}
       <Model object={roomModel} />
+      {!display &&
+        !friend &&
+        !selected &&
+        (room.weather === "Rain" || room.weather === "Snow") && (
+          <Weather
+            snow={room.weather === "Snow"}
+            still={low || !!room.still || !!props.resting || editing}
+          />
+        )}
       {garland && <Model object={garland} />}
       {display && (
         <pointLight

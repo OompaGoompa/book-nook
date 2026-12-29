@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.7.1). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.8.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -21,9 +21,13 @@ Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/re
 
 <img src="docs/screenshots/reading.png" alt="EPUB page with type and navigation controls" width="225"> <img src="docs/screenshots/player.png" alt="Dark-mode audiobook player with sleep timer and speed" width="225"> <img src="docs/screenshots/compact-player.png" alt="Compact player in the reading room" width="225">
 
-Audio uses the iPhone playback session and background audio mode. A signed phone check is still required. Web background behavior depends on the browser. A single M4B plays as one track. Embedded chapter navigation, richer EPUB layouts and linked journal entries are [on the roadmap](ROADMAP.md#reading-journal-and-personal-audiobooks).
+Audio uses the iPhone playback session and background audio mode. A signed phone check is still required. Web background behavior depends on the browser. M4B and M4A files with a Nero chapter list or QuickTime chapter text track show a chapter picker. Other recordings still have a time slider. Tap **Bookmarks & notes** to save a timestamp. Tap a saved entry to jump back.
 
-**Keep the originals.** Each import stores a local copy. JSON backups include attachment references and metadata. The actual media and current playback and reading positions stay on that device. After transferring the JSON, reattach the original files. Removing an attachment clears its local copy and saved position.
+In an EPUB, select a passage and tap the bookmark icon to save a highlight. Tap the icon without a selection to save a place or a note. In the iPhone PDF reader, tap **Notes** for the current page. **Continue** in the room reopens your most recent book. Press Play to resume audio. Progress in Books shows the track and time or the current section and page position.
+
+Open **••• → Atmosphere** to follow local time, change window weather, pause pet motion or play gentle procedurally generated sounds. Sound starts off and lasts for the session. Visit a pet three times or interact to earn a bow. At ten hearts a crown becomes available. Pick an accessory in the visit panel. The closest companion curls up by the page while you read an EPUB.
+
+**Back up before updating.** Choose **Settings → Back up with media** to save an unencrypted ZIP containing your library, notes, positions and all attached copies. Keep the app open and allow space for the full archive. Use **Import backup or Goodreads CSV** to choose the ZIP and confirm replacement. The smaller **Export library** JSON only contains metadata, notes and file references. Keep your own originals. Removing an attachment clears the local copy and its position.
 
 ### Browsing on a phone
 

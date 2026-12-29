@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Journal } from "./Journal";
+import { chapters, type Chapter } from "./chapters";
 import { clock } from "./files";
 import { idle, player } from "./audio";
 import type { Book } from "../model";
@@ -32,6 +34,22 @@ export function Player({
     else d?.close();
   }, [wide]);
   const files = book.audio!;
+  const [marks, showMarks] = useState(false);
+  const [parts, setParts] = useState<Chapter[]>([]);
+  const track = files[s.index];
+  useEffect(() => {
+    let live = true;
+    setParts([]);
+    if (track)
+      void chapters(track).then((list) => {
+        if (live) setParts(list);
+      });
+    return () => {
+      live = false;
+    };
+  }, [track]);
+  const chapter = parts.filter((p) => p.time <= s.time + 0.02).at(-1);
+  const [spot, at] = useState({ index: 0, position: 0 });
   const play = (
     <Btn
       name={s.playing ? "pauseAudio" : "listen"}
@@ -61,7 +79,8 @@ export function Player({
                 {book.title}
                 <small>
                   {clock(s.time)} ·{" "}
-                  {files.length > 1 ? "Track " + (s.index + 1) : "Audiobook"}
+                  {chapter?.title ??
+                    (files.length > 1 ? "Track " + (s.index + 1) : "Audiobook")}
                 </small>
               </span>
             </button>
@@ -118,7 +137,27 @@ export function Player({
             ))}
           </select>
         ) : (
-          <small>{files[0].name}</small>
+          !parts.length && <small>{files[0].name}</small>
+        )}
+        {parts.length > 0 && (
+          <select
+            className="bp-chapters"
+            aria-label="Chapter"
+            value={chapter?.time ?? ""}
+            disabled={!s.duration}
+            onChange={(e) => send.current?.("seek", Number(e.target.value))}
+          >
+            {!chapter && (
+              <option disabled value="">
+                Choose chapter
+              </option>
+            )}
+            {parts.map((p) => (
+              <option key={p.time} value={p.time}>
+                {p.title} · {clock(p.time)}
+              </option>
+            ))}
+          </select>
         )}
         {s.error ? (
           <p role="alert">{s.error}</p>
@@ -198,7 +237,29 @@ export function Player({
             </select>
           </label>
         </div>
+        <button
+          className="bp-jump"
+          disabled={!s.duration}
+          onClick={() => {
+            at({ index: s.index, position: s.time });
+            showMarks(true);
+          }}
+        >
+          <Icon name="edit" size={17} /> Bookmarks & notes
+        </button>
       </dialog>
+      {marks && (
+        <Journal
+          file={files[0]}
+          spot={spot}
+          close={() => showMarks(false)}
+          go={(m) => {
+            if (m.index === s.index) send.current?.("seek", m.position);
+            else if (files[m.index])
+              send.current?.("track", m.index, m.position);
+          }}
+        />
+      )}
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { fullBackup, restoreBackup } from "../media/backup";
 import { Appearance } from "./Appearance";
 import { useState } from "react";
 import { id, migrate, updateBooks, type Library } from "../model";
@@ -17,6 +18,7 @@ export function Preferences({
   modal: string;
   notify: (s: string) => void;
 }) {
+  const [busy, working] = useState(false);
   const [message, info] = useState(""),
     [name, set] = useState("");
   const room = activeRoom(d);
@@ -154,8 +156,8 @@ export function Preferences({
         </p>
         <p>
           Tap a pet to visit, its name to rename it or Style to change its
-          appearance. Open Pets to visit a companion, hunt for fireflies
-          or pick a surprise book from the current selection.
+          appearance. Open Pets to visit a companion, hunt for fireflies or pick
+          a surprise book from the current selection.
         </p>
         <p>
           Drag the whole room to turn it. Pinch over a book to zoom, then slide
@@ -188,6 +190,14 @@ export function Preferences({
   async function read(file: File) {
     info("Reading file…");
     try {
+      if (file.name.toLowerCase().endsWith(".zip")) {
+        working(true);
+        if (await restoreBackup(file, info)) {
+          notify("Library and media restored");
+          close();
+        } else info("");
+        return;
+      }
       const raw = await file.text();
       if (file.name.toLowerCase().endsWith(".csv")) {
         const books = goodreads(raw);
@@ -217,67 +227,94 @@ export function Preferences({
       info(
         "Could not read this backup or Goodreads CSV. Your library is unchanged.",
       );
+    } finally {
+      working(false);
     }
   }
   if (modal !== "settings") return null;
   const sample = d.books.some((b) => b.sample);
   return (
-    <Modal title="Settings" close={close}>
-      <Appearance />
-      <label>
-        <input
-          type="checkbox"
-          checked={d.low}
-          onChange={() => save({ ...d, low: !d.low })}
-        />{" "}
-        Low graphics
-      </label>
-      <p>
-        Books and rooms are saved on this device. Back up your collection to
-        move it to another device. Keep your original files. JSON backups
-        include attachment names, but reading positions and file contents stay
-        here. Reattach your files after changing devices.
-      </p>
-      <button className="primary w-full mb-3" onClick={() => backup(d)}>
-        Export library
-      </button>
-      <label>
-        Import backup or Goodreads CSV
-        <input
-          type="file"
-          accept=".json,.csv"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) read(f);
-            e.target.value = "";
+    <Modal
+      title="Settings"
+      close={() => {
+        if (!busy) close();
+      }}
+    >
+      <fieldset disabled={busy}>
+        <Appearance />
+        <label>
+          <input
+            type="checkbox"
+            checked={d.low}
+            onChange={() => save({ ...d, low: !d.low })}
+          />{" "}
+          Low graphics
+        </label>
+        <p>
+          Full backups include books, rooms, notes, saved places and media
+          files. Keep this screen open until the ZIP is ready. Export library
+          creates a smaller JSON without media or positions.
+        </p>
+        <button
+          className="primary w-full mb-3"
+          onClick={async () => {
+            working(true);
+            info("Preparing backup…");
+            try {
+              await fullBackup(d, info);
+              info("Backup ready. Keep the ZIP in a safe place.");
+            } catch {
+              info(
+                "Backup failed. Check for missing files and available storage.",
+              );
+            } finally {
+              working(false);
+            }
           }}
-        />
-      </label>
-      <p role="status">{message}</p>
-      <button
-        className="soft w-full"
-        onClick={() => {
-          if (
-            !sample ||
-            confirm(
-              "Remove the sample titles? Your own books and rooms will stay.",
-            )
-          ) {
-            save(
-              sample
-                ? updateBooks(
-                    d,
-                    d.books.filter((b) => !b.sample),
-                  )
-                : withSamples(d),
-              "reset",
-            );
-            close();
-          }
-        }}
-      >
-        {sample ? "Remove sample books" : "Load sample books"}
-      </button>
+        >
+          Back up with media
+        </button>
+        <button className="soft w-full mb-3" onClick={() => backup(d)}>
+          Export library
+        </button>
+        <label>
+          Import backup or Goodreads CSV
+          <input
+            type="file"
+            accept=".zip,.json,.csv"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) read(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <p role="status">{message}</p>
+        <button
+          className="soft w-full"
+          onClick={() => {
+            if (
+              !sample ||
+              confirm(
+                "Remove the sample titles? Your own books and rooms will stay.",
+              )
+            ) {
+              save(
+                sample
+                  ? updateBooks(
+                      d,
+                      d.books.filter((b) => !b.sample),
+                    )
+                  : withSamples(d),
+                "reset",
+              );
+              close();
+            }
+          }}
+        >
+          {sample ? "Remove sample books" : "Load sample books"}
+        </button>
+      </fieldset>
     </Modal>
   );
 }

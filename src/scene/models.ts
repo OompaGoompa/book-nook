@@ -700,7 +700,9 @@ export function model(i: Item) {
         : "plain",
   );
   if (!spec) return b.finish();
-  spec.draw(b, i.color);
+  if (Object.hasOwn(pets, i.kind))
+    drawPet(b, i.color, i.kind as Species, i.wearable);
+  else spec.draw(b, i.color);
   if (i.kind === "lamp") {
     const shadeMesh = new T.Mesh(
       new T.CylinderGeometry(0.329, 0.581, 0.59, 48, 1, true),

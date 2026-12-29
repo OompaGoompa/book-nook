@@ -16,6 +16,8 @@ All bundled artwork is original to Books & Paws, generated in code and released 
 | Articulated cat, dog, rabbit, fox, panda and raccoon, their portraits, play ball and treat | src/scene/companion.tsx and src/ui/PetFace.tsx |
 | Fireflies, glow and night sky dots | src/ui/quiet.css |
 | Sample metadata and invented reading records | src/sample.ts |
+| Sleeping portraits, bows, crowns and weather particles | src/ui/PetFace.tsx, src/companion.css, src/scene/companion.tsx and src/scene/Weather.tsx, generated in code under MIT |
+| Rain, fire and breeze sounds | src/ui/Atmosphere.tsx, original procedural noise under MIT |
 | Documentation screenshots | Local renders using empty rooms and sample data and code-generated test volumes |
 
 Lettering uses fonts already on the device. No font files, commercial jackets, scanned book pages, third-party meshes or environment maps ship with the project. Names and titles identify books. Reading dates, ratings, page counts, classifications and other demo values are illustrative.

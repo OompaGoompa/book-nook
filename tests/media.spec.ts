@@ -128,7 +128,87 @@ test("reader and player share a volume, with compact playback controls", async (
     Number(await p.getByLabel("Audio position").inputValue()),
   ).toBeGreaterThanOrEqual(30);
 });
+test("full media ZIP restores highlighted text, timed notes and room resume on a fresh device", async ({
+  page: p,
+  browser,
+}) => {
+  const input = await start(p);
+  await input.setInputFiles([await sample(), silentWav()]);
+  await button(p, "Read EPUB").tap();
+  await p.locator(".bp-prose h1").evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const s = window.getSelection()!;
+    s.removeAllRanges();
+    s.addRange(range);
+  });
+  await button(p, "Bookmarks & notes").tap();
+  await p.getByLabel("Note", { exact: true }).fill("A lovely beginning");
+  await button(p, "Save highlight").tap();
+  await expect(p.locator(".bp-prose mark")).toHaveText("The night garden");
+  await button(p, "Close reader").tap();
+  await button(p, "Listen").tap();
+  await button(p, "Forward 15 seconds").tap();
+  await button(p, "Bookmarks & notes").tap();
+  await p.getByLabel("Note", { exact: true }).fill("Remember this moment");
+  await button(p, "Save note").tap();
+  await button(p, "Stop listening").tap();
+  await shot(p, "continue");
+  for (const n of ["More", "Settings"]) await button(p, n).tap();
+  const download = p.waitForEvent("download");
+  await button(p, "Back up with media").tap();
+  const path = await (await download).path();
+  const q = await browser.newPage({
+    baseURL: new URL(p.url()).origin,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await q.goto("/");
+  for (const n of ["More", "Settings"]) await button(q, n).tap();
+  q.on("dialog", (d) => d.accept());
+  await q
+    .locator('input[accept*=".zip"]')
+    .setInputFiles({
+      name: "backup.zip",
+      mimeType: "application/zip",
+      buffer: await (await import("node:fs/promises")).readFile(path),
+    });
+  await q.locator(".bp-continue").tap();
+  await expect(button(q, "Play audio")).toBeEnabled();
+  await button(q, "Back 15 seconds").tap();
+  await button(q, "Bookmarks & notes").tap();
+  await q.getByText("Remember this moment").tap();
+  await expect(q.getByLabel("Audio position")).toHaveValue("15");
+  await button(q, "Stop listening").tap();
+  await button(q, "Books").tap();
+  await q.locator(".library .book").first().click();
+  await button(q, "Read EPUB").tap();
+  await expect(q.locator(".bp-prose mark")).toHaveText("The night garden");
+  await button(q, "Bookmarks & notes").tap();
+  await expect(q.getByText("A lovely beginning")).toBeVisible();
+  await shot(q, "restored-notes");
+  await q.close();
+});
 const fixtures = process.env.BOOK_FILES;
+if (process.env.CHAPTER_FILES) {
+  for (const name of ["nero", "quicktime"])
+    test(name + " embedded chapter navigation", async ({ page: p }) => {
+      const input = await start(p);
+      await input.setInputFiles(
+        join(process.env.CHAPTER_FILES!, name + ".m4b"),
+      );
+      await button(p, "Listen").tap();
+      const select = p.getByLabel("Chapter", { exact: true });
+      await expect(select.locator("option").last()).toContainText(
+        "Moonlit Garden",
+      );
+      await expect(button(p, "Play audio")).toBeEnabled();
+      await select.selectOption({ index: 1 });
+      await expect(p.getByLabel("Audio position")).toHaveValue("60");
+      await shot(p, "chapters-" + name);
+    });
+}
 if (fixtures) {
   test("three-hour M4B, MP3 queue and long PDF", async ({ page: p }) => {
     const input = await start(p);

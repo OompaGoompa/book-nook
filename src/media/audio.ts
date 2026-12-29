@@ -15,6 +15,21 @@ export type Playback = typeof idle;
 type Action = "play" | "pause" | "seek" | "speed" | "track" | "sleep" | "stop";
 export function player(book: Book, update: (state: Playback) => void) {
   const files = book.audio!;
+  let lastPosition = "";
+  function record(
+    index: number,
+    time: number,
+    speed: number,
+    duration: number,
+  ) {
+    const code = [index, Math.floor(time), speed, Math.floor(duration)].join(
+      "/",
+    );
+    if (duration > 0 && code !== lastPosition) {
+      lastPosition = code;
+      remember(files[0], { index, time, speed, duration });
+    }
+  }
   let live = true,
     latest = 0;
   function report() {
@@ -30,24 +45,31 @@ export function player(book: Book, update: (state: Playback) => void) {
       const token = ++latest;
       try {
         const state = await native<Playback>(op, extra);
-        if (live && token === latest) update(state);
+        if (live && token === latest) {
+          record(state.index, state.time, state.speed, state.duration);
+          update(state);
+        }
       } catch {
         report();
       }
     }
-    void call("load", { keys: files.map((f) => f.key), title: book.title });
+    void call("load", {
+      keys: files.map((f) => f.key),
+      title: book.title,
+      saved: resume(files[0], { index: 0, time: 0, speed: 1 }),
+    });
     const sync = () => {
       if (!document.hidden) void call("status");
     };
     const timer = setInterval(sync, 750);
     document.addEventListener("visibilitychange", sync);
-    return (action: Action, n?: number) => {
+    return (action: Action, n?: number, position = 0) => {
       if (action === "stop") {
         live = false;
         clearInterval(timer);
         document.removeEventListener("visibilitychange", sync);
       }
-      void call(action, { n });
+      void call(action, { n, position });
     };
   }
   const a = new Audio();
@@ -62,8 +84,16 @@ export function player(book: Book, update: (state: Playback) => void) {
   function state(force = false) {
     if (!live || !ready) return;
     if (force || Date.now() - last > 1500) {
-      remember(files[0], { time: a.currentTime, index, speed: a.playbackRate });
+      record(index, a.currentTime, a.playbackRate, a.duration);
       last = Date.now();
+    }
+    if (session && a.duration > 0 && Number.isFinite(a.duration)) {
+      session.playbackState = a.paused ? "paused" : "playing";
+      session.setPositionState?.({
+        duration: a.duration,
+        playbackRate: a.playbackRate,
+        position: Math.max(0, Math.min(a.duration, a.currentTime)),
+      });
     }
     update({
       time: a.currentTime,
@@ -138,7 +168,7 @@ export function player(book: Book, update: (state: Playback) => void) {
       a.currentTime = Math.min(a.duration, a.currentTime + 15);
     });
   }
-  return (action: Action, n = 0) => {
+  return (action: Action, n = 0, position = 0) => {
     if (action === "stop") {
       flush();
       live = false;
@@ -150,6 +180,8 @@ export function player(book: Book, update: (state: Playback) => void) {
       URL.revokeObjectURL(url);
       if (session) {
         session.metadata = null;
+        session.playbackState = "none";
+        session.setPositionState?.();
         for (const key of [
           "play",
           "pause",
@@ -161,7 +193,7 @@ export function player(book: Book, update: (state: Playback) => void) {
       return;
     }
     if (action === "track") {
-      void load(n, 0, !a.paused);
+      void load(n, position, !a.paused);
       return;
     }
     if (!ready) return;

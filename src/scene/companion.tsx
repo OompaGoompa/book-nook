@@ -1,13 +1,20 @@
 import * as T from "three";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { builder, shade, type Shapes } from "./shapes";
+import { place } from "../placement";
+import type { Item, Room } from "../model";
 import type { Species, Visit } from "../companions";
 
 const cream = "#ffebc8",
   ink = "#301d21",
   blush = "#f69683";
-export function drawPet(b: Shapes, color: string, species: Species) {
+export function drawPet(
+  b: Shapes,
+  color: string,
+  species: Species,
+  wearable?: Item["wearable"],
+) {
   const rabbit = species === "bunny",
     panda = species === "panda",
     raccoon = species === "raccoon",
@@ -196,6 +203,32 @@ export function drawPet(b: Shapes, color: string, species: Species) {
     );
     tail.ball(cream, 0.17, 0.323, 0.045, 0.077, 0.093, 0.076);
   }
+  if (wearable === "Bow") {
+    for (const d of [-1, 1])
+      ball(
+        "#c64248",
+        0.167 + d * 0.083,
+        0.173,
+        0.162,
+        0.095,
+        0.067,
+        0.045,
+        0,
+        0,
+        d * 0.26,
+      );
+    ball("#ffc15c", 0.167, 0.172, 0.195, 0.044);
+  }
+  if (wearable === "Crown") {
+    head.tube("#edaa30", 0, 0.202, 0.045, 0.144, 0.086, 0.134);
+    for (let j = 0; j < 6; j++) {
+      const x = 0.112 * Math.cos((j * Math.PI) / 3),
+        z = 0.045 + 0.112 * Math.sin((j * Math.PI) / 3);
+      head.tube("#ffcb48", x, 0.271, z, 0.005, 0.104, 0.054);
+      ball("#ffe5a1", x, 0.326, z, 0.021);
+    }
+    ball("#26a992", 0, 0.217, 0.184, 0.03, 0.038, 0.023);
+  }
   const h = head.finish(),
     t = tail.finish(),
     awake = eyes.finish(),
@@ -211,12 +244,42 @@ export function drawPet(b: Shapes, color: string, species: Species) {
   b.group.add(h, t);
 }
 
-// Animate only for a visit. At rest the demand renderer goes back to sleep.
+// Only one floor pet explores at a time. Sample the path with the editor's collision rules.
+function path(room: Room, item: Item) {
+  const angle = Math.random() * Math.PI * 2;
+  for (let j = 0; j < 8; j++) {
+    const a = angle + (j * Math.PI) / 4;
+    const dx = Math.sin(a) * 0.9,
+      dz = Math.cos(a) * 0.9;
+    let clear = true;
+    for (let step = 1; step <= 9; step++) {
+      const x = item.x + (step * dx) / 9,
+        z = item.z + (step * dz) / 9;
+      const point = place(room, { ...item, x, z }, false)?.items.find(
+        (i) => i.id === item.id,
+      );
+      if (!point || point.y > 0 || point.x !== x || point.z !== z) {
+        clear = false;
+        break;
+      }
+    }
+    if (clear) return { dx, dz };
+  }
+  return { dx: 0, dz: 0 };
+}
 export function Companion({
   object,
   visit,
+  item,
+  room,
+  active,
+  resting,
 }: {
   object: T.Group;
+  item: Item;
+  room: Room;
+  active: boolean;
+  resting: boolean;
   visit?: Visit;
 }) {
   const invalidate = useThree((s) => s.invalidate);
@@ -235,14 +298,41 @@ export function Companion({
       eyes: bone("eyes"),
     };
   }, [object]);
-  const action = visit?.reaction;
+  const [idle, choose] = useState<Visit["reaction"]>();
+  const walk = useRef({ dx: 0, dz: 0 });
+  const action =
+    visit?.reaction ?? (resting ? "Nap" : active ? idle : undefined);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   useLayoutEffect(() => {
-    elapsed.current = visit ? 0 : 5;
+    choose(undefined);
+    walk.current = { dx: 0, dz: 0 };
+    object.position.set(0, 0, 0);
+    if (reduced || !active || resting) return;
+    let n = 0;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      const mode = n++ % 4;
+      const step = mode === 0 ? path(room, item) : { dx: 0, dz: 0 };
+      const rotation = (item.angle * Math.PI) / 180;
+      walk.current = {
+        dx: step.dx * Math.cos(rotation) - step.dz * Math.sin(rotation),
+        dz: step.dz * Math.cos(rotation) + step.dx * Math.sin(rotation),
+      };
+      choose((["Wake", "Play", "Nap", "Pet"] as const)[mode]);
+    }, 18000);
+    return () => clearInterval(timer);
+  }, [object, active, room, item, resting, reduced]);
+  useLayoutEffect(() => {
+    elapsed.current = action ? 0 : 5;
     invalidate();
-  }, [visit, object, invalidate]);
+  }, [visit, object, invalidate, action]);
   useFrame((_, dt) => {
-    const duration = action === "Play" || action === "Dance" ? 2.9 : 1.85;
+    const duration =
+      action === "Wake" && !visit
+        ? 4.8
+        : action === "Play" || action === "Dance"
+          ? 2.9
+          : 1.85;
     const t = (elapsed.current = Math.min(
       duration,
       elapsed.current + Math.min(dt, 0.065),
@@ -251,11 +341,20 @@ export function Companion({
       wave = Math.sin(u * Math.PI),
       power = reduced ? 0 : wave;
     const sleep = action === "Nap";
+    const stroll =
+      action === "Wake" && !visit && !reduced ? Math.sin(u * Math.PI) ** 2 : 0;
+    const step = Math.sin(14 * t) * stroll;
+    object.position.set(
+      (stroll * walk.current.dx) / item.scale,
+      Math.abs(step) * 0.034,
+      (stroll * walk.current.dz) / item.scale,
+    );
     const beat = action === "Dance" ? Math.sin(14 * t) * power : 0;
     const high = action === "High five" ? Math.min(1, power * 1.6) : 0;
     rig.paw.rotation.x = -1.84 * high - 0.83 * Math.max(0, beat);
     rig.paw.rotation.z = 0.31 * high * Math.sin(t * 13);
-    rig.paw.position.y = 0.19 + 0.21 * high;
+    rig.paw.position.y = 0.19 + 0.21 * high + Math.max(0, step) * 0.06;
+    rig.other.position.y = 0.19 + Math.max(0, -step) * 0.06;
     rig.other.rotation.x = 0.83 * Math.min(0, beat);
     const shut =
       sleep ||

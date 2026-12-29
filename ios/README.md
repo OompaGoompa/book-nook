@@ -1,6 +1,6 @@
 # Books & Paws on iPhone
 
-The build writes **Books-and-Paws-1.7.1-Unsigned.ipa** to the project root. Git excludes generated IPA files. This is an ARM64 iPhone application for iOS 17.4 or later. It needs an Apple signature and provisioning for your device before it can run. A signing and sideloading tool such as [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) can handle this with your own account. Keep the bundle ID and signing account consistent for updates.
+The build writes **Books-and-Paws-1.8.0-Unsigned.ipa** to the project root. Git excludes generated IPA files. This is an ARM64 iPhone application for iOS 17.4 or later. It needs an Apple signature and provisioning for your device before it can run. A signing and sideloading tool such as [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) can handle this with your own account. Keep the bundle ID and signing account consistent for updates.
 
 The application embeds the complete local UI and 3D renderer in a UIKit scene using WKWebView. It launches from the installed bundle without a server. Online catalog and cover lookups need internet access. The iPhone host writes a versioned JSON library to the app container's Documents directory and uses the iOS share sheet for PNG screenshots and JSON exports. User-selected photos and Files imports use WebKit's system picker.
 
@@ -22,7 +22,7 @@ Run the regular Playwright suite after building the IPA and web app. tests/iphon
 
 ## Listening checks
 
-The host uses [Apple’s playback session](https://developer.apple.com/documentation/avfaudio/avaudiosession) and the audio background mode. The Files picker imports a copy. Keep the source files alongside a JSON backup. Removing or replacing an attachment removes the app copy. The JSON file cannot reconstruct it.
+The host uses [Apple’s playback session](https://developer.apple.com/documentation/avfaudio/avaudiosession) and the audio background mode. The Files picker imports a copy. Use Settings → Back up with media, then Save to Files. Restore the ZIP on another device and check chapter navigation, an EPUB highlight and PDF notes. Keep the source files alongside your backup. Removing or replacing an attachment removes the app copy. The JSON file cannot reconstruct it.
 
 On a signed phone, import a long M4B from Files and several numbered MP3 tracks. Start playback, minimize, hide the player, open another app, lock the phone and check play, pause and skip. Check disconnecting headphones, handling a call and timer expiry. Verify the position on relaunch. Check launching over an older installation with the same identity. Swipe an EPUB page, jump in a PDF, and return after a cold launch.
 

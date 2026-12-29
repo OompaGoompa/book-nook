@@ -84,6 +84,8 @@ const item = z.object({
   material: str,
   parent: str.optional(),
   petName: str.max(32).optional(),
+  affection: z.number().int().nonnegative().optional(),
+  wearable: z.enum(["Bow", "Crown", "None"]).optional(),
   model: str.optional(),
 });
 export type Item = z.infer<typeof item>;
@@ -94,6 +96,9 @@ const room = z.object({
   paper: z.enum(["Plain", "Botanical", "Stars"]).optional(),
   curtains: str.regex(/^#[a-f0-9]{6}$/i).optional(),
   floor: str,
+  weather: z.enum(["Clear", "Rain", "Snow", "Changing"]).optional(),
+  daylight: z.boolean().optional(),
+  still: z.boolean().optional(),
   light: z.enum(["Morning", "Evening", "Night"]),
   items: item.array(),
   order: z
@@ -121,7 +126,18 @@ export const filterKeys = [
   "favorite",
 ] as const;
 export type Filters = Partial<Record<(typeof filterKeys)[number], string>>;
+const mark = z.object({
+  id: str,
+  key: attachment.shape.key,
+  index: z.number().int().nonnegative(),
+  position: z.number().nonnegative(),
+  quote: str.max(4000).optional(),
+  offset: z.number().int().nonnegative().optional(),
+  note: str.max(4000),
+});
+export type Mark = z.infer<typeof mark>;
 const library = z.object({
+  journal: mark.array().optional(),
   version: z.literal(2),
   books: book.array(),
   rooms: room.array().min(1),

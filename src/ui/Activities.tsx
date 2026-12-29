@@ -154,6 +154,8 @@ export function PetPanel({
     Wake: "Wide awake",
   };
   const nap = visit.reaction === "Nap";
+  const score = pet.affection ?? 0;
+  const level = score >= 10 ? 3 : score >= 3 ? 2 : 1;
   return (
     <>
       {(visit.reaction === "Pet" || nap) && (
@@ -183,6 +185,33 @@ export function PetPanel({
         </header>
         <div role="status" key={visit.tick}>
           {status[visit.reaction]}
+        </div>
+        <div className="bp-bond">
+          <span>
+            <Icon name="heart" size={16} /> Level {level} ·{" "}
+            {score < 3
+              ? score + "/3 for a bow"
+              : score < 10
+                ? score + "/10 for a crown"
+                : "Best friends"}
+          </span>
+          <select
+            aria-label="Accessory"
+            value={pet.wearable ?? "None"}
+            onChange={(e) => {
+              const wearable = e.target.value as Item["wearable"];
+              edit({
+                ...room,
+                items: room.items.map((i) =>
+                  i.id === pet.id ? { ...i, wearable } : i,
+                ),
+              });
+            }}
+          >
+            <option value="None">No accessory</option>
+            <option disabled={score < 3}>Bow</option>
+            <option disabled={score < 10}>Crown</option>
+          </select>
         </div>
         <div className="pet-actions">
           {games.map(({ name, icon }) => {

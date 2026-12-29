@@ -74,6 +74,8 @@
 @end
 extern NSString * const NSFileSize;
 @interface NSFileHandle : NSObject
++ (instancetype)fileHandleForWritingToURL:(NSURL *)url error:(NSError **)err;
+- (BOOL)writeData:(NSData *)data error:(NSError **)err;
 + (instancetype)fileHandleForReadingFromURL:(NSURL *)url error:(NSError **)err;
 - (BOOL)seekToOffset:(unsigned long long)offset error:(NSError **)err;
 - (NSData *)readDataUpToLength:(NSUInteger)n error:(NSError **)err;
@@ -102,6 +104,7 @@ extern UTType * const UTTypeData;
 extern NSString * const AVAudioSessionCategoryPlayback;
 extern NSString * const AVAudioSessionInterruptionNotification;
 extern NSString * const AVAudioSessionInterruptionTypeKey;
+extern NSString * const AVAudioSessionInterruptionOptionKey;
 extern NSString * const AVAudioSessionRouteChangeNotification;
 extern NSString * const AVAudioSessionRouteChangeReasonKey;
 @interface AVAudioSession : NSObject
@@ -126,6 +129,7 @@ extern NSString * const MPNowPlayingInfoPropertyPlaybackRate;
 @property(copy) NSArray *preferredIntervals;
 @end
 @interface MPRemoteCommandCenter : NSObject
+@property(readonly) MPRemoteCommand *changePlaybackPositionCommand;
 + (instancetype)sharedCommandCenter;
 @property(readonly) MPRemoteCommand *playCommand, *pauseCommand, *togglePlayPauseCommand;
 @property(readonly) MPSkipIntervalCommand *skipForwardCommand, *skipBackwardCommand;
@@ -137,7 +141,11 @@ extern NSString * const MPNowPlayingInfoPropertyPlaybackRate;
 - (PDFPage *)pageAtIndex:(NSUInteger)i;
 - (NSUInteger)indexForPage:(PDFPage *)page;
 @end
+@interface PDFSelection : NSObject
+@property(readonly) NSString *string;
+@end
 @interface PDFView : UIView
+@property(readonly) PDFSelection *currentSelection;
 @property(nonatomic,strong) PDFDocument *document;
 @property(nonatomic) BOOL autoScales;
 @property(readonly) PDFPage *currentPage;
@@ -148,6 +156,7 @@ extern NSString * const PDFViewPageChangedNotification;
 - (instancetype)initWithTitle:(NSString *)title style:(NSInteger)style target:(id)target action:(SEL)action;
 @end
 @interface UINavigationItem : NSObject
+@property(nonatomic,copy) NSArray *leftBarButtonItems;
 @property(nonatomic,strong) UIBarButtonItem *rightBarButtonItem;
 @end
 @interface UIViewController (Books)
@@ -165,7 +174,9 @@ extern NSString * const PDFViewPageChangedNotification;
 @interface NSNotificationCenter (Books)
 - (void)removeObserver:(id)observer name:(NSString *)name object:(id)object;
 @end
+#define MPChangePlaybackPositionCommandEvent MPRemoteCommandEvent
 @interface MPRemoteCommandEvent : NSObject
+@property(readonly) double positionTime;
 @property(readonly) MPRemoteCommand *command;
 @end
 @interface UISwipeGestureRecognizer : NSObject

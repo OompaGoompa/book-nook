@@ -13,6 +13,7 @@ import {
   type Room,
 } from "./model";
 
+import { Atmosphere, useSky } from "./ui/Atmosphere";
 import { Dock, Options } from "./ui/Navigation";
 import { Editor } from "./ui/Editor";
 import { Btn, Icon } from "./ui/Icon";
@@ -25,7 +26,8 @@ import { matches } from "./filters";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
 import { Reader } from "./media/Reader";
 import { Player } from "./media/Player";
-import { ext, native, attached } from "./media/files";
+import { Continue, Journal, Progress } from "./media/Journal";
+import { ext, native, attached, remember, resume } from "./media/files";
 import "./media/media.css";
 import "./ui/dark.css";
 import { iphone, recovery } from "./platform";
@@ -37,6 +39,7 @@ import "./ui/shelf.css";
 import "./ui/nook.css";
 import "./ui/quiet.css";
 import "./ui/navigation.css";
+import "./companion.css";
 import {
   useRoomScreen,
   Activities,
@@ -76,6 +79,38 @@ function Workspace({ data: d }: { data: Library }) {
   const [listening, listen] = useState<Book>(),
     [wide, expand] = useState(false),
     [readingFile, readFile] = useState<Book>();
+  const [pdfNote, setPdfNote] = useState<{
+    book: Book;
+    index: number;
+    quote?: string;
+  }>();
+  async function readBook(book: Book, page?: number) {
+    const file = book.ebook!;
+    if (!iphone || ext(file.name) !== "pdf") {
+      readFile(book);
+      return;
+    }
+    try {
+      const result = await native<{
+        index: number;
+        count: number;
+        notes: boolean;
+        quote: string;
+      }>("pdf", {
+        key: file.key,
+        index: page ?? resume(file, { index: undefined }).index,
+      });
+      remember(file, { index: result.index, count: result.count });
+      if (result.notes)
+        setPdfNote({
+          book,
+          index: result.index,
+          quote: result.quote.slice(0, 4000),
+        });
+    } catch {
+      notify("Can’t open PDF. Reattach an unlocked copy.");
+    }
+  }
   const audioBook =
     listening &&
     books.find(
@@ -111,12 +146,29 @@ function Workspace({ data: d }: { data: Library }) {
   const [hunt, play] = useState(false);
   const lastPick = useRef<string | undefined>(undefined);
   const pause = !!pet || hunt;
+  const sky = useSky(room);
   const dusk = useMemo(
-    () => (hunt ? { ...room, light: "Night" as const } : room),
-    [room, hunt],
+    () =>
+      hunt
+        ? { ...room, light: "Night" as const }
+        : { ...room, light: sky.light, weather: sky.weather },
+    [room, hunt, sky.light, sky.weather],
   );
   function greet(id: string, reaction: Reaction = "Pet") {
     close();
+    const companion = room.items.find((i) => i.id === id);
+    if (companion && isPet(companion) && reaction !== "Wake") {
+      const changed = {
+        ...room,
+        items: room.items.map((i) =>
+          i.id === id ? { ...i, affection: (i.affection ?? 0) + 1 } : i,
+        ),
+      };
+      save({
+        ...d,
+        rooms: d.rooms.map((r) => (r.id === room.id ? changed : r)),
+      });
+    }
     meet((prev) => ({ id, reaction, tick: (prev?.tick ?? 0) + 1 }));
   }
   function decorate(item?: Item) {
@@ -432,6 +484,7 @@ function Workspace({ data: d }: { data: Library }) {
         {tab === "Room" && (
           <div className="canvas">
             <Scene
+              resting={!!readingFile || !!audioBook}
               capture={capture}
               full={screen.full}
               visit={visit}
@@ -468,10 +521,11 @@ function Workspace({ data: d }: { data: Library }) {
                   if (i.kind === "lamp")
                     edit({
                       ...room,
+                      daylight: false,
                       light:
-                        room.light === "Night"
+                        dusk.light === "Night"
                           ? "Morning"
-                          : room.light === "Morning"
+                          : dusk.light === "Morning"
                             ? "Evening"
                             : "Night",
                     });
@@ -565,6 +619,26 @@ function Workspace({ data: d }: { data: Library }) {
             <Btn name="more" title="More" click={() => show("options")} />
           </div>
         )}
+        {tab === "Room" &&
+          !matched &&
+          !editing &&
+          !viewing &&
+          !pause &&
+          !inspection.zoomed &&
+          !screen.full &&
+          !modal &&
+          !audioBook &&
+          !readingFile && (
+            <Continue
+              books={books}
+              open={(book, audio) => {
+                if (audio) {
+                  listen(book);
+                  expand(true);
+                } else void readBook(book);
+              }}
+            />
+          )}
         {tab === "Room" && matched && !editing && !viewing && (
           <div className="filter-chip">
             <button onClick={() => go("Books")}>
@@ -697,9 +771,10 @@ function Workspace({ data: d }: { data: Library }) {
         />
       )}
       <Preferences {...{ modal, close, d, notify }} />
+      {modal === "atmosphere" && <Atmosphere room={room} close={close} />}
       {modal === "options" && (
         <Options
-          room={tab === "Room" ? room : undefined}
+          room={tab === "Room" ? dusk : undefined}
           low={d.low}
           show={show}
           close={close}
@@ -709,7 +784,8 @@ function Workspace({ data: d }: { data: Library }) {
             close();
           }}
           change={(light) => {
-            if (room.light !== light) edit({ ...room, light });
+            if (room.daylight || room.light !== light)
+              edit({ ...room, light, daylight: false });
             close();
           }}
         />
@@ -775,19 +851,14 @@ function Workspace({ data: d }: { data: Library }) {
           <p>
             {b.author} {b.year && " · " + b.year}
           </p>
+          <Progress book={b} />
           <div className="bp-files">
             {b.ebook && (
               <div>
                 <button
                   className="primary"
                   onClick={() => {
-                    if (iphone && ext(b.ebook!.name) === "pdf") {
-                      void native("pdf", { key: b.ebook!.key }).catch(() =>
-                        notify("Can’t open PDF. Reattach an unlocked copy."),
-                      );
-                      return;
-                    }
-                    readFile(b);
+                    void readBook(b);
                   }}
                 >
                   <Icon name="books" />
@@ -935,8 +1006,21 @@ function Workspace({ data: d }: { data: Library }) {
           </div>
         </aside>
       )}
+      {pdfNote && (
+        <Journal
+          file={pdfNote.book.ebook!}
+          spot={{ index: pdfNote.index, position: 0, quote: pdfNote.quote }}
+          go={(m) => void readBook(pdfNote.book, m.index)}
+          close={() => setPdfNote(undefined)}
+        />
+      )}
       {readingFile?.ebook && (
         <Reader
+          friend={
+            room.items
+              .filter(isPet)
+              .sort((a, b) => (b.affection ?? 0) - (a.affection ?? 0))[0]
+          }
           file={readingFile.ebook}
           title={readingFile.title}
           close={() => readFile(undefined)}

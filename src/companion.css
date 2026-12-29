@@ -1,0 +1,252 @@
+.dark .bp-continue {
+  color: #ffefd4;
+  background: #203732ed;
+}
+.bp-continue {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--top) + 61px);
+  width: min(76vw, 286px);
+  background: var(--glass);
+  box-shadow: var(--float);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  gap: 12px;
+  padding: 9px 17px;
+  border-radius: 24px;
+  text-align: left;
+}
+.bp-continue span {
+  min-width: 0;
+  flex: 1;
+}
+.bp-continue :is(strong, small) {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-continue strong {
+  font:
+    bold 16px Georgia,
+    serif;
+}
+.bp-continue small {
+  font-size: 11px;
+  opacity: 0.8;
+  margin-bottom: 2px;
+}
+@media (max-height: 540px) {
+  .bp-continue {
+    top: auto;
+    bottom: 86px;
+    left: 12px;
+    transform: none;
+    width: min(31vw, 240px);
+  }
+}
+small.bp-progress,
+.book small.bp-progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  margin: 5px 0;
+}
+.bp-progress progress {
+  height: 5px;
+  flex: 1;
+  min-width: 0;
+  max-width: 110px;
+  accent-color: #bc5733;
+}
+button.bp-note {
+  padding: 0;
+  min-width: 42px;
+  color: inherit;
+}
+.bp-prose,
+.bp-prose * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.bp-prose mark,
+.bp-journal blockquote {
+  background: #f6c15d70;
+  color: inherit;
+}
+.bp-journal {
+  font-size: 15px;
+  text-align: left;
+}
+.bp-journal textarea {
+  margin: 10px 0;
+  font-size: 16px;
+}
+.bp-journal blockquote {
+  padding: 8px 12px;
+  border-radius: 7px;
+  margin: 5px 0;
+  font:
+    16px/1.4 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.bp-mark {
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+  border-top: 1px solid #8e8e8e40;
+}
+.bp-mark button:first-child {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.bp-mark span {
+  display: block;
+  white-space: pre-wrap;
+}
+.bp-player .bp-jump {
+  margin: 4px auto;
+  gap: 6px;
+  font-size: 14px;
+}
+.bp-player .bp-chapters {
+  font-size: 15px;
+  max-width: 100%;
+  margin: 4px auto;
+}
+.bp-player[open] .cover {
+  width: min(32vw, 16vh, 145px);
+}
+dialog.bp-reader .bp-prose article mark {
+  padding: 0;
+}
+fieldset {
+  min-width: 0;
+}
+.bp-bond,
+.bp-bond span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bp-bond {
+  justify-content: space-between;
+  margin: 0 6px 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bp-bond select {
+  width: 121px;
+  padding: 6px;
+  min-height: 40px;
+  font-size: 14px;
+}
+.bp-bond svg {
+  color: #bf5636;
+  fill: #e87853;
+}
+.bp-weather {
+  display: grid;
+  gap: 10px;
+  padding: 4px 1px;
+}
+.bp-weather label {
+  text-transform: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.bp-weather select {
+  flex: 1;
+  min-width: 0;
+}
+.bp-weather div {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: #9272521a;
+  border-radius: 20px;
+}
+.bp-weather button {
+  flex: 1;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 6px 4px;
+}
+.bp-weather button[aria-pressed="false"] {
+  background: transparent;
+  transition: none;
+}
+.bp-weather button[aria-pressed="true"] {
+  background: #345747;
+  color: #fff8ec;
+}
+.bp-weather p {
+  font-size: 13px;
+  margin: 0 0 7px;
+}
+.bp-weather input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ba5331;
+}
+.bp-dozing {
+  position: absolute;
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 54px);
+  left: calc(50% - min(39vw, 320px));
+  width: 49px;
+  height: 19px;
+  border-radius: 24px 26px 12px 11px;
+  background: currentColor;
+  box-shadow: 0 3px 3px #40251420;
+  pointer-events: none;
+}
+.bp-dozing svg {
+  position: absolute;
+  bottom: -2px;
+  left: -6px;
+  height: 35px;
+  width: 35px;
+  transform: rotate(-14deg);
+}
+.bp-dozing:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 13px;
+  border: 5px solid #68381345;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bp-dozing {
+    animation: bp-breathe 4s ease-in-out infinite;
+    transform-origin: bottom;
+  }
+}
+@keyframes bp-breathe {
+  50% {
+    transform: scaleY(0.88);
+  }
+}
+.bp-reader .bp-paper {
+  margin-bottom: 16px;
+}
+.bp-reader:has(.bp-pdf) .bp-paper {
+  margin-bottom: 34px;
+}
+@media (max-height: 550px) {
+  .bp-dozing {
+    display: none;
+  }
+}

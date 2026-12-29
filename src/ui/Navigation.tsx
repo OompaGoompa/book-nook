@@ -138,6 +138,12 @@ export function Options({
                 </button>
                 <Btn name="plus" title="Zoom in" click={() => zoom("in")} />
               </div>
+              {row(
+                "sun",
+                "Atmosphere",
+                () => show("atmosphere"),
+                room.weather ?? "Clear",
+              )}
               {row("camera", "Screenshot", photo, low ? "HD" : "4K")}
             </div>
           </>

@@ -25,7 +25,11 @@ static NSURL *mediaURL(NSString *key) {
     return name ? [documents() URLByAppendingPathComponent:name] : nil;
 }
 @interface NookMedia : NSObject <UIDocumentPickerDelegate,AVAudioPlayerDelegate>
-@property(nonatomic,copy) MediaReply pickerReply;
+@property(nonatomic,copy) MediaReply pickerReply, pdfReply;
+@property(nonatomic,strong) NSFileHandle *output;
+@property(nonatomic,strong) NSURL *destination;
+@property(nonatomic,copy) NSString *incoming;
+@property(nonatomic) BOOL interrupted;
 @property(nonatomic,strong) AVAudioPlayer *audio;
 @property(nonatomic,strong) NSArray *queue;
 @property(nonatomic,copy) NSString *title, *problem;
@@ -96,10 +100,14 @@ static NSURL *mediaURL(NSString *key) {
     }]];
     [self.reader presentViewController:alert animated:YES completion:nil];
 }
-- (void)finishPDF {
+- (void)pdfNotes { [self closePDF:YES]; }
+- (void)finishPDF { [self closePDF:NO]; }
+- (void)closePDF:(BOOL)notes {
     [self pageChanged:nil];
     [[NSNotificationCenter defaultCenter] removeObserver:self name:PDFViewPageChangedNotification object:self.pdf];
-    [self.reader dismissViewControllerAnimated:YES completion:nil];
+    MediaReply callback=self.pdfReply;self.pdfReply=nil;
+    NSString *result=jsonString(@{@"index":[prefs() objectForKey:self.pdfKey]?:@((NSInteger)0),@"count":@(self.pdf.document.pageCount),@"notes":@(notes),@"quote":self.pdf.currentSelection.string?:@""});
+    [self.reader dismissViewControllerAnimated:YES completion:^{if(callback)callback(result,nil);}];
     self.pdf=nil; self.reader=nil; self.pdfKey=nil;
 }
 - (void)publish {
@@ -116,7 +124,7 @@ static NSURL *mediaURL(NSString *key) {
 }
 - (void)checkpoint {
     if(self.audio && self.queue.count)
-        [prefs() setObject:@{@"index":@(self.index),@"time":@(self.audio.currentTime),@"speed":@(self.speed)} forKey:[self progressKey]];
+        [prefs() setObject:@{@"index":@(self.index),@"time":@(self.audio.currentTime),@"speed":@(self.speed),@"duration":@(self.audio.duration)} forKey:[self progressKey]];
 }
 - (void)tick:(NSTimer *)timer {
     if(self.deadline>0 && self.deadline<=now()){self.deadline=0;[self pause];}
@@ -165,16 +173,24 @@ static NSURL *mediaURL(NSString *key) {
     if(player==self.audio){self.problem=@"This audio could not be decoded.";[self pause];}
 }
 - (void)interruption:(NSNotification *)n {
-    if([n.userInfo[AVAudioSessionInterruptionTypeKey] integerValue]==1)[self pause];
+    if([n.userInfo[AVAudioSessionInterruptionTypeKey] integerValue]==1){
+        self.interrupted=self.timer!=nil;
+        [self pause];
+    }else if(self.interrupted){
+        self.interrupted=NO;
+        if(([n.userInfo[AVAudioSessionInterruptionOptionKey] integerValue]&1) && (!self.deadline || self.deadline>now()))[self start];
+    }
 }
 - (void)route:(NSNotification *)n {
-    if([n.userInfo[AVAudioSessionRouteChangeReasonKey] integerValue]==2)[self pause];
+    if([n.userInfo[AVAudioSessionRouteChangeReasonKey] integerValue]==2){self.interrupted=NO;[self pause];}
 }
 - (NSInteger)remote:(MPRemoteCommandEvent *)event {
     if(!self.audio)return 100;
     MPRemoteCommandCenter *c=[MPRemoteCommandCenter sharedCommandCenter];
     MPRemoteCommand *command=[event command];
-    if(command==c.skipForwardCommand || command==c.skipBackwardCommand)
+    self.interrupted=NO;
+    if(command==c.changePlaybackPositionCommand) [self seek:[(MPChangePlaybackPositionCommandEvent *)event positionTime]];
+    else if(command==c.skipForwardCommand || command==c.skipBackwardCommand)
         [self seek:self.audio.currentTime+(command==c.skipForwardCommand?15:-15)];
     else if(command==c.pauseCommand || (command==c.togglePlayPauseCommand && self.audio.playing))[self pause];
     else [self start];
@@ -182,7 +198,7 @@ static NSURL *mediaURL(NSString *key) {
 }
 - (void)controls:(BOOL)enable {
     MPRemoteCommandCenter *c=[MPRemoteCommandCenter sharedCommandCenter];
-    NSArray *commands=@[c.playCommand,c.pauseCommand,c.togglePlayPauseCommand,c.skipForwardCommand,c.skipBackwardCommand];
+    NSArray *commands=@[c.playCommand,c.pauseCommand,c.togglePlayPauseCommand,c.changePlaybackPositionCommand,c.skipForwardCommand,c.skipBackwardCommand];
     c.skipForwardCommand.preferredIntervals=c.skipBackwardCommand.preferredIntervals=@[@(15.0)];
     for(NSUInteger j=0;j<commands.count;j++){
         MPRemoteCommand *command=commands[j];
@@ -200,13 +216,54 @@ static NSURL *mediaURL(NSString *key) {
 - (void)stop {
     if(self.audio){[self pause];self.audio.delegate=nil;self.audio=nil;[self publish];}
     if(self.queue)[self controls:NO];
-    self.queue=nil;self.deadline=0;self.problem=nil;
+    self.interrupted=NO;self.queue=nil;self.deadline=0;self.problem=nil;
 }
 - (void)handle:(NSString *)value root:(UIViewController *)root reply:(MediaReply)reply {
     NSDictionary *d=[NSJSONSerialization JSONObjectWithData:[value dataUsingEncoding:4] options:0 error:0];
     if(![d isKindOfClass:[NSDictionary class]] || ![d[@"op"] isKindOfClass:[NSString class]]){reply(nil,@"Bad media command");return;}
     NSString *op=d[@"op"],*key=d[@"key"];
     NSURL *url=mediaURL(key);
+    if([op isEqualToString:@"begin"]){
+        if(self.output || root.presentedViewController){reply(nil,@"Another file is open.");return;}
+        NSString *ext=d[@"ext"];
+        if(![@[@"zip",@"epub",@"pdf",@"mp3",@"m4b",@"m4a",@"aac",@"wav"] containsObject:ext]){reply(nil,@"Unknown format");return;}
+        BOOL archive=[ext isEqualToString:@"zip"];
+        NSString *token=[NSUUID UUID].UUIDString;
+        NSString *name=archive?@"Books-and-Paws.zip":[[token stringByAppendingString:@"."] stringByAppendingString:ext];
+        NSURL *dir=archive?[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES]:documents();
+        self.destination=[dir URLByAppendingPathComponent:name];
+        if(![[@"" dataUsingEncoding:4] writeToURL:self.destination atomically:YES]){reply(nil,@"Storage full");return;}
+        self.output=[NSFileHandle fileHandleForWritingToURL:self.destination error:0];
+        if(!self.output){reply(nil,@"Cannot write");return;}
+        self.incoming=archive?nil:token;
+        reply(jsonString(@{@"key":token}),nil);return;
+    }
+    if([op isEqualToString:@"chunk"]){
+        NSData *part=[[NSData alloc] initWithBase64EncodedString:d[@"data"] options:0];
+        if(!part.length || part.length>1048576 || ![self.output writeData:part error:0]){reply(nil,@"Write failed");return;}
+        reply(@"{}",nil);return;
+    }
+    if([op isEqualToString:@"commit"] || [op isEqualToString:@"abort"]){
+        BOOL ok=[self.output closeAndReturnError:0];self.output=nil;
+        BOOL cancel=[op isEqualToString:@"abort"];
+        if(!ok || cancel){
+            if(self.destination)[[NSFileManager defaultManager] removeItemAtURL:self.destination error:0];
+        }else if(self.incoming){
+            [prefs() setObject:self.destination.lastPathComponent forKey:filePref(self.incoming)];
+        }else{
+            UIActivityViewController *sheet=[[UIActivityViewController alloc] initWithActivityItems:@[self.destination] applicationActivities:nil];
+            [root presentViewController:sheet animated:YES completion:nil];
+        }
+        self.destination=nil;self.incoming=nil;
+        reply(ok||cancel?@"{}":nil,ok||cancel?nil:@"Could not finish");return;
+    }
+    if([op isEqualToString:@"position"] && url){
+        NSString *progress=[@"listen-" stringByAppendingString:key];
+        NSString *page=[@"page-" stringByAppendingString:key];
+        NSDictionary *state=[prefs() objectForKey:progress];
+        NSNumber *savedPage=[prefs() objectForKey:page];
+        reply(state?jsonString(state):(savedPage?jsonString(@{@"index":savedPage}):@"{}"),nil);return;
+    }
     if([op isEqualToString:@"pick"]){
         if(root.presentedViewController || self.pickerReply){reply(nil,@"Close the other picker first.");return;}
         UIDocumentPickerViewController *picker=[[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeData] asCopy:YES];
@@ -234,7 +291,8 @@ static NSURL *mediaURL(NSString *key) {
         PDFDocument *doc=url?[[PDFDocument alloc] initWithURL:url]:nil;
         if(!doc || [doc isLocked] || !doc.pageCount || root.presentedViewController){reply(nil,@"Choose an unlocked PDF on this device.");return;}
         self.pdfKey=[@"page-" stringByAppendingString:key];
-        NSUInteger index=[[prefs() objectForKey:self.pdfKey] integerValue];
+        NSUInteger index=[(d[@"index"]?:[prefs() objectForKey:self.pdfKey]) integerValue];
+        self.pdfReply=reply;
         self.reader=[[UIViewController alloc] init];
         self.pdf=[[PDFView alloc] init];self.pdf.document=doc; self.pdf.displayMode=0; self.reader.view=self.pdf;
         for(NSUInteger direction=1;direction<=2;direction++){
@@ -242,7 +300,7 @@ static NSURL *mediaURL(NSString *key) {
             swipe.direction=direction;
             [self.pdf addGestureRecognizer:swipe];
         }
-        self.reader.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"Go to" style:0 target:self action:@selector(jumpPDF)];
+        self.reader.navigationItem.leftBarButtonItems=@[[[UIBarButtonItem alloc] initWithTitle:@"Go to" style:0 target:self action:@selector(jumpPDF)],[[UIBarButtonItem alloc] initWithTitle:@"Notes" style:0 target:self action:@selector(pdfNotes)]];
         self.reader.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"Done" style:0 target:self action:@selector(finishPDF)];
         UINavigationController *nav=[[UINavigationController alloc] initWithRootViewController:self.reader];
         nav.modalPresentationStyle=0;
@@ -252,14 +310,14 @@ static NSURL *mediaURL(NSString *key) {
             [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(pageChanged:) name:PDFViewPageChangedNotification object:self.pdf];
             [self pageChanged:nil];
         }];
-        reply(@"{}",nil);return;
+        return;
     }
     if([op isEqualToString:@"load"]){
         NSArray *keys=d[@"keys"];
         if(![keys isKindOfClass:[NSArray class]] || !keys.count || ![d[@"title"] isKindOfClass:[NSString class]]){reply(nil,@"No tracks");return;}
         if(![self.queue isEqual:keys]){
             [self stop];self.queue=keys;self.title=d[@"title"];[self controls:YES];
-            NSDictionary *saved=[prefs() objectForKey:[self progressKey]];
+            NSDictionary *saved=[prefs() objectForKey:[self progressKey]]?:d[@"saved"];
             self.speed=[saved[@"speed"] doubleValue]?:1.0;
             NSInteger i=[saved[@"index"] integerValue];
             [self loadTrack:i>=0 && (NSUInteger)i<keys.count?i:0 at:[saved[@"time"] doubleValue] play:NO];
@@ -268,7 +326,7 @@ static NSURL *mediaURL(NSString *key) {
     else if([op isEqualToString:@"play"])[self start];
     else if([op isEqualToString:@"pause"])[self pause];
     else if([op isEqualToString:@"seek"])[self seek:[d[@"n"] doubleValue]];
-    else if([op isEqualToString:@"track"])[self loadTrack:[d[@"n"] integerValue] at:0 play:self.audio.playing];
+    else if([op isEqualToString:@"track"])[self loadTrack:[d[@"n"] integerValue] at:[d[@"position"] doubleValue] play:self.audio.playing];
     else if([op isEqualToString:@"sleep"])self.deadline=[d[@"n"] doubleValue];
     else if([op isEqualToString:@"speed"]){
         self.speed=[d[@"n"] doubleValue];self.audio.rate=(float)self.speed;[self checkpoint];[self publish];

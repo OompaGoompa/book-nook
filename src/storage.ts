@@ -26,7 +26,8 @@ export async function boot() {
   try {
     const raw = await table.get("current");
     const data = raw ? migrate(raw) : initial();
-    await table.put(data, "current");
+    if (!raw || (raw as { version?: number }).version !== data.version)
+      await table.put(data, "current");
     useStore.setState({ data });
   } catch {
     useStore.setState({
@@ -58,6 +59,10 @@ export function save(
   );
 }
 const snapshot = ({ rooms, active }: Library) => ({ rooms, active });
+export async function restore(data: Library) {
+  await table.put(data, "current");
+  useStore.setState({ data, undo: [], redo: [], error: "" });
+}
 export function edit(room: Room) {
   const d = current();
   save(
