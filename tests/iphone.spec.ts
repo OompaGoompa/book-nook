@@ -3,6 +3,100 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+test("iPhone bundle streams a ZIP, refuses damaged data and restores under fresh keys", async ({
+  page,
+}) => {
+  test.skip(!existsSync(home), "Build the iPhone package first");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const original = Buffer.alloc(1200000, 31);
+  let library: string | null = null,
+    zip: Buffer | undefined,
+    copy: Buffer | undefined;
+  let parts: Buffer[] = [],
+    ext = "";
+  const oldKey = "b".repeat(32),
+    newKey = "c".repeat(32);
+  await page.exposeFunction(
+    "fileHost",
+    ({ command, value }: { command: string; value: string }) => {
+      if (command === "read") return library;
+      if (command === "write") library = value;
+      if (command !== "media") return null;
+      const d = JSON.parse(value);
+      switch (d.op) {
+        case "pick":
+          return JSON.stringify([
+            { name: "Quiet.m4b", key: oldKey, size: original.length },
+          ]);
+        case "begin":
+          parts = [];
+          ext = d.ext;
+          return JSON.stringify({ key: newKey });
+        case "bytes":
+          return original
+            .subarray(d.offset, d.offset + d.length)
+            .toString("base64");
+        case "position":
+          return JSON.stringify({
+            time: 80,
+            index: 0,
+            speed: 1,
+            duration: 100,
+            stamp: 12,
+          });
+        case "chunk":
+          parts.push(Buffer.from(d.data, "base64"));
+          break;
+        case "commit":
+          if (ext === "zip") zip = Buffer.concat(parts);
+          else copy = Buffer.concat(parts);
+          break;
+        case "abort":
+          parts = [];
+          break;
+      }
+      return "{}";
+    },
+  );
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "webkit", {
+      value: {
+        messageHandlers: {
+          bookNook: { postMessage: Reflect.get(window, "fileHost") },
+        },
+      },
+    }),
+  );
+  await page.goto(pathToFileURL(home).href);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  await click("Add book");
+  await page.getByRole("button", { name: /^Import from Files/ }).click();
+  await click("Close");
+  await click("More");
+  await click("Settings");
+  await click("Back up with media");
+  await expect(page.getByText(/Backup ready/)).toBeVisible();
+  const input = page.locator('input[accept*=".zip"]');
+  const send = (buffer: Buffer) =>
+    input.setInputFiles({
+      name: "room.zip",
+      mimeType: "application/zip",
+      buffer,
+    });
+  page.on("dialog", (d) => d.accept());
+  const bad = Buffer.from(zip!);
+  bad[100000] ^= 1;
+  const before = library;
+  await send(bad);
+  await expect(page.getByText(/library is unchanged/)).toBeVisible();
+  expect(library).toBe(before);
+  await send(zip!);
+  await expect(page.locator(".bp-continue")).toContainText("01:20");
+  expect(copy?.equals(original)).toBe(true);
+  expect(library).toContain(newKey);
+  expect(library).not.toContain(oldKey);
+});
 const home = resolve("ios/build/Library/index.html");
 test("iPhone bundle boots from disk, saves and exports through the host", async ({
   page,
@@ -58,7 +152,9 @@ test("iPhone bundle boots from disk, saves and exports through the host", async 
   await click("More");
   await click("Settings");
   await click("Export library");
-  await expect.poll(() => store.export).toBe(store.write);
+  await expect.poll(() => store.export).toBeTruthy();
+  // A cold launch validates the record without rewriting it. Object key order is immaterial.
+  expect(JSON.parse(store.export)).toStrictEqual(JSON.parse(store.write));
   store.startup = "books";
   await page.reload();
   await expect(
