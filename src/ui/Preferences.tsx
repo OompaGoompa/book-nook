@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { id, migrate, updateBooks, type Library } from "../model";
 import { save, activeRoom } from "../storage";
-import { newRoom, sampleBooks } from "../sample";
+import { newRoom, withSamples } from "../sample";
 import { goodreads, backup } from "../providers";
 import { Modal } from "./Entry";
 import { parseModel } from "../scene/custom";
@@ -172,15 +172,15 @@ export function Preferences({
           another row, or use the Shelf menu in book details.
         </p>
         <p>
-          Tap furniture to move it or try another style. Edit room → Room
-          changes wallpaper, lighting and colors. Reset furniture asks before
-          replacing decorations and keeps your books and bookcases. Use Undo to
-          go back.
+          Tap furniture, then drag to move. Slide to turn or use the arrows for
+          precision. Add companions in Edit → Pets. Edit room → Room changes
+          wallpaper, lighting and colors. Reset furniture asks before replacing
+          decorations and keeps your books and bookcases. Use Undo to go back.
         </p>
         <p>
-          The starter collection uses fictional reading data. Remove it in
-          Settings. Export a backup before clearing browser data or moving
-          devices.
+          Start with your own books or load optional samples with fictional
+          reading data in Settings. Export a backup before clearing browser data
+          or moving devices.
         </p>
       </Modal>
     );
@@ -260,12 +260,12 @@ export function Preferences({
             )
           ) {
             save(
-              updateBooks(
-                d,
-                sample
-                  ? d.books.filter((b) => !b.sample)
-                  : [...d.books, ...sampleBooks()],
-              ),
+              sample
+                ? updateBooks(
+                    d,
+                    d.books.filter((b) => !b.sample),
+                  )
+                : withSamples(d),
               "reset",
             );
             close();

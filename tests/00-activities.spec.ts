@@ -1,3 +1,4 @@
+import { loadDemo } from "./demo";
 import { test, expect } from "@playwright/test";
 
 test.use({
@@ -19,6 +20,7 @@ test("phone visits a pet, plays, renames it, catches fireflies and leaves full s
     await p.screenshot({ path: "test-results/" + name + ".png" });
   };
   await p.goto("/");
+  await loadDemo(p);
   await p.locator("canvas").waitFor();
   await shot("home");
   await p.touchscreen.tap(183, 500);
@@ -82,6 +84,7 @@ test("phone full screen works without a browser fullscreen API", async ({
   );
   await p.setViewportSize({ width: 375, height: 667 });
   await p.goto("/");
+  await loadDemo(p);
   await p.getByRole("button", { name: "Full screen", exact: true }).tap();
   await expect(p.locator(".immersive .exit-screen")).toBeVisible();
   await p.keyboard.press("Escape");

@@ -1,3 +1,4 @@
+import { loadDemo } from "./demo";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
@@ -18,6 +19,7 @@ for (const phone of [true, false]) {
       const button = (name: string) =>
         p.getByRole("button", { name, exact: true }).first();
       await p.goto("/");
+      await loadDemo(p);
       const canvas = p.locator("canvas").first();
       await expect(canvas).toBeVisible();
       await p.waitForTimeout(1700);
@@ -54,6 +56,7 @@ test("phone empties a case, cancels, undoes and restores after reload", async ({
   test.setTimeout(150000);
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto("/");
+  await loadDemo(p);
   const click = (name: string) =>
     p.getByRole("button", { name, exact: true }).first().click();
   await p.locator("canvas").waitFor();

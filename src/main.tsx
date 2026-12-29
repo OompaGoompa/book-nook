@@ -12,7 +12,7 @@ import {
   type Book,
   type Room,
 } from "./model";
-import { place } from "./placement";
+
 import { Dock, Options } from "./ui/Navigation";
 import { Editor } from "./ui/Editor";
 import { Btn, Icon } from "./ui/Icon";
@@ -63,11 +63,12 @@ function Workspace({ data: d }: { data: Library }) {
     [selected, select] = useState<string>(),
     [editing, toggle] = useState(false),
     [chosen, pick] = useState<string>(),
-    [snap, setSnap] = useState(true),
+    [snap, setSnap] = useState(false),
     [view, look] = useState<View>({ action: "home" }),
     [message, info] = useState("");
   const screen = useRoomScreen();
   const capture = useRef<(() => string) | null>(null);
+  const preview = useRef<((id: string, candidate?: Room) => void) | null>(null);
   const [visit, meet] = useState<Visit>();
   const pet = room.items.find((i) => i.id === visit?.id);
   const [hunt, play] = useState(false);
@@ -399,6 +400,7 @@ function Workspace({ data: d }: { data: Library }) {
               greet={greet}
               watching={inspection.id}
               snap={snap}
+              preview={preview}
               inspect={(id, zoomed) => inspect({ id, zoomed })}
               covers={() => show("covers")}
               display={display}
@@ -442,9 +444,9 @@ function Workspace({ data: d }: { data: Library }) {
                 toggle(true);
                 document.querySelector(".editor")?.scrollTo(0, 0);
               }}
-              move={(i, x, z) => {
-                const next = place(room, { ...i, x, z }, snap);
+              move={(i, next) => {
                 pick(i.id);
+                document.querySelector(".editor")?.scrollTo(0, 0);
                 if (next) edit(next);
                 else notify("That spot is occupied.");
               }}
@@ -552,7 +554,18 @@ function Workspace({ data: d }: { data: Library }) {
         {tab === "Room" && !viewing && (
           <>
             {!editing && !!shelves.length && !inspection.zoomed && (
-              <BookRail books={rail} open={open} browse={() => browse()} />
+              <BookRail
+                books={rail}
+                empty={!books.length}
+                open={open}
+                browse={() => {
+                  if (books.length) browse();
+                  else {
+                    select(undefined);
+                    show("entry");
+                  }
+                }}
+              />
             )}
             {!editing && inspection.zoomed && (
               <div className="look-tools">
@@ -576,7 +589,7 @@ function Workspace({ data: d }: { data: Library }) {
             )}
             {editing && (
               <Editor
-                {...{ room, books, chosen, pick, snap, notify }}
+                {...{ room, books, chosen, pick, snap, notify, preview }}
                 toggle={() => setSnap(!snap)}
                 close={() => toggle(false)}
               />

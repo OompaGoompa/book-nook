@@ -207,17 +207,17 @@ main.playing .stage:before {
 }
 .pet-actions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 .pet-actions button {
-  flex-direction: column;
+  flex-direction: row;
   gap: 5px;
-  min-height: 68px;
+  min-height: 48px;
   border-radius: 17px;
   background: #ece6d9;
   font-size: 14px;
-  padding: 8px;
+  padding: 5px 2px;
 }
 .pet-actions button[aria-pressed="true"] {
   background: #365c48;

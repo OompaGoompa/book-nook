@@ -2,6 +2,9 @@ import { useState } from "react";
 import { registry } from "../scene/models";
 import { fromFile } from "../scene/custom";
 import { id, onShelf, type Item, type Room, type Book } from "../model";
+import { Rotation, type Preview } from "./Rotation";
+import { pets } from "../companions";
+import { PetFace } from "./PetFace";
 import { piece } from "../sample";
 import {
   copyItem,
@@ -37,7 +40,7 @@ const options = [
   ["shelf", "arch", "ladder"],
   ["clock", "frame"],
   ["globe", "candle", "mug", "ends"],
-  ["cat", "dog", "bunny"],
+  Object.keys(pets),
 ];
 const outfits = [
   ["#80a99b", "#bb722a", "#417766", "#ffedcf", "Botanical"],
@@ -49,6 +52,7 @@ export function Editor({
   books,
   chosen,
   pick,
+  preview,
   snap,
   toggle,
   notify,
@@ -58,6 +62,7 @@ export function Editor({
   books: Book[];
   chosen?: string;
   pick: (id?: string) => void;
+  preview: Preview;
   snap: boolean;
   toggle: () => void;
   notify: (s: string) => void;
@@ -175,7 +180,7 @@ export function Editor({
           </button>
         </header>
         <div className="edit-tabs">
-          {["Objects", "Room"].map((k) => (
+          {["Objects", "Pets", "Room"].map((k) => (
             <button
               key={k}
               aria-pressed={mode === k && !i}
@@ -191,11 +196,53 @@ export function Editor({
           <label>
             <input type="checkbox" checked={snap} onChange={toggle} /> Snap
           </label>
-          {i && <Btn name="close" title="Deselect" click={() => pick()} />}
         </div>
       </div>
       {i ? (
         <div key={i.id}>
+          <div className="move-hint">
+            Drag in the room or tap an arrow to fine-tune
+          </div>
+          <div className="nudge">
+            {(["Left", "Right", "Back", "Forward"] as const).map((label, j) => {
+              const axis = j < 2 ? "x" : spec(i).wall ? "y" : "z";
+              const title = axis === "y" ? (j === 2 ? "Up" : "Down") : label;
+              return (
+                <button
+                  aria-label={"Move " + title.toLowerCase()}
+                  key={label}
+                  onClick={() =>
+                    change({
+                      ...i,
+                      [axis]:
+                        i[axis] +
+                        (j % 2 ? 1 : -1) *
+                          (axis === "y" ? -1 : 1) *
+                          (snap ? 0.25 : 0.025),
+                    })
+                  }
+                >
+                  <span
+                    style={{
+                      transform: "rotate(" + [180, 0, 270, 90][j] + "deg)",
+                    }}
+                  >
+                    <Icon name="arrow" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {!spec(i).wall && (
+            <Rotation
+              room={r}
+              item={i}
+              snap={snap}
+              preview={preview}
+              notify={notify}
+            />
+          )}
           {clear}
           {styles && (
             <div className="variations">
@@ -257,13 +304,6 @@ export function Editor({
               disabled={i.scale >= 3}
               click={() => change({ ...i, scale: i.scale + 0.1 })}
             />
-            {!spec(i).wall && (
-              <Btn
-                name="rotate"
-                title="Rotate"
-                click={() => change({ ...i, angle: i.angle + (snap ? 15 : 5) })}
-              />
-            )}
             <Btn
               name="copy"
               title="Duplicate"
@@ -278,46 +318,11 @@ export function Editor({
               }}
             />
           </div>
-          <p className="edit-tip">
-            Drag in the room to move. Use the arrows for small steps.
-          </p>
-          <div className="nudge">
-            {(["Left", "Right", "Back", "Forward"] as const).map((label, j) => {
-              const axis = j < 2 ? "x" : spec(i).wall ? "y" : "z";
-              const title = axis === "y" ? (j === 2 ? "Up" : "Down") : label;
-              return (
-                <button
-                  aria-label={"Move " + title.toLowerCase()}
-                  key={label}
-                  onClick={() =>
-                    change({
-                      ...i,
-                      [axis]:
-                        i[axis] +
-                        (j % 2 ? 1 : -1) *
-                          (axis === "y" ? -1 : 1) *
-                          (snap ? 0.25 : 0.08),
-                    })
-                  }
-                >
-                  <span
-                    style={{
-                      transform: "rotate(" + [180, 0, 270, 90][j] + "deg)",
-                    }}
-                  >
-                    <Icon name="arrow" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
           <details>
             <summary>More options</summary>
             <div className="fields my-3">
               {(
                 [
-                  "x",
-                  spec(i).wall ? "y" : "z",
                   "scale",
                   ...(onShelf(i.kind) ? ["width", "height", "rows"] : []),
                 ] as (keyof Item)[]
@@ -326,15 +331,7 @@ export function Editor({
                   {k}
                   <input
                     type="number"
-                    step={
-                      k === "rows"
-                        ? 1
-                        : k === "scale"
-                          ? 0.1
-                          : snap
-                            ? 0.25
-                            : 0.05
-                    }
+                    step={k === "scale" ? 0.1 : 1}
                     key={String(i[k])}
                     defaultValue={Number(Number(i[k]).toFixed(2))}
                     onKeyDown={(e) => {
@@ -344,12 +341,9 @@ export function Editor({
                       const v = +e.target.value;
                       if (
                         v !== Number(Number(i[k]).toFixed(2)) &&
-                        (k === "x" ||
-                          k === "y" ||
-                          k === "z" ||
-                          (v >= (k === "scale" ? 0.2 : 1) &&
-                            v <= (k === "scale" ? 3 : k === "rows" ? 9 : 8) &&
-                            (k !== "rows" || Number.isInteger(v))))
+                        v >= (k === "scale" ? 0.2 : 1) &&
+                        v <= (k === "scale" ? 3 : k === "rows" ? 9 : 8) &&
+                        (k !== "rows" || Number.isInteger(v))
                       )
                         change({ ...i, [k]: v });
                       e.target.value = String(i[k]);
@@ -531,34 +525,46 @@ export function Editor({
             </select>
             {restore}
           </div>
-          {clear}
+          {mode === "Objects" && clear}
           <div className="catalog grid grid-cols-2 gap-1 my-3">
-            {Object.entries(registry).map(([kind, def]) => (
-              <button className="soft" key={kind} onClick={() => add(kind)}>
-                <span
-                  className="furniture-chip"
-                  style={{ backgroundColor: def.color }}
-                />
-                {def.title}
-              </button>
-            ))}
+            {Object.entries(registry)
+              .filter(
+                ([kind]) => Object.hasOwn(pets, kind) === (mode === "Pets"),
+              )
+              .map(([kind, def]) => (
+                <button className="soft" key={kind} onClick={() => add(kind)}>
+                  {mode === "Pets" ? (
+                    <PetFace kind={kind} color={def.color} />
+                  ) : (
+                    <span
+                      className="furniture-chip"
+                      style={{ backgroundColor: def.color }}
+                    />
+                  )}
+                  {def.title}
+                </button>
+              ))}
           </div>
-          <label>
-            Import embedded GLB or glTF
-            <input
-              type="file"
-              accept=".glb,.gltf"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (file)
-                  try {
-                    add("custom-" + id(), await fromFile(file));
-                  } catch {
-                    notify("Choose a self-contained GLB or glTF up to 12 MB.");
-                  }
-              }}
-            />
-          </label>
+          {mode === "Objects" && (
+            <label>
+              Import embedded GLB or glTF
+              <input
+                type="file"
+                accept=".glb,.gltf"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file)
+                    try {
+                      add("custom-" + id(), await fromFile(file));
+                    } catch {
+                      notify(
+                        "Choose a self-contained GLB or glTF up to 12 MB.",
+                      );
+                    }
+                }}
+              />
+            </label>
+          )}
         </>
       )}
       {(i || mode === "Room") && restore}

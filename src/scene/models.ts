@@ -11,6 +11,7 @@ import {
   texture,
   type Shapes,
 } from "./shapes";
+import { pets, type Species } from "../companions";
 import { drawPet } from "./companion";
 import type { Item } from "../model";
 import { shelf } from "./shelf";
@@ -614,33 +615,20 @@ export const registry: Record<string, Spec> = {
     draw: lights,
     wall: true,
   },
-  cat: {
-    title: "Cat",
-    w: 1.34,
-    h: 0.82,
-    d: 1.05,
-    color: "#dc853b",
-    draw: (b, c) => drawPet(b, c, "cat"),
-    small: true,
-  },
-  dog: {
-    title: "Dog",
-    w: 1.34,
-    h: 0.75,
-    d: 1.05,
-    color: "#c48c54",
-    draw: (b, c) => drawPet(b, c, "dog"),
-    small: true,
-  },
-  bunny: {
-    title: "Rabbit",
-    w: 1.34,
-    h: 1.04,
-    d: 1.05,
-    color: "#efcca1",
-    draw: (b, c) => drawPet(b, c, "bunny"),
-    small: true,
-  },
+  ...Object.fromEntries(
+    (Object.keys(pets) as Species[]).map((kind) => [
+      kind,
+      {
+        title: pets[kind].label,
+        w: 1.34,
+        d: 1.05,
+        h: pets[kind].height,
+        color: pets[kind].color,
+        draw: (b: Shapes, c: string) => drawPet(b, c, kind),
+        small: true,
+      },
+    ]),
+  ),
   globe: {
     title: "Globe",
     w: 0.96,

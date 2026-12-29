@@ -1,6 +1,6 @@
 import { test, expect } from "vitest";
 import { arrange, emptyCase, restoreCase } from "./layout";
-import { initial, piece } from "./sample";
+import { withSamples, piece } from "./sample";
 import { migrate, updateBooks, blank } from "./model";
 import { pixelRatio, photoSize } from "./scene/quality";
 
@@ -16,7 +16,7 @@ test("high-density phones use native pixels and large screens stay within budget
 
 test("all books stay safe when clearing one case, even with overflow", () => {
   for (const n of [1, 9, 24, 57, 72, 100, 205]) {
-    const data = initial();
+    const data = withSamples();
     const books = data.books.slice(0, n);
     while (books.length < n)
       books.push({ ...blank(), title: "Extra " + books.length });
@@ -49,7 +49,7 @@ test("all books stay safe when clearing one case, even with overflow", () => {
   }
 });
 test("new books can occupy an emptied shelf without bringing back stored books", () => {
-  const data = initial(),
+  const data = withSamples(),
     room = data.rooms[0];
   const shelf = room.items.find((o) => o.kind === "shelf")!;
   data.rooms[0] = emptyCase(room, data.books, shelf.id);

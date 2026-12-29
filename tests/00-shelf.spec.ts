@@ -1,3 +1,4 @@
+import { loadDemo } from "./demo";
 import { test, expect } from "@playwright/test";
 
 test.use({
@@ -19,6 +20,7 @@ test("phone pinches on a book, pans and customizes furniture with safe reset", a
     await p.screenshot({ path: "test-results/" + name + ".png" });
   };
   await p.goto("/");
+  await loadDemo(p);
   await p.locator("canvas").waitFor();
   const cdp = await p.context().newCDPSession(p);
   const touch = (
@@ -139,6 +141,7 @@ test("phone renders a downloaded jacket upright in the WebGL room and on the she
     }),
   );
   await p.goto("/");
+  await loadDemo(p);
   await tap("Add book");
   await p.getByLabel("Search Open Library").fill("Color Study");
   await tap("Search");
@@ -199,6 +202,7 @@ test("phone shelf locks, pages by swipe, lifts a jacket and returns to the room"
     await p.screenshot({ path: "test-results/" + name + ".png" });
   };
   await p.goto("/");
+  await loadDemo(p);
   await p.locator("canvas").waitFor();
   const cdp = await p.context().newCDPSession(p);
   const touch = (

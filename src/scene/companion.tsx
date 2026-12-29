@@ -9,8 +9,13 @@ const cream = "#ffebc8",
   blush = "#f69683";
 export function drawPet(b: Shapes, color: string, species: Species) {
   const rabbit = species === "bunny",
+    panda = species === "panda",
+    raccoon = species === "raccoon",
+    fox = species === "fox",
     dog = species === "dog",
     cat = species === "cat";
+  const mask = "#392f34";
+  const boots = fox || panda || raccoon ? mask : color;
   const dark = shade(color, 0.49);
   const head = builder(),
     tail = builder(),
@@ -20,19 +25,54 @@ export function drawPet(b: Shapes, color: string, species: Species) {
   b.ball(color, 0.076, 0.252, -0.035, 0.503, 0.257, 0.38);
   b.ball(cream, 0.02, 0.178, 0.073, 0.413, 0.171, 0.329);
   for (const d of [-1, 1]) {
-    b.ball(color, 0.345 * d, 0.143, 0.159, 0.202, 0.139, 0.21);
-    b.ball(cream, 0.345 * d, 0.099, 0.285, 0.136, 0.093, 0.15);
+    const paw = builder();
+    paw.ball(boots, 0, -0.047, 0.059, 0.187, 0.139, 0.21);
+    paw.ball(
+      boots === mask ? boots : cream,
+      0,
+      -0.091,
+      0.185,
+      0.136,
+      0.093,
+      0.15,
+    );
+    paw.ball(blush, 0, -0.171, 0.19, 0.064, 0.018, 0.06);
     for (const k of [-1, 1])
-      b.ball(
-        "#deac89",
-        0.345 * d + k * 0.035,
-        0.094,
-        0.427,
-        0.01,
-        0.029,
-        0.008,
-      );
+      paw.ball("#deac89", k * 0.035, -0.096, 0.327, 0.01, 0.029, 0.008);
+    const foot = paw.finish();
+    foot.name = d > 0 ? "paw" : "otherPaw";
+    foot.position.set(0.345 * d, 0.19, 0.1);
+    b.group.add(foot);
     ball(color, 0.147 * d, -0.039, 0, 0.19, 0.181, 0.218);
+    if (fox)
+      ball(
+        cream,
+        0.152 * d,
+        -0.083,
+        0.131,
+        0.181,
+        0.092,
+        0.082,
+        0,
+        0,
+        d * 0.32,
+      );
+    if (panda || raccoon) {
+      if (raccoon)
+        ball(cream, 0.15 * d, 0.054, 0.182, 0.15, 0.066, 0.03, 0, 0, -d * 0.22);
+      ball(
+        mask,
+        0.147 * d,
+        -0.003,
+        0.19,
+        raccoon ? 0.151 : 0.102,
+        raccoon ? 0.081 : 0.127,
+        0.045,
+        0,
+        0,
+        d * 0.39,
+      );
+    }
     ball(cream, d * 0.064, -0.086, 0.227, 0.093, 0.073, 0.051);
     const x = 0.138 * d;
     eyes.ball(ink, x, 0.006, 0.225, 0.048, 0.058, 0.032);
@@ -53,7 +93,14 @@ export function drawPet(b: Shapes, color: string, species: Species) {
       [0.064 * d, -0.103, 0.276],
     );
     const ear = builder();
-    if (cat) {
+    if (fox) {
+      ear.tube(mask, 0, 0.104, 0, 0.01, 0.274, 0.152, 0, 0, 5);
+      ear.tube(color, 0, 0.063, 0, 0.041, 0.212, 0.158, 0, 0, 5);
+      ear.tube(cream, 0, 0.059, 0.064, 0.007, 0.163, 0.091, 0, 0, 5);
+    } else if (panda || raccoon) {
+      ear.ball(panda ? mask : color, 0, 0.024, 0, 0.124, 0.126, 0.076);
+      ear.ball(panda ? "#946868" : mask, 0, 0.03, 0.044, 0.078, 0.082, 0.04);
+    } else if (cat) {
       ear.tube(color, 0, 0.057, 0, 0.014, 0.235, 0.16, 0, 0, 4);
       ear.tube(blush, 0, 0.05, 0.047, 0.006, 0.144, 0.086, 0, 0, 4);
       for (const y of [-0.064, -0.102])
@@ -91,7 +138,7 @@ export function drawPet(b: Shapes, color: string, species: Species) {
   }
   ball(color, 0, 0.037, -0.012, 0.318, 0.259, 0.258);
   ball(
-    dog ? ink : "#783c3c",
+    dog || panda || fox || raccoon ? ink : "#783c3c",
     0,
     -0.058,
     0.274,
@@ -123,7 +170,22 @@ export function drawPet(b: Shapes, color: string, species: Species) {
       ball(cream, 0.14 * d, 0.096, 0.207, 0.04, 0.019, 0.019, -d * 0.12);
   }
   if (rabbit) tail.ball(cream, 0.11, 0.046, 0.03, 0.142);
-  else {
+  else if (panda) tail.ball(mask, 0.068, 0.037, 0.016, 0.113);
+  else if (fox || raccoon) {
+    for (let j = 0; j < 7; j++) {
+      const c = fox ? (j >= 5 ? cream : color) : j % 2 === 0 ? mask : color;
+      const radius = 0.085 + 0.042 * Math.sin((j * Math.PI) / 6);
+      tail.ball(
+        c,
+        0.101 * Math.sin(j * 0.42),
+        0.073 * j,
+        -0.024 * j,
+        radius,
+        0.102,
+        radius,
+      );
+    }
+  } else {
     tail.line(
       color,
       0.071,
@@ -165,6 +227,8 @@ export function Companion({
     return {
       head: bone("head"),
       tail: bone("tail"),
+      paw: bone("paw"),
+      other: bone("otherPaw"),
       right: bone("right"),
       left: bone("left"),
       sleep: bone("sleep"),
@@ -178,7 +242,7 @@ export function Companion({
     invalidate();
   }, [visit, object, invalidate]);
   useFrame((_, dt) => {
-    const duration = action === "Play" ? 2.9 : 1.85;
+    const duration = action === "Play" || action === "Dance" ? 2.9 : 1.85;
     const t = (elapsed.current = Math.min(
       duration,
       elapsed.current + Math.min(dt, 0.065),
@@ -187,6 +251,12 @@ export function Companion({
       wave = Math.sin(u * Math.PI),
       power = reduced ? 0 : wave;
     const sleep = action === "Nap";
+    const beat = action === "Dance" ? Math.sin(14 * t) * power : 0;
+    const high = action === "High five" ? Math.min(1, power * 1.6) : 0;
+    rig.paw.rotation.x = -1.84 * high - 0.83 * Math.max(0, beat);
+    rig.paw.rotation.z = 0.31 * high * Math.sin(t * 13);
+    rig.paw.position.y = 0.19 + 0.21 * high;
+    rig.other.rotation.x = 0.83 * Math.min(0, beat);
     const shut =
       sleep ||
       (action === "Pet" && u < 0.9) ||
@@ -201,11 +271,13 @@ export function Companion({
           ? power * (0.2 + 0.16 * Math.sin(24 * t))
           : -0.1 * power,
       0.13 + 0.76 * tracking,
-      sleep ? 0.14 : power * 0.22 * Math.sin(t * 6),
+      sleep ? 0.14 : power * 0.22 * Math.sin(t * 6) + beat * 0.34,
     );
     rig.head.position.y = sleep
       ? 0.287
-      : 0.43 + power * (action === "Treat" ? -0.064 : 0.043);
+      : 0.43 +
+        power * (action === "Treat" ? -0.064 : 0.043) +
+        0.06 * Math.abs(beat);
     rig.tail.rotation.z = sleep ? -0.77 : 0.53 * power * Math.sin(15 * t);
     rig.left.rotation.z = 0.27 + 0.24 * power * Math.sin(t * 12);
     rig.right.rotation.z = -0.27 - 0.25 * power * Math.sin(t * 12 + 0.6);

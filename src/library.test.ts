@@ -1,13 +1,13 @@
 import { displayCase, fitCase, gesturePage } from "./shelfView";
 import { test, expect } from "vitest";
-import { initial, newRoom, piece } from "./sample";
+import { initial, withSamples, newRoom, piece } from "./sample";
 import { updateBooks, blank, migrate } from "./model";
 import { arrange, rowY, pitch } from "./layout";
 import { place, remove } from "./placement";
 import { matches } from "./filters";
 import { goodreads } from "./providers";
 test("every room retains a unique order through imports, deletes and round trips", () => {
-  const d = initial();
+  const d = withSamples();
   d.rooms.push(newRoom());
   for (let n = 0; n < 28; n++) {
     const books = d.books.slice(n, n * 2 + 1);
@@ -20,7 +20,7 @@ test("every room retains a unique order through imports, deletes and round trips
   }
 });
 test("migration adds preferences, invalid backups refused", () => {
-  const d = initial();
+  const d = withSamples();
   expect(migrate({ ...d, version: 1 })).toEqual(d);
   for (const bad of [
     { active: "bad" },
@@ -32,7 +32,7 @@ test("migration adds preferences, invalid backups refused", () => {
     expect(() => migrate({ ...d, ...bad })).toThrow();
 });
 test("all sample spines stay on the case and clear the boards", () => {
-  const d = initial(),
+  const d = withSamples(),
     slots = arrange(d.rooms[0], d.books);
   expect(slots.size).toBe(d.books.length);
   for (const s of slots.values()) {
@@ -48,7 +48,7 @@ test("all sample spines stay on the case and clear the boards", () => {
   }
 });
 test("case capacity limits display, never storage, with 550 titles", () => {
-  const d = initial(),
+  const d = withSamples(),
     books = Array.from({ length: 550 }, (_, i) => ({
       ...blank(),
       title: "Volume " + i,
@@ -102,7 +102,7 @@ test("Goodreads parses quoted commas, notes and combined filters", () => {
     expect(matches(b, f)).toBe(false);
 });
 test("browsing a case preserves the saved poses and fits the viewport", () => {
-  const d = initial(),
+  const d = withSamples(),
     slots = [...arrange(d.rooms[0], d.books).values()];
   const saved = JSON.stringify(slots);
   const original = slots[0].shelf;
@@ -133,4 +133,36 @@ test("cover swipes ignore a shaky tap or a mostly vertical pull", () => {
   expect(gesturePage(61, 16)).toBe(-1);
   expect(gesturePage(-7, 4)).toBe(0);
   expect(gesturePage(-51, 109)).toBe(0);
+});
+test("samples are opt-in and do not change existing notes or book positions", () => {
+  const d = initial();
+  expect(d.books).toEqual([]);
+  expect(d.rooms[0].order).toEqual([]);
+  const own = updateBooks(d, [
+    { ...blank(), title: "Seaside", notes: "Beach reading" },
+  ]);
+  const before = structuredClone(own);
+  const sample = withSamples(own);
+  expect(sample.books).toHaveLength(73);
+  expect(sample.rooms[0].order[6].pose).toBe("Facing out");
+  expect(
+    updateBooks(
+      sample,
+      sample.books.filter((b) => !b.sample),
+    ),
+  ).toEqual(before);
+  expect(own).toEqual(before);
+});
+test("free placement is precise and carries a mug through rotation", () => {
+  const r = newRoom();
+  const table = piece("table", 0.123, 0.456);
+  r.items = [table];
+  const mug = piece("mug", 0.223, 0.456);
+  const first = place(r, mug, false)!;
+  expect(first.items[1].parent).toBe(table.id);
+  const moved = place(first, { ...table, x: 0.148, angle: 90 }, false)!;
+  expect(moved.items[1].x).toBeCloseTo(0.148);
+  expect(moved.items[1].z).toBeCloseTo(0.356);
+  expect(moved.items[1].angle).toBe(90);
+  expect(table.x).toBe(0.123);
 });

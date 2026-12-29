@@ -104,20 +104,23 @@ export const sampleBooks = () =>
   }));
 export function initial(): Library {
   const room = newRoom();
-  const data = updateBooks(
-    {
-      version: 2,
-      rooms: [room],
-      active: room.id,
-      books: [],
-      presets: [],
-      low: false,
-    },
-    sampleBooks(),
-  );
-  data.rooms[0].order.forEach((p, i) => {
-    if ([5, 22, 36, 55, 66].includes(i)) p.pose = "Facing out";
-    if (i % 15 >= 10 && i % 15 <= 12) p.pose = "Flat";
-  });
+  return {
+    version: 2,
+    rooms: [room],
+    active: room.id,
+    books: [],
+    presets: [],
+    low: false,
+  };
+}
+export function withSamples(library: Library = initial()): Library {
+  const samples = sampleBooks();
+  const data = updateBooks(library, [...library.books, ...samples]);
+  for (const room of data.rooms) {
+    room.order.slice(-samples.length).forEach((p, i) => {
+      if ([5, 22, 36, 55, 66].includes(i)) p.pose = "Facing out";
+      if (i % 15 >= 10 && i % 15 <= 12) p.pose = "Flat";
+    });
+  }
   return data;
 }

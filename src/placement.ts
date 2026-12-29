@@ -1,6 +1,7 @@
 import { type Item, type Room, id, onShelf } from "./model";
 import { registry } from "./scene/models";
 import { newRoom } from "./sample";
+import { isPet, pets } from "./companions";
 import { world } from "./layout";
 export const spec = (i: Item) =>
   registry[i.kind] ?? {
@@ -55,33 +56,33 @@ export function place(
       i.z = clamp(grid(z), b - 3, 3 - b);
       i.y = 0;
       i.parent = undefined;
-      if (snap || (prior?.parent && item.x === prior.x && item.z === prior.z)) {
+      if (snap) {
         if (i.x - a < -3.72) i.x = a - 4;
         if (i.z - b < -2.72) i.z = b - 3;
-        if (type.small) {
-          const base = others.find((o) => {
-            const [w, d] = dims(o);
-            return (
-              spec(o).surface &&
-              Math.abs(o.x - x) <= w + 0.065 &&
-              Math.abs(o.z - z) <= d + 0.065
-            );
-          });
-          if (base) {
-            const [w, d] = dims(base);
-            i.x = clamp(
-              x,
-              base.x - Math.max(0, w - a),
-              base.x + Math.max(0, w - a),
-            );
-            i.z = clamp(
-              z,
-              base.z - Math.max(0, d - b),
-              base.z + Math.max(0, d - b),
-            );
-            i.parent = base.id;
-            i.y = height(base);
-          }
+      }
+      if (type.small) {
+        const base = others.find((o) => {
+          const [w, d] = dims(o);
+          return (
+            spec(o).surface &&
+            Math.abs(o.x - x) <= w + (snap ? 0.065 : 0) &&
+            Math.abs(o.z - z) <= d + (snap ? 0.065 : 0)
+          );
+        });
+        if (base) {
+          const [w, d] = dims(base);
+          i.x = clamp(
+            x,
+            base.x - Math.max(0, w - a),
+            base.x + Math.max(0, w - a),
+          );
+          i.z = clamp(
+            z,
+            base.z - Math.max(0, d - b),
+            base.z + Math.max(0, d - b),
+          );
+          i.parent = base.id;
+          i.y = height(base);
         }
       }
     }
@@ -188,6 +189,8 @@ function intersectFootprints(i: Item, o: Item) {
 }
 export function swapStyle(room: Room, item: Item, kind: string) {
   const alt = { ...item, kind };
+  if (isPet(alt) && isPet(item) && item.color === pets[item.kind].color)
+    alt.color = pets[alt.kind].color;
   // Prefer staying at the same spot, then look for a nearby free space.
   for (const ratio of [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]) {
     const next = place(room, { ...alt, scale: item.scale * ratio }, true);

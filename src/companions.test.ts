@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { isPet, pickBook } from "./companions";
-import { initial, piece } from "./sample";
+import { withSamples, piece } from "./sample";
 import { migrate } from "./model";
 
 test("named pets survive a backup and old cats still work", () => {
-  const d = initial();
+  const d = withSamples();
   const room = d.rooms[0];
   room.items.push(
     { ...piece("dog"), petName: "Biscuit" },
@@ -21,7 +21,7 @@ test("named pets survive a backup and old cats still work", () => {
   expect(isPet(piece("lamp"))).toBe(false);
 });
 test("a book pick favors unread choices and avoids immediate repeats", () => {
-  const [a, b] = initial().books;
+  const [a, b] = withSamples().books;
   a.status = "Read";
   b.status = "Want to read";
   expect(pickBook([])).toBeUndefined();

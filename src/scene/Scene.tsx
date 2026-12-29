@@ -22,6 +22,7 @@ import { isPet, type Visit } from "../companions";
 import { Books, Lift } from "./Books";
 import { fitCase, gesturePage, type ShelfView } from "../shelfView";
 export type View = { action: "home" | "in" | "out" };
+const visitAngle = 0.14;
 export interface SceneProps {
   capture: React.RefObject<(() => string) | null>;
   snap: boolean;
@@ -47,7 +48,8 @@ export interface SceneProps {
   open: (id: string) => void;
   editing: boolean;
   pick: (item: Item) => void;
-  move: (item: Item, x: number, z: number) => void;
+  move: (item: Item, candidate?: Room) => void;
+  preview: React.RefObject<((id: string, candidate?: Room) => void) | null>;
   drop: (id: string, shelf: Item, row: number, before?: string) => void;
   chosen?: string;
 }
@@ -92,7 +94,9 @@ function Things({
       name={"item-" + item.id}
       userData={{ shelf: onShelf(item.kind) ? item : null }}
       position={[item.x, item.y, item.z]}
-      rotation-y={(item.angle * Math.PI) / 180}
+      rotation-y={
+        item.id === props.visit?.id ? visitAngle : (item.angle * Math.PI) / 180
+      }
       scale={item.scale}
       onPointerDown={(e) => down(e, item)}
     >
@@ -265,7 +269,8 @@ function Inside(props: SceneProps) {
           Math.min(105, size.height * 0.127) / Math.max(1, z),
         friend.z,
       );
-      const a = (friend.angle * Math.PI) / 180;
+      // Face the open side during visits, even when a pet is against a wall.
+      const a = visitAngle;
       const position = aim
         .clone()
         .add(new T.Vector3(Math.sin(a) * 12, 5.4, Math.cos(a) * 12));
@@ -400,7 +405,25 @@ function Inside(props: SceneProps) {
       next.current.inspect(id, near);
     }
   });
-  type Hit = { i: Item; s?: Slot; offset: T.Vector3 };
+  // Preview just the transforms, including anything resting on a moving table.
+  // A drag or turn saves once when the user lifts their finger.
+  const previewRef = props.preview;
+  useLayoutEffect(() => {
+    previewRef.current = (id, candidate) => {
+      for (const to of (candidate ?? room).items) {
+        if (to.id !== id && to.parent !== id) continue;
+        const target = scene.getObjectByName("item-" + to.id);
+        if (!target) continue;
+        target.position.set(to.x, to.y, to.z);
+        target.rotation.y = (to.angle * Math.PI) / 180;
+      }
+      invalidate();
+    };
+    return () => {
+      previewRef.current = null;
+    };
+  }, [previewRef, room, scene, invalidate]);
+  type Hit = { i: Item; s?: Slot; offset: T.Vector3; valid?: Room };
   const hit = useRef<Hit | null>(null);
   const fingers = useRef(new Map<number, T.Vector2>());
   function down(e: ThreeEvent<PointerEvent>, i: Item, s?: Slot) {
@@ -410,7 +433,9 @@ function Inside(props: SceneProps) {
     if (editing || (s && e.pointerType !== "touch"))
       controls.current.enabled = false;
     const p = e.ray.intersectPlane(
-      new T.Plane(new T.Vector3(0, 1, 0), -i.y),
+      spec(i).wall
+        ? new T.Plane(new T.Vector3(0, 0, 1), -i.z)
+        : new T.Plane(new T.Vector3(0, 1, 0), -i.y),
       new T.Vector3(),
     );
     hit.current = {
@@ -419,7 +444,8 @@ function Inside(props: SceneProps) {
       offset: (p || new T.Vector3()).sub(new T.Vector3(i.x, i.y, i.z)),
     };
   }
-  function dropAt(e: PointerEvent, { i, s, offset }: Hit, preview = false) {
+  function dropAt(e: PointerEvent, drag: Hit, preview = false) {
+    const { i, s, offset } = drag;
     const b = gl.domElement.getBoundingClientRect(),
       ray = new T.Raycaster();
     ray.setFromCamera(
@@ -430,21 +456,16 @@ function Inside(props: SceneProps) {
       camera,
     );
     const propose = (o: Item, x: number, z: number) => {
+      const candidate = place(room, { ...o, x, z }, next.current.snap);
+      if (candidate) drag.valid = candidate;
       if (!preview) {
-        next.current.move(o, x, z);
+        next.current.move(o, drag.valid);
         return;
       }
-      const candidate = place(room, { ...o, x, z }, next.current.snap);
       const label = document.querySelector<HTMLElement>(".drag-label");
       if (label)
         label.textContent = candidate ? spec(i).title : "Space occupied";
-      for (const obj of room.items.filter(
-        (t) => t.id === i.id || t.parent === i.id,
-      )) {
-        const to = candidate?.items.find((t) => t.id === obj.id) ?? obj;
-        scene.getObjectByName("item-" + obj.id)?.position.set(to.x, to.y, to.z);
-      }
-      invalidate();
+      previewRef.current?.(i.id, drag.valid);
     };
     if (s) {
       for (const intersection of ray.intersectObjects(scene.children, true)) {
@@ -475,8 +496,8 @@ function Inside(props: SceneProps) {
       );
       if (point)
         propose(
-          { ...i, y: Math.max(0.01, point.y - (spec(i).h * i.scale) / 2) },
-          point.x,
+          { ...i, y: Math.max(0.01, point.y - offset.y) },
+          point.x - offset.x,
           i.z,
         );
     } else {
@@ -510,14 +531,7 @@ function Inside(props: SceneProps) {
     function revert() {
       const id = hit.current?.i.id;
       if (!editing || !id) return;
-      for (const obj of room.items.filter(
-        (t) => t.id === id || t.parent === id,
-      )) {
-        scene
-          .getObjectByName("item-" + obj.id)
-          ?.position.set(obj.x, obj.y, obj.z);
-      }
-      invalidate();
+      previewRef.current?.(id);
     }
     const local = (p: T.Vector2) => {
       const b = canvas.getBoundingClientRect();
@@ -616,7 +630,8 @@ function Inside(props: SceneProps) {
       points.set(e.pointerId, pos);
       if (
         !moved &&
-        pos.distanceTo(start) < (e.pointerType === "touch" ? 10 : 5) &&
+        pos.distanceTo(start) <
+          (editing && hit.current ? 3 : e.pointerType === "touch" ? 10 : 5) &&
         !multi
       )
         return;
@@ -865,12 +880,28 @@ function Inside(props: SceneProps) {
           />
         ))}
       {grouped.map(({ item, list }) => (
-        <group key={item.id}>
+        <group key={item.id} visible={!friend || !blocksVisit(item, friend)}>
           <Things item={item} slots={list} props={props} down={down} />
         </group>
       ))}
       {lift && <Lift key={lift.book.id} slot={lift} onCover={props.covers} />}
     </>
+  );
+}
+function blocksVisit(item: Item, pet: Item) {
+  if (item === pet || item.kind === "rug" || item.id === pet.parent)
+    return false;
+  const dz = item.z - pet.z;
+  const width =
+    (onShelf(item.kind) ? item.width : Math.max(spec(item).w, spec(item).d)) *
+    item.scale;
+  const top =
+    item.y + (onShelf(item.kind) ? item.height : spec(item).h) * item.scale;
+  return (
+    dz > 0 &&
+    Math.abs(item.x - pet.x - dz * Math.tan(visitAngle)) <
+      width / 2 + 0.6 * pet.scale &&
+    top > pet.y + dz * 0.45
   );
 }
 function density() {

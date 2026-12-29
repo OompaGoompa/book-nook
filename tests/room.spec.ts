@@ -1,3 +1,4 @@
+import { loadDemo } from "./demo";
 import { test, expect } from "@playwright/test";
 test("tap a jacket, change its cover and drag it to another row", async ({
   page,
@@ -5,6 +6,7 @@ test("tap a jacket, change its cover and drag it to another row", async ({
   await page.setViewportSize({ width: 1440, height: 920 });
   await page.route("https://openlibrary.org/**", (r) => r.abort());
   await page.goto("/");
+  await loadDemo(page);
   await page.locator("canvas").waitFor();
   await page.waitForTimeout(1800);
   await page.mouse.click(720, 377);

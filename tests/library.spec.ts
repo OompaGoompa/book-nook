@@ -1,3 +1,4 @@
+import { loadDemo } from "./demo";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 function actions(p: Page) {
@@ -43,6 +44,7 @@ test("cover lookup, book and placed object survive restore", async ({
     }),
   );
   await p.goto("/");
+  await loadDemo(p);
   await click("Add book");
   await p.getByLabel("Search Open Library").fill("Atlas");
   await click("Search");
@@ -95,6 +97,7 @@ test("phone manual entry, upload, filters, edit and undo", async ({
   const { click, exportFile } = actions(p);
   await p.route("https://openlibrary.org/**", (r) => r.abort());
   await p.goto("/");
+  await loadDemo(p);
   await click("Add book");
   await click("Enter manually");
   await p.getByLabel("title", { exact: true }).fill("Personal Notes");

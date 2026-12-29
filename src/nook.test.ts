@@ -1,7 +1,7 @@
 import { Vector2 } from "three";
 import { expect, test } from "vitest";
 import { anchoredPan } from "./scene/gesture";
-import { initial, piece } from "./sample";
+import { withSamples, piece } from "./sample";
 import { onShelf, migrate } from "./model";
 import { arrange } from "./layout";
 import { resetFurniture, swapStyle } from "./placement";
@@ -24,7 +24,7 @@ test("pinch tracks the off-center anchor through zoom and translation", () => {
 
 test("reset keeps the exact placements, including pinned books and a second custom case", () => {
   for (const count of [0, 1, 2]) {
-    const d = initial(),
+    const d = withSamples(),
       r = d.rooms[0];
     r.paper = "Stars";
     r.curtains = "#452211";
@@ -64,7 +64,7 @@ test("reset keeps the exact placements, including pinned books and a second cust
   }
 });
 test("the starting plants and chair can change style without changing bookcases", () => {
-  const room = initial().rooms[0];
+  const room = withSamples().rooms[0];
   for (const orig of room.items.filter((i) =>
     ["plant", "chair"].includes(i.kind),
   )) {

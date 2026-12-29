@@ -4,11 +4,15 @@ React renders the navigation, editor and dialogs. Tailwind utilities and src/sty
 
 ## Data flow
 
+**First launch.** [sample.ts](../src/sample.ts) creates a furnished room with no books. Only the explicit sample action adds demo titles. Tests use [loadDemo](../tests/demo.ts) when a scenario needs full shelves. Older libraries keep their books and poses.
+
+**Room editing.** [Rotation.tsx](../src/ui/Rotation.tsx) and canvas gestures share the placement rules and a scene preview callback. Moving the group also moves attached decorations. A blocked gesture keeps its last valid position. Lifting the pointer commits one history entry and cancellation restores the original transform. The grid is optional. Table and shelf surfaces still support small objects when it is off.
+
 **Room photos.** [quality.ts](../src/scene/quality.ts) caps live pixel density by screen area. The photo button clones the orthographic camera, renders eight tiles with one shadow update, composites a backdrop, and restores the live buffer in a finally block. The photo goes through the existing PNG download or iPhone share path.
 
 **Shelf storage.** In version 2, an order entry can carry an optional `stored` bookcase ID. Automatic placement skips these entries. The optional `skip` list prevents overflow and automatic placements from filling a cleared case. Explicitly moving a book creates a fresh placement. Book records and other rooms are untouched.
 
-**Companions and activities.** The furniture registry builds each pet in [companion.tsx](../src/scene/companion.tsx). The body, head, ears, eyes and tail animate independently on demand. The optional `petName` field travels with the room item. Reactions and the firefly round are transient. [Activities.tsx](../src/ui/Activities.tsx) manages full-screen controls and [companions.ts](../src/companions.ts) handles surprise picks. The firefly hunt applies a temporary lighting override without writing a room edit.
+**Companions and activities.** Add a species to the pets table in [companions.ts](../src/companions.ts), draw its [portrait](../src/ui/PetFace.tsx) and update the model. The furniture registry builds each pet in [companion.tsx](../src/scene/companion.tsx). The paws, head, ears, eyes and tail animate independently on demand. The optional `petName` field travels with the room item. Reactions and the firefly round are transient. [Activities.tsx](../src/ui/Activities.tsx) manages full-screen controls and [companions.ts](../src/companions.ts) handles surprise picks. The firefly hunt applies a temporary lighting override without writing a room edit.
 
 - **src/model.ts** defines the versioned Zod schema. One collection owns every book. Each room has its own items and an ordered list with one reference per book. An empty shelf ID means automatic placement. Version 1 migrates to version 2 by initializing presets and graphics preferences. Never reuse an existing version for an incompatible change.
 - **src/storage.ts** opens Dexie, validates the saved state and initializes Zustand. Dexie schema version 1 stores a single snapshot under the current key. A change writes the snapshot in one transaction. A failed write leaves an exportable in-memory copy and displays an error. The layout history stores up to 40 room snapshots in memory. Adding or deleting books and restoring backups clear this history.

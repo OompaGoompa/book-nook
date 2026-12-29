@@ -115,10 +115,12 @@ export function ShelfBar({
 
 export function BookRail({
   books,
+  empty,
   open,
   browse,
 }: {
   books: Book[];
+  empty: boolean;
   open: (id: string) => void;
   browse: () => void;
 }) {
@@ -136,7 +138,8 @@ export function BookRail({
         </button>
       )}
       <button className="browse" onClick={browse}>
-        {!books.length && <Icon name="books" size={18} />} Browse shelf{" "}
+        {!books.length && <Icon name={empty ? "plus" : "books"} size={18} />}{" "}
+        {empty ? "Add your first book" : "Browse shelf"}
         <Icon name="next" size={15} />
       </button>
     </section>

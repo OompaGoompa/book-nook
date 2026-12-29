@@ -354,3 +354,59 @@
     min-width: 38px;
   }
 }
+.move-hint {
+  font-size: 13px;
+  text-align: center;
+  margin: 0 0 7px;
+  color: #536657;
+}
+.turn-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.turn-control span {
+  width: 41px;
+  font-size: 14px;
+  text-align: right;
+}
+.editor .turn-control button {
+  background: #eee9df;
+  border-radius: 50%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+}
+.turn-control button:first-child svg {
+  transform: scaleX(-1);
+}
+.stage .editor .turn-control input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: #34604a;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.editor .nudge button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.editor .nudge button:active,
+.editor .turn-control button:active {
+  background: #d0e3ce;
+  transform: scale(0.95);
+}
+.editor .variations:has(:nth-child(6)) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.editor .variations:has(:nth-child(6)) button {
+  padding-inline: 3px;
+}

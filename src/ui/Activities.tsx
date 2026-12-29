@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Item, Room } from "../model";
 import { isPet, pets, type Visit, type Reaction } from "../companions";
+import { PetFace } from "./PetFace";
 import { edit } from "../storage";
 import { Icon, Btn, type Glyph } from "./Icon";
 import { Modal } from "./Entry";
@@ -71,9 +72,7 @@ export function Activities({
             onClick={() => visit(p.id)}
             aria-label={"Visit " + petTitle(p)}
           >
-            <span className="activity-icon" style={{ background: p.color }}>
-              <Icon name="paw" />
-            </span>
+            <PetFace kind={p.kind} color={p.color} />
             <span>
               {petTitle(p)}
               <small>{pets[p.kind].label} · Pet, feed or play</small>
@@ -123,6 +122,8 @@ const games: { name: Reaction; icon: Glyph }[] = [
   { name: "Pet", icon: "heart" },
   { name: "Treat", icon: "treat" },
   { name: "Play", icon: "play" },
+  { name: "High five", icon: "paw" },
+  { name: "Dance", icon: "dance" },
   { name: "Nap", icon: "moon" },
 ];
 export function PetPanel({
@@ -147,6 +148,8 @@ export function PetPanel({
     Pet: species.happy,
     Treat: species.snack + " · Yum!",
     Play: "Playing ball",
+    "High five": "Paw to palm!",
+    Dance: name + " does a little shimmy",
     Nap: "Fast asleep",
     Wake: "Wide awake",
   };
