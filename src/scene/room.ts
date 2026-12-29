@@ -6,6 +6,7 @@ export function shell(
   light: string,
   paper = "Plain",
   curtains = "#fff2d6",
+  scenery = "Evergreen",
 ) {
   const { box, tube, line, panel, haze, ball, finish } = builder("wood"),
     rand = rng();
@@ -174,7 +175,7 @@ export function shell(
   // Window and pleated drapes
   const z = 0.19;
   panel(
-    landscape(true, light),
+    landscape(true, light, scenery),
     -3.968,
     2.97,
     z,

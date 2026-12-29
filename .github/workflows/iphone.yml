@@ -2,13 +2,13 @@ name: iPhone launch
 on:
   push:
     branches: [main]
-    paths: ["ios/*.m", "ios/*.h", "ios/*.sh", "ios/smoke-audio.js", "ios/web.mjs", "src/media/**", ".github/workflows/iphone.yml"]
+    paths: ["ios/*.m", "ios/*.h", "ios/*.sh", "ios/smoke-audio.js", "ios/web.mjs", "src/media/**", "src/main.tsx", ".github/workflows/iphone.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   launch:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6

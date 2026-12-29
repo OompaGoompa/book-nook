@@ -1,4 +1,5 @@
 import { fullBackup, restoreBackup } from "../media/backup";
+import { totals } from "../sessions";
 import { Appearance } from "./Appearance";
 import { useState } from "react";
 import { id, migrate, updateBooks, type Library } from "../model";
@@ -92,6 +93,7 @@ export function Preferences({
       </Modal>
     );
   if (modal === "stats") {
+    const t = totals(d.minutes);
     const read = d.books.filter((b) => b.status === "Read"),
       rated = d.books.filter((b) => b.rating),
       year = new Date().getFullYear(),
@@ -101,6 +103,30 @@ export function Preferences({
     );
     return (
       <Modal title="Reading stats" close={close}>
+        <div className="bp-session">
+          <strong>
+            {t.today} min today · {t.streak} day streak
+          </strong>
+          <progress
+            value={t.today}
+            max={d.goal ?? 15}
+            aria-label="Reading goal"
+          />
+          <p>{t.month} min in your reading chair this month</p>
+          <label>
+            Daily goal
+            <select
+              value={d.goal ?? 15}
+              onChange={(e) => save({ ...d, goal: Number(e.target.value) })}
+            >
+              {[5, 10, 15, 20, 30, 45, 60].map((n) => (
+                <option key={n} value={n}>
+                  {n} minutes
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div className="fields">
           {[
             [

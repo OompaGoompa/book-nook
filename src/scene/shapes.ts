@@ -279,9 +279,16 @@ export function clean(group: T.Object3D) {
     }
   });
 }
-export function landscape(window = false, light = "Morning") {
+export function landscape(
+  window = false,
+  light = "Morning",
+  scenery = "Evergreen",
+) {
   return texture(512, 640, (g) => {
     const random = rng(45);
+    const alpine = scenery === "Alpine",
+      autumn = scenery === "Autumn",
+      spring = scenery === "Cherry blossom";
     const sky = g.createLinearGradient(0, 0, 0, 640);
     const night = light === "Night",
       sunset = light === "Evening";
@@ -310,7 +317,13 @@ export function landscape(window = false, light = "Morning") {
     g.fill();
     (night
       ? ["#52598b", "#363e73", "#2b3757", "#1c2744"]
-      : ["#c8b788", "#8da896", "#5e8777", "#275853"]
+      : alpine
+        ? ["#fff9f0", "#c1d4da", "#a4b9c6", "#8399af"]
+        : autumn
+          ? ["#fbce87", "#dd9349", "#be6939", "#824538"]
+          : spring
+            ? ["#f7c1c5", "#cc99ae", "#967993", "#536566"]
+            : ["#c8b788", "#8da896", "#5e8777", "#275853"]
     ).forEach((c, i) => {
       g.fillStyle = c;
       g.beginPath();
@@ -326,11 +339,55 @@ export function landscape(window = false, light = "Morning") {
       g.lineTo(512, 640);
       g.fill();
     });
+    if (alpine) {
+      for (let k = 0; k < 6; k++) {
+        const x = -40 + k * 128,
+          y = 182 + random() * 122;
+        g.fillStyle = night ? "#3c4e7a" : "#83a6bc";
+        g.beginPath();
+        g.moveTo(x - 179, y + 214);
+        g.lineTo(x, y);
+        g.lineTo(x + 185, y + 214);
+        g.fill();
+        g.fillStyle = night ? "#a1add4" : "#fffaff";
+        g.beginPath();
+        g.moveTo(x - 61, y + 73);
+        g.lineTo(x, y);
+        g.lineTo(x + 63, y + 73);
+        g.lineTo(x + 14, y + 48);
+        g.lineTo(x, y + 69);
+        g.lineTo(x - 14, y + 51);
+        g.fill();
+      }
+    }
     for (let i = 0; i < 60; i++) {
       const x = random() * 512,
         y = 540 + random() * 160,
         h = (0.45 + random()) * 160;
-      g.fillStyle = ["#183e37", "#325648", "#456949"][i % 3];
+      g.fillStyle = (
+        alpine
+          ? ["#2b5167", "#3b667a", "#f0f5ef"]
+          : autumn
+            ? ["#98462a", "#b74f24", "#f2a538"]
+            : spring
+              ? ["#864f6a", "#f19aa9", "#d78e9f"]
+              : ["#183e37", "#325648", "#456949"]
+      )[i % 3];
+      if (spring || autumn) {
+        g.fillRect(x - 4, y - h, 8, h);
+        for (let k = 0; k < 7; k++) {
+          g.beginPath();
+          g.arc(
+            x + random() * 47 - 23,
+            y - h + random() * 39,
+            13 + random() * 15,
+            0,
+            7,
+          );
+          g.fill();
+        }
+        continue;
+      }
       for (let j = 0; j < 4; j++) {
         g.beginPath();
         g.moveTo(x, y - h + (j * h) / 6);
@@ -344,7 +401,15 @@ export function landscape(window = false, light = "Morning") {
         const x = random() * 512,
           y = random() * 640;
         if (Math.min(x, 512 - x) + y * 0.32 > 133) continue;
-        g.fillStyle = ["#658941", "#94ad41", "#bace63", "#e2ce52"][i % 4];
+        g.fillStyle = (
+          spring
+            ? ["#f7c9cf", "#f4a2b7", "#ffe7ee", "#db719b"]
+            : autumn
+              ? ["#ae4e30", "#e57432", "#fbbc44", "#d95628"]
+              : alpine
+                ? ["#cbd9e3", "#f0f5fa", "#dbedee", "#fff"]
+                : ["#658941", "#94ad41", "#bace63", "#e2ce52"]
+        )[i % 4];
         g.beginPath();
         g.ellipse(
           x,

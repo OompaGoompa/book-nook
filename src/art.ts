@@ -2,7 +2,7 @@ import { illustration } from "./jacket";
 import type { Book } from "./model";
 export function artwork(b: Book, spine = false, aspect = 0.24, scale = 1) {
   const c = document.createElement("canvas");
-  const width = spine ? 96 : 324;
+  const width = spine ? Math.max(44, Math.round(480 * aspect)) : 324;
   c.width = width * scale;
   c.height = 480 * scale;
   const g = c.getContext("2d")!;
@@ -12,19 +12,19 @@ export function artwork(b: Book, spine = false, aspect = 0.24, scale = 1) {
   const rgb = Number.parseInt(b.color.slice(1), 16);
   const light =
     (rgb >> 16) * 0.299 + ((rgb >> 8) & 255) * 0.587 + (rgb & 255) * 0.114 >
-    151;
+    (spine ? 132 : 151);
   g.fillStyle = g.strokeStyle = light ? "#512b20" : "#ffe0a1";
   g.lineWidth = 3;
   g.textAlign = "center";
   if (spine) {
     for (const y of [16, 26, 414, 452, 461]) {
-      g.fillRect(0, y, 96, y === 16 || y === 452 ? 5 : 2);
+      g.fillRect(0, y, width, y === 16 || y === 452 ? 5 : 2);
       g.fillStyle = light ? "#fff2d388" : "#27100188";
-      g.fillRect(0, y + 5, 96, 2);
+      g.fillRect(0, y + 5, width, 2);
       g.fillStyle = light ? "#512b20" : "#ffe0a1";
     }
     g.save();
-    g.translate(48, 434);
+    g.translate(width / 2, 434);
     for (let i = 0; i < 4; i++) {
       g.rotate(Math.PI / 2);
       g.beginPath();
@@ -32,15 +32,40 @@ export function artwork(b: Book, spine = false, aspect = 0.24, scale = 1) {
       g.fill();
     }
     g.restore();
-    g.fillStyle = light ? "#36180f" : "#fff2d0";
+    const foil = g.createLinearGradient(0, 0, width, 0);
+    foil.addColorStop(0, "#a57837");
+    foil.addColorStop(0.35, "#ffefb5");
+    foil.addColorStop(0.7, "#eac578");
+    foil.addColorStop(1, "#986527");
+    g.fillStyle = foil;
+    for (const y of [19, 449]) g.fillRect(0, y, width, 2);
+    g.fillStyle = light ? "#2b110b" : "#fff6db";
     g.shadowColor = light ? "#ffe3ba99" : "#230f09aa";
-    g.shadowOffsetY = 1.6 * scale;
-    g.translate(48, 224);
+    g.shadowOffsetY = 1.2 * scale;
+    g.translate(width / 2, 222);
     g.rotate(Math.PI / 2);
     g.textBaseline = "middle";
-    g.scale(1, 0.2 / Math.max(0.17, aspect));
-    g.font = "bold 51px Georgia";
-    g.fillText(b.title, 0, 0, 360);
+    // Typeset in the book's actual proportions. Never squeeze a long title into a narrow font.
+    g.font = "bold 40px Georgia, serif";
+    const fit = (line: string) =>
+      (40 * 358) / Math.max(1, g.measureText(line).width);
+    const words = b.title.trim().split(/\s+/);
+    let lines = [b.title],
+      size = Math.min(54, width * 0.61, fit(b.title));
+    if (size < 33 && width > 74) {
+      for (let i = 1; i < words.length; i++) {
+        const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+        const next = Math.min(40, width * 0.37, ...pair.map(fit));
+        if (next > size && (lines.length > 1 || next > size * 1.18)) {
+          size = next;
+          lines = pair;
+        }
+      }
+    }
+    g.font = "bold " + Math.max(7, size) + "px Georgia, serif";
+    lines.forEach((line, i) =>
+      g.fillText(line, 0, (i - (lines.length - 1) / 2) * size * 1.05, 362),
+    );
   } else {
     illustration(g, b, light);
     g.fillStyle = light ? "#392316" : "#fff2cf";

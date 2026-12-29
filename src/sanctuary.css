@@ -1,0 +1,245 @@
+.sanctuary {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  isolation: isolate;
+  --veil: rgba(255, 250, 235, 0.93);
+  --pine: #263e31;
+  background: linear-gradient(
+    to bottom,
+    #2b190a36,
+    transparent 16%,
+    transparent 73%,
+    #160e0a70
+  );
+  animation: chair-in 0.36s ease-out;
+}
+@keyframes chair-in {
+  from {
+    background-color: #432816aa;
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.chair-look {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chair-look:active {
+  cursor: grabbing;
+}
+.chair-top,
+.chair-tools,
+.chair-tray,
+.chair-top > div,
+.chair-cheer {
+  display: flex;
+  align-items: center;
+}
+.chair-top,
+.chair-tools,
+.chair-tray,
+.chair-cheer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 510px);
+}
+.chair-top {
+  top: max(16px, env(safe-area-inset-top));
+  justify-content: space-between;
+  pointer-events: none;
+  width: min(92%, 820px);
+}
+.chair-top > *,
+.chair-tools button,
+.chair-tray,
+.chair-cheer {
+  pointer-events: auto;
+  background: var(--veil);
+  color: var(--pine);
+  border: 1px solid #fff6;
+  box-shadow: 0 3px 16px #26150529;
+  border-radius: 35px;
+  backdrop-filter: blur(17px);
+  -webkit-backdrop-filter: blur(17px);
+}
+.sanctuary button {
+  font-size: 14px;
+  gap: 6px;
+  min-height: 44px;
+  color: inherit;
+  padding: 0 13px;
+}
+.sanctuary .chair-top > button {
+  background: var(--veil);
+  color: var(--pine);
+}
+.sanctuary .chair-top > div button {
+  padding: 0;
+  width: 46px;
+}
+.chair-tools {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 91px);
+  gap: 9px;
+  justify-content: center;
+  pointer-events: none;
+}
+.sanctuary .chair-tools button,
+.chair-cheer {
+  padding: 0 14px;
+  color: white;
+  background: #21160ec9;
+  font-size: 13px;
+  border: 1px solid #fff5;
+  max-width: 52%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.chair-tools button[aria-pressed="true"] {
+  background: #28583f;
+}
+.chair-cheer {
+  width: max-content;
+  max-width: 86%;
+  padding: 9px 15px;
+  gap: 6px;
+  pointer-events: none;
+}
+.chair-cheer svg {
+  color: #ff9965;
+  fill: currentColor;
+}
+.chair-tray {
+  bottom: max(18px, env(safe-area-inset-bottom));
+  height: 80px;
+  padding: 9px 12px;
+  border-radius: 25px;
+  gap: 2px;
+}
+.sanctuary .chair-book {
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 9px;
+  text-align: left;
+}
+.chair-book .cover,
+.chair-pick .cover {
+  width: 40px;
+  height: 59px;
+  object-fit: cover;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow: 0 2px 4px #1409003d;
+}
+.chair-book span,
+.chair-pick span {
+  min-width: 0;
+  flex: 1;
+}
+.chair-book :is(small, strong),
+.chair-pick small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chair-book strong {
+  font:
+    bold 17px/1.33 Georgia,
+    serif;
+}
+.chair-book small,
+.chair-pick small {
+  font-size: 11px;
+  opacity: 0.8;
+  font-weight: 500;
+}
+.sanctuary .chair-open {
+  background: #25513c;
+  color: #fff9e9;
+  padding: 0 16px;
+  border-radius: 25px;
+  margin-left: 6px;
+}
+.sanctuary .chair-alt {
+  padding: 0;
+  width: 43px;
+}
+.sanctuary .chair-empty {
+  width: 100%;
+  font:
+    bold 19px Georgia,
+    serif;
+  gap: 15px;
+}
+.sanctuary .chair-pick {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 10px;
+  gap: 14px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.chair-pick[aria-pressed="true"] {
+  background: #8c9a7e33;
+}
+.dark .sanctuary {
+  --pine: #fff2db;
+  --veil: #202c24ed;
+}
+.sanctuary.tucked {
+  background: none;
+}
+.sanctuary.tucked .chair-top > button {
+  opacity: 0.67;
+}
+.bp-session {
+  background: #89977a21;
+  padding: 14px 16px;
+  border-radius: 18px;
+  margin-bottom: 15px;
+}
+.bp-session progress {
+  display: block;
+  accent-color: #bb5b38;
+  width: 100%;
+  height: 8px;
+  margin: 12px 0;
+}
+.bp-session label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: none;
+}
+.bp-session select {
+  flex: 1;
+}
+@media (max-height: 530px) {
+  .chair-tray {
+    width: min(49%, 395px);
+    left: auto;
+    right: 4%;
+    transform: none;
+    height: 71px;
+  }
+  .chair-tools {
+    width: auto;
+    left: 4%;
+    bottom: 22px;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sanctuary {
+    animation: none;
+  }
+}

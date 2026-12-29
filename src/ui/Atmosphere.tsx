@@ -108,6 +108,19 @@ export function Atmosphere({ room, close }: { room: Room; close: () => void }) {
             ))}
           </select>
         </label>
+        <label>
+          Scenery
+          <select
+            value={room.scenery ?? "Evergreen"}
+            onChange={(e) =>
+              edit({ ...room, scenery: e.target.value as Room["scenery"] })
+            }
+          >
+            {["Evergreen", "Cherry blossom", "Autumn", "Alpine"].map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
         {room.weather === "Changing" && (
           <p>The view changes every half hour.</p>
         )}

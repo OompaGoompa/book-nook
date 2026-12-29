@@ -12,6 +12,7 @@ import {
   type Shapes,
 } from "./shapes";
 import { pets, type Species } from "../companions";
+import { flames } from "./Embers";
 import { drawPet } from "./companion";
 import type { Item } from "../model";
 import { shelf } from "./shelf";
@@ -291,7 +292,9 @@ const lamp: Draw = ({ tube, ball, hoop, haze }, c) => {
   ball(gold, 0, 3.004, 0, 0.064);
   haze("#ffbc39", 0, 2.52, -0.32, 2.5, 2.6, 0.4, true);
 };
-const plant: Draw = ({ tube, line, add, hoop }, c) => {
+const plant: Draw = ({ tube, hoop, group }, c) => {
+  const foliage = builder();
+  const { line, add } = foliage;
   tube(c, 0, 0.279, 0, 0.364, 0.546, 0.25);
   tube(shade(c, 1.27), 0, 0.512, 0, 0.386, 0.122);
   hoop(shade(c, 1.48), 0, 0.336, 0, 0.32, 0.018, half);
@@ -349,6 +352,13 @@ const plant: Draw = ({ tube, line, add, hoop }, c) => {
       ...[0, 0.25, 0.5, 0.75, 1].map((t) => point(t, 0)),
     );
   }
+  const leaves = foliage.finish();
+  leaves.position.y = -0.56;
+  const stem = new T.Group();
+  stem.name = "leaves";
+  stem.position.y = 0.56;
+  stem.add(leaves);
+  group.add(stem);
 };
 const ivy: Draw = ({ ball, tube, line }, c) => {
   tube(c, 0, 0.2, 0, 0.264, 0.4, 0.18);
@@ -445,22 +455,16 @@ const lights: Draw = ({ line, ball, haze }) => {
     }
   }
 };
-const fireplace: Draw = ({ box, ball }, c) => {
+const fireplace: Draw = ({ box, group, haze }, c) => {
   box("#48251a", 0, 0.72, 0, 2.34, 1.432, 0.58);
   for (const s of [-1, 1])
     box(c, s * 0.987, 0.7, 0.18, 0.42, 1.403, 0.47, 0.04);
   for (const y of [0.112, 1.448])
     box(c, 0, y, 0.131, 2.683, 0.211, 0.932, 0.044);
-  for (let i = 0; i < 9; i++)
-    ball(
-      i % 2 ? "#ffc852" : "#f26e26",
-      -0.526 + 0.133 * i,
-      0.436,
-      0.324,
-      0.154,
-      0.211 + 0.151 * Math.sin(i * 2),
-      0.099,
-    );
+  group.add(flames());
+  haze("#ff7628", 0, 0.65, 0.367, 1.64, 1.28, 0.67, true);
+  for (const d of [-1, 1])
+    box("#522c24", d * 0.21, 0.35, 0.41, 0.85, 0.1, 0.13, 0.045, d * 0.22);
   box(dark, 0, 0.303, 0.407, 1.31, 0.133, 0.103, 0.033);
 };
 interface Spec {
@@ -645,9 +649,9 @@ export const registry: Record<string, Spec> = {
     d: 0.266,
     color: linen,
     small: true,
-    draw: ({ tube, ball, haze }, c) => {
+    draw: ({ tube, group, haze }, c) => {
       tube(c, 0, 0.19, 0, 0.13, 0.38);
-      ball("#ffb32c", 0, 0.447, 0, 0.041, 0.096, 0.041);
+      group.add(flames(true));
       haze("#ffac2b", 0, 0.467, 0.049, 0.76, 0.76, 0.74, true);
     },
   },

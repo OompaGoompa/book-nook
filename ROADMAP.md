@@ -1,5 +1,13 @@
 # Books & Paws roadmap
 
+## 1.9.0 · Reading chair and playback reliability
+
+- [x] Open MP3 and M4B files asynchronously on iPhone. Delay session activation until Play. Keep the shelf textures in place while lifting or returning a book.
+- [x] Zoom farther into a case. Render nearby jacket art and proportional spine titles separately, within a fixed texture budget.
+- [x] Sit in a chair, invite a reading pet, pick up a recent book and tuck away the controls.
+- [x] Set a personality, try seasonal scenery and watch flames flicker and leaves move. Still room and reduced motion pause automatic effects.
+- [x] Track foreground reading time, a daily goal and a streak. Earn a heart for every five minutes together.
+
 ## Available in 1.8.0
 
 - [x] Jump to M4B chapters, bookmark audio with a note, and return to the same second or track.
@@ -20,10 +28,11 @@
 
 Start with the [device checks](#next-release--iphone-reliability). Pick a task below, link your issue in a pull request and include a repeatable test. No delivery dates are promised.
 
-1. **Verify real-world listening.** Use the signed app for a long commute, then check recovery after an interruption or a low-storage warning.
+1. **Verify real-world listening.** Test the reported MP3 on the affected device. Capture the matching iOS analytics report if the app closes. Test a single long track, a numbered folder, corrupt input, lock-screen controls and Bluetooth route changes. Use the signed app for a long commute, then check recovery after an interruption or a low-storage warning.
 2. **Navigate complex books.** Support EPUB navigation files, chapter time remaining and custom track ordering.
 3. **Expand the reading journal.** Search all notes, edit highlights and export a personal reading log.
 4. **Manage storage.** Measure large archive restores, reclaim unused attachments and relink moved files.
+5. **Expand the room.** Explore more room shapes, pet coats, furniture sets and a widget for the current book. Benchmark the chair and close-up textures on older phones before increasing detail further.
 
 ## Earlier releases
 

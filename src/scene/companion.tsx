@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { builder, shade, type Shapes } from "./shapes";
 import { place } from "../placement";
 import type { Item, Room } from "../model";
-import type { Species, Visit } from "../companions";
+import { isPet, type Species, type Visit } from "../companions";
 
 const cream = "#ffebc8",
   ink = "#301d21",
@@ -308,17 +308,33 @@ export function Companion({
     walk.current = { dx: 0, dz: 0 };
     object.position.set(0, 0, 0);
     if (reduced || !active || resting) return;
+    const residents = room.items.filter((o) => isPet(o) && !o.parent);
+    const rank = residents.findIndex((o) => o.id === item.id);
+    const habits: Visit["reaction"][] =
+      item.nature === "Playful"
+        ? ["Play", "Dance", "Wake", "Play", "Pet"]
+        : item.nature === "Sleepy"
+          ? ["Nap", "Pet", "Nap", "Wake", "Nap"]
+          : ["Wake", "Play", "Wake", "Pet", "Nap"];
     let n = 0;
     const timer = setInterval(() => {
       if (document.hidden) return;
-      const mode = n++ % 4;
-      const step = mode === 0 ? path(room, item) : { dx: 0, dz: 0 };
+      // Offset each resident's walk. All other reactions stay in place.
+      const cycle = n++;
+      const activity = habits[(cycle + rank) % habits.length];
+      const mode =
+        room.light === "Night" && cycle % 2 === 0
+          ? "Nap"
+          : activity === "Wake" && cycle % residents.length !== rank
+            ? "Pet"
+            : activity;
+      const step = mode === "Wake" ? path(room, item) : { dx: 0, dz: 0 };
       const rotation = (item.angle * Math.PI) / 180;
       walk.current = {
         dx: step.dx * Math.cos(rotation) - step.dz * Math.sin(rotation),
         dz: step.dz * Math.cos(rotation) + step.dx * Math.sin(rotation),
       };
-      choose((["Wake", "Play", "Nap", "Pet"] as const)[mode]);
+      choose(mode);
     }, 18000);
     return () => clearInterval(timer);
   }, [object, active, room, item, resting, reduced]);

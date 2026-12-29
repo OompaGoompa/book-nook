@@ -52,6 +52,7 @@ export function Options({
   close,
   photo,
   change,
+  sit,
   zoom,
   low,
 }: {
@@ -59,6 +60,7 @@ export function Options({
   show: (modal: string) => void;
   close: () => void;
   photo: () => void;
+  sit?: () => void;
   change: (value: Room["light"]) => void;
   zoom: (action: "in" | "out" | "home") => void;
   low: boolean;
@@ -144,6 +146,7 @@ export function Options({
                 () => show("atmosphere"),
                 room.weather ?? "Clear",
               )}
+              {sit && row("books", "Reading chair", sit)}
               {row("camera", "Screenshot", photo, low ? "HD" : "4K")}
             </div>
           </>

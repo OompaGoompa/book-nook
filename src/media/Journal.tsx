@@ -111,7 +111,7 @@ export function useRefresh() {
   }, []);
 }
 
-function progress(book: Book, audio: boolean) {
+export function progress(book: Book, audio: boolean) {
   const f = audio ? book.audio?.[0] : book.ebook;
   if (!f) return;
   const p = resume(f, {

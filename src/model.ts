@@ -84,6 +84,7 @@ const item = z.object({
   material: str,
   parent: str.optional(),
   petName: str.max(32).optional(),
+  nature: z.enum(["Curious", "Sleepy", "Playful"]).optional(),
   affection: z.number().int().nonnegative().optional(),
   wearable: z.enum(["Bow", "Crown", "None"]).optional(),
   model: str.optional(),
@@ -96,6 +97,9 @@ const room = z.object({
   paper: z.enum(["Plain", "Botanical", "Stars"]).optional(),
   curtains: str.regex(/^#[a-f0-9]{6}$/i).optional(),
   floor: str,
+  scenery: z
+    .enum(["Evergreen", "Cherry blossom", "Autumn", "Alpine"])
+    .optional(),
   weather: z.enum(["Clear", "Rain", "Snow", "Changing"]).optional(),
   daylight: z.boolean().optional(),
   still: z.boolean().optional(),
@@ -137,6 +141,13 @@ const mark = z.object({
 });
 export type Mark = z.infer<typeof mark>;
 const library = z.object({
+  minutes: z
+    .record(
+      z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      z.number().int().nonnegative(),
+    )
+    .optional(),
+  goal: z.number().int().min(1).max(240).optional(),
   journal: mark.array().optional(),
   version: z.literal(2),
   books: book.array(),

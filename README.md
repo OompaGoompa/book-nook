@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.8.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.9.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -29,7 +29,17 @@ Open **••• → Atmosphere** to follow local time, change window weather, p
 
 **Back up before updating.** Choose **Settings → Back up with media** to save an unencrypted ZIP containing your library, notes, positions and all attached copies. Keep the app open and allow space for the full archive. Use **Import backup or Goodreads CSV** to choose the ZIP and confirm replacement. The smaller **Export library** JSON only contains metadata, notes and file references. Keep your own originals. Removing an attachment clears the local copy and its position.
 
+### Settle into the room
+
+Tap an armchair or sofa, or open **••• → Reading chair**. Drag to look around, pinch to zoom and tap the background to hide the controls. The Room button stays within reach. Invite a pet, tap it for a cuddle or choose **Read alone**. Use the book tray to pick a title or attach your own file. The music note brings a minimized audiobook back into view.
+
+Reading in an EPUB from the chair counts toward your daily goal. For a paper book or a listening session, start the reading timer. Each full minute in the foreground counts once, and your companion earns a heart every five minutes. **Reading stats** shows progress and the current streak. Open **Atmosphere** for new window scenery, or tap your pet's name during a visit to pick a personality.
+
+<img src="docs/screenshots/chair.png" alt="Maple curled up on a green blanket in the reading chair" width="225"> <img src="docs/screenshots/bindings.png" alt="A close view of foil bands and titles on the shelf" width="225">
+
 ### Browsing on a phone
+
+Open **Browse shelf → As arranged** and pinch to see the bindings up close. The camera stays square to the shelf. Drag to move along the row or choose **Fit shelf** to return. Low graphics skips the extra close-up textures.
 
 Use the floating bar to switch between **Room** and **Books**. The center **+** adds a book. **Pets** opens your companions and activities, and **Edit** opens the room editor. Tap the room name to switch rooms. Tap **•••** for lighting, camera controls, statistics and settings. Swipe down on a sheet title to close it.
 

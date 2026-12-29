@@ -17,14 +17,20 @@ import { pixelRatio, photograph } from "./quality";
 import { model } from "./models";
 import { place, spec } from "../placement";
 import { clean } from "./shapes";
+import type { Seat } from "../sanctuary";
+import { Breeze } from "./Embers";
+import { Chair } from "./Chair";
 import { Weather } from "./Weather";
 import { Companion } from "./companion";
 import { isPet, type Visit } from "../companions";
 import { Books, Lift } from "./Books";
 import { fitCase, gesturePage, type ShelfView } from "../shelfView";
 export type View = { action: "home" | "in" | "out" };
+const shelfZoomLimit = 6.5;
 const visitAngle = 0.14;
 export interface SceneProps {
+  seat?: Seat;
+  obscured?: boolean;
   capture: React.RefObject<(() => string) | null>;
   snap: boolean;
   resting?: boolean;
@@ -113,8 +119,11 @@ function Things({
             !props.low &&
             !props.visit &&
             !props.shelfView &&
+            !props.seat &&
+            !props.obscured &&
             !props.room.still &&
-            props.room.items.find((i) => isPet(i) && !i.parent)?.id === item.id
+            isPet(item) &&
+            !item.parent
           }
           resting={!!props.resting && !props.editing && !props.visit}
           visit={item.id === props.visit?.id ? props.visit : undefined}
@@ -146,6 +155,10 @@ function Things({
       )}
       {onShelf(item.kind) && (
         <Books
+          lifted={props.selected}
+          detail={
+            !props.obscured && !props.selected && !props.editing && !props.seat
+          }
           list={slots}
           low={props.low}
           matched={props.matched}
@@ -176,7 +189,9 @@ function Inside(props: SceneProps) {
     ? fitCase(display.item, size.width, Math.max(150, size.height - 188))
     : 1;
   const friend = room.items.find((i) => i.id === props.visit?.id);
-  const lock = !!display || !!selected || !!friend;
+  const seat = props.seat,
+    chair = room.items.find((i) => i.id === seat?.id);
+  const lock = !!seat || !!display || !!selected || !!friend;
   const manual = window.matchMedia("(pointer: coarse)").matches;
   const enabled = !lock && !manual;
   const controls = useRef<Controls>(null!);
@@ -202,8 +217,23 @@ function Inside(props: SceneProps) {
     position: T.Vector3;
   } | null>(null);
   const roomModel = useMemo(
-    () => shell(room.wall, room.floor, room.light, room.paper, room.curtains),
-    [room.wall, room.floor, room.light, room.paper, room.curtains],
+    () =>
+      shell(
+        room.wall,
+        room.floor,
+        room.light,
+        room.paper,
+        room.curtains,
+        room.scenery,
+      ),
+    [
+      room.wall,
+      room.floor,
+      room.light,
+      room.paper,
+      room.curtains,
+      room.scenery,
+    ],
   );
   const garland = useMemo(() => {
     if (!display) return;
@@ -243,7 +273,7 @@ function Inside(props: SceneProps) {
   };
   function frame(factor = 1) {
     const item = display!.item;
-    const z = fit * T.MathUtils.clamp(factor, 1, 4.5);
+    const z = fit * T.MathUtils.clamp(factor, 1, shelfZoomLimit);
     const dx = Math.max(0, ((item.width + 0.22) * z - size.width + 22) / 2);
     const dy = Math.max(0, ((item.height + 0.04) * z - size.height + 188) / 2);
     pan.current.clamp(new T.Vector2(-dx, -dy), new T.Vector2(dx, dy));
@@ -364,7 +394,11 @@ function Inside(props: SceneProps) {
     const delta = props.lens.amount;
     const old = target.current?.zoom ?? camera.zoom;
     const factor = delta
-      ? T.MathUtils.clamp((old / fit) * (delta > 0 ? 1.55 : 1 / 1.55), 1, 4.5)
+      ? T.MathUtils.clamp(
+          (old / fit) * (delta > 0 ? 1.55 : 1 / 1.55),
+          1,
+          shelfZoomLimit,
+        )
       : 1;
     pan.current.multiplyScalar((fit * factor) / old);
     target.current = frame(factor);
@@ -535,6 +569,7 @@ function Inside(props: SceneProps) {
     }
   }
   useEffect(() => {
+    if (seat) return;
     const canvas = gl.domElement,
       points = fingers.current;
     const label = document.createElement("div");
@@ -587,7 +622,7 @@ function Inside(props: SceneProps) {
       const z = T.MathUtils.clamp(
         old * ratio,
         base,
-        base * (physical ? 4.5 : 10),
+        base * (physical ? shelfZoomLimit : 10),
       );
       const nextPan = anchoredPan(startPan, old, z, from, to);
       if (physical) {
@@ -781,7 +816,19 @@ function Inside(props: SceneProps) {
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
     };
-  }, [gl, slots, display, selected, editing, size, fit, zoom, room, friend]);
+  }, [
+    gl,
+    slots,
+    display,
+    selected,
+    editing,
+    size,
+    fit,
+    zoom,
+    room,
+    friend,
+    seat,
+  ]);
   const grouped = useMemo(() => {
     const groups = display
       ? [display]
@@ -789,11 +836,8 @@ function Inside(props: SceneProps) {
           item,
           list: [...slots.values()].filter((s) => s.shelf.id === item.id),
         }));
-    return groups.map((g) => ({
-      ...g,
-      list: g.list.filter((s) => s.book.id !== selected),
-    }));
-  }, [slots, room.items, display, selected]);
+    return groups;
+  }, [slots, room.items, display]);
   const lifted =
     selected &&
     (display?.list.find((s) => s.book.id === selected) || slots.get(selected));
@@ -812,7 +856,11 @@ function Inside(props: SceneProps) {
         minPolarAngle={0.09}
         minZoom={display ? 1 : zoom * 0.58}
         maxZoom={
-          friend ? 2200 : display ? Math.max(zoom * 8, fit * 4.6) : zoom * 10
+          friend
+            ? 2200
+            : display
+              ? Math.max(zoom * 8, fit * (shelfZoomLimit + 0.1))
+              : zoom * 10
         }
         onStart={() => {
           target.current = null;
@@ -871,13 +919,51 @@ function Inside(props: SceneProps) {
         />
       )}
       <Model object={roomModel} />
+      <Breeze
+        room={room}
+        seated={!!seat}
+        still={
+          !!room.still ||
+          low ||
+          !!selected ||
+          !!display ||
+          editing ||
+          !!friend ||
+          !!props.obscured
+        }
+      />
+      {room.items
+        .filter((i) => i.kind === "fire")
+        .slice(0, 2)
+        .map((f) => (
+          <pointLight
+            key={"hearth" + f.id}
+            position={[
+              f.x + Math.sin((f.angle * Math.PI) / 180) * f.scale,
+              f.y + 0.72 * f.scale,
+              f.z + Math.cos((f.angle * Math.PI) / 180) * f.scale,
+            ]}
+            color="#ff913e"
+            distance={3.7 * f.scale}
+            intensity={night ? 3.1 : 1.64}
+          />
+        ))}
+      {seat && chair && (
+        <Chair
+          seat={seat}
+          room={room}
+          item={chair}
+          low={low}
+          obscured={!!props.obscured}
+        />
+      )}
       {!display &&
         !friend &&
         !selected &&
         (room.weather === "Rain" || room.weather === "Snow") && (
           <Weather
             snow={room.weather === "Snow"}
-            still={low || !!room.still || !!props.resting || editing}
+            still={low || !!room.still || !!props.obscured || editing}
           />
         )}
       {garland && <Model object={garland} />}
@@ -913,7 +999,14 @@ function Inside(props: SceneProps) {
           />
         ))}
       {grouped.map(({ item, list }) => (
-        <group key={item.id} visible={!friend || !blocksVisit(item, friend)}>
+        <group
+          key={item.id}
+          visible={
+            item.id !== seat?.id &&
+            item.id !== seat?.pet &&
+            (!friend || !blocksVisit(item, friend))
+          }
+        >
           <Things item={item} slots={list} props={props} down={down} />
         </group>
       ))}

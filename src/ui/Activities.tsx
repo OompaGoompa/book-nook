@@ -237,11 +237,14 @@ export function PetPanel({
               const value = String(
                 new FormData(e.currentTarget).get("name"),
               ).trim();
+              const nature = new FormData(e.currentTarget).get(
+                "nature",
+              ) as Item["nature"];
               if (value)
                 edit({
                   ...room,
                   items: room.items.map((i) =>
-                    i.id === pet.id ? { ...i, petName: value } : i,
+                    i.id === pet.id ? { ...i, petName: value, nature } : i,
                   ),
                 });
               setRename(false);
@@ -255,6 +258,14 @@ export function PetPanel({
               aria-label="Pet name"
               defaultValue={name}
             />
+            <label className="mt-3">
+              Personality
+              <select name="nature" defaultValue={pet.nature ?? "Curious"}>
+                <option>Curious</option>
+                <option>Playful</option>
+                <option>Sleepy</option>
+              </select>
+            </label>
             <button className="primary mt-3">Save name</button>
           </form>
         </Modal>

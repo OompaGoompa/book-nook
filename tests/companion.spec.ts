@@ -16,6 +16,9 @@ test("pet levels unlock a bow and the room remembers weather", async ({
   await tap("Visit Maple");
   const accessory = page.getByLabel("Accessory");
   await expect(accessory.locator("option").nth(1)).toBeDisabled();
+  await tap("Rename pet");
+  await page.getByLabel("Personality").selectOption("Playful");
+  await tap("Save name");
   await tap("Treat");
   await tap("High five");
   await accessory.selectOption("Bow");
@@ -25,6 +28,7 @@ test("pet levels unlock a bow and the room remembers weather", async ({
   await tap("Close pet");
   await tap("More");
   await tap("Atmosphere");
+  await page.getByLabel("Scenery").selectOption("Alpine");
   await page.getByLabel("Outside the window").selectOption("Snow");
   await page.getByLabel("Follow local time").check();
   await tap("Rain");
@@ -41,10 +45,13 @@ test("pet levels unlock a bow and the room remembers weather", async ({
   await tap("More");
   await tap("Atmosphere");
   await expect(page.getByLabel("Outside the window")).toHaveValue("Snow");
+  await expect(page.getByLabel("Scenery")).toHaveValue("Alpine");
   await expect(page.getByLabel("Follow local time")).toBeChecked();
   await tap("Close");
   await tap("Pets");
   await tap("Visit Maple");
   await expect(accessory).toHaveValue("Bow");
+  await tap("Rename pet");
+  await expect(page.getByLabel("Personality")).toHaveValue("Playful");
   expect(errors).toEqual([]);
 });

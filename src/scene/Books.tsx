@@ -1,5 +1,5 @@
 import * as T from "three";
-import { useEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { artwork } from "../art";
@@ -39,12 +39,21 @@ function paint(
   map: T.Texture,
   invalidate: () => void,
 ) {
+  g.imageSmoothingQuality = "high";
   const art = artwork(b, false, 0.24, h > 960 ? 3 : h > 480 ? 2 : 1);
   g.drawImage(art, x, y, w, h);
   art.width = art.height = 1;
   if (!b.cover) return;
   const image = new Image();
+  const cancel = () => {
+    image.onload = null;
+    image.onerror = null;
+    image.removeAttribute("src");
+  };
+  map.addEventListener("dispose", cancel);
+  image.onerror = () => map.removeEventListener("dispose", cancel);
   image.onload = () => {
+    map.removeEventListener("dispose", cancel);
     const ratio = Math.min(w / image.width, h / image.height),
       iw = image.width * ratio,
       ih = image.height * ratio;
@@ -133,17 +142,144 @@ function batch(
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
+// The shared atlas handles distant books. Only spend extra pixels where the
+// front of a book is large enough to see, with a fixed budget per shelf.
+function Details({
+  list,
+  base,
+}: {
+  list: Slot[];
+  base: T.MeshStandardMaterial;
+}) {
+  const group = useMemo(() => new T.Group(), [list, base]);
+  const cache = useMemo(() => new Map<Slot, T.Mesh>(), [group]);
+  const last = useMemo(() => new T.Matrix4(), [group]);
+  const projection = useMemo(() => new T.Matrix4(), []);
+  const point = useMemo(() => new T.Vector3(), []);
+  useEffect(
+    () => () => {
+      clean(group);
+      group.clear();
+      cache.clear();
+    },
+    [group, cache],
+  );
+  useFrame(({ camera, size, gl, invalidate }) => {
+    group.updateWorldMatrix(true, false);
+    camera.updateMatrixWorld();
+    projection
+      .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+      .multiply(group.matrixWorld);
+    if (last.equals(projection)) return;
+    last.copy(projection);
+    const scale = camera.zoom * (list[0]?.shelf.scale || 1);
+    const candidates: { slot: Slot; distance: number }[] = [];
+    for (const slot of list) {
+      const [w, h, d] = slot.size,
+        pixels = Math.max(w, h) * scale * gl.getPixelRatio();
+      if (pixels < (list.length <= 9 ? 500 : 185)) continue;
+      point.set(...slot.position);
+      point.z += d / 2;
+      point.applyMatrix4(projection);
+      if (
+        Math.abs(point.x) > 1 + (w * scale) / size.width ||
+        Math.abs(point.y) > 1 + (h * scale) / size.height ||
+        Math.abs(point.z) > 1
+      )
+        continue;
+      candidates.push({ slot, distance: point.x ** 2 + point.y ** 2 });
+    }
+    candidates.sort((a, b) => a.distance - b.distance);
+    const wanted = new Set<Slot>();
+    let remaining = 4100000;
+    for (const { slot } of candidates) {
+      const face = slot.pose === "Facing out";
+      const cost = face ? 816 * 1200 : 960 * 480;
+      if (cost > remaining) continue;
+      remaining -= cost;
+      wanted.add(slot);
+    }
+    for (const [slot, mesh] of cache) {
+      if (wanted.has(slot)) continue;
+      group.remove(mesh);
+      clean(mesh);
+      cache.delete(slot);
+    }
+    let added = 0;
+    for (const slot of wanted) {
+      if (cache.has(slot)) continue;
+      // Spread uploads over frames during a pinch.
+      if (++added > 2) {
+        last.identity();
+        invalidate();
+        break;
+      }
+      const {
+        book,
+        pose,
+        size: [w, h, d],
+        position,
+      } = slot;
+      const flat = pose === "Flat",
+        face = pose === "Facing out";
+      const width = flat ? h : w,
+        height = flat ? w : h;
+      let map: T.CanvasTexture;
+      if (face) {
+        map = texture(816, 1200, () => {});
+        paint(
+          map.image.getContext("2d")!,
+          book,
+          0,
+          0,
+          816,
+          1200,
+          map,
+          invalidate,
+        );
+      } else {
+        map = new T.CanvasTexture(artwork(book, true, width / height, 2));
+        map.colorSpace = T.SRGBColorSpace;
+        map.anisotropy = 8;
+      }
+      const material = new T.MeshStandardMaterial({
+        map,
+        roughness: base.roughness,
+        emissiveMap: base.emissiveMap ? map : null,
+        emissive: base.emissive,
+        emissiveIntensity: base.emissiveIntensity,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      });
+      const mesh = new T.Mesh(new T.PlaneGeometry(width, height), material);
+      mesh.position.set(...position);
+      mesh.position.z += d / 2 + 0.0003;
+      if (flat) mesh.rotation.z = Math.PI / 2;
+      mesh.raycast = () => {};
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      cache.set(slot, mesh);
+    }
+  });
+  return <primitive object={group} />;
+}
+
 function Batch({
   list,
   matched,
   low,
   dim,
+  lifted,
+  detail,
   down,
 }: {
   list: Slot[];
   matched?: Set<string>;
   low: boolean;
   dim: boolean;
+  lifted?: string;
+  detail: boolean;
   down: (e: ThreeEvent<PointerEvent>, s: Slot) => void;
 }) {
   const invalidate = useThree((s) => s.invalidate);
@@ -151,26 +287,51 @@ function Batch({
     () => batch(list, dim ? undefined : matched, low, invalidate),
     [list, dim, matched, low, invalidate],
   );
+  // Collapse one box's triangles in place while lifted. Opening Listen
+  // must not decode every jacket and upload another full atlas.
+  useLayoutEffect(() => {
+    if (!lifted) return;
+    const i = list.findIndex((slot) => slot.book.id === lifted);
+    if (i < 0) return;
+    const index = obj.geometry.index!,
+      start = i * 36;
+    const saved = index.array.slice(start, start + 36);
+    index.array.fill(0, start, start + 36);
+    index.needsUpdate = true;
+    invalidate();
+    return () => {
+      index.array.set(saved, start);
+      index.needsUpdate = true;
+      invalidate();
+    };
+  }, [lifted, list, obj, invalidate]);
   obj.material.transparent = dim;
   obj.material.opacity = dim ? 0.16 : 1;
   useEffect(() => () => clean(obj), [obj]);
   return (
-    <primitive
-      object={obj}
-      onPointerDown={(e: ThreeEvent<PointerEvent>) =>
-        down(e, list[Math.floor(e.faceIndex! / 12)])
-      }
-      onPointerOver={() => (document.body.style.cursor = "pointer")}
-      onPointerOut={() => (document.body.style.cursor = "")}
-    />
+    <>
+      {detail && !dim && !low && <Details list={list} base={obj.material} />}
+      <primitive
+        object={obj}
+        onPointerDown={(e: ThreeEvent<PointerEvent>) =>
+          down(e, list[Math.floor(e.faceIndex! / 12)])
+        }
+        onPointerOver={() => (document.body.style.cursor = "pointer")}
+        onPointerOut={() => (document.body.style.cursor = "")}
+      />
+    </>
   );
 }
 export function Books({
+  lifted,
+  detail,
   list,
   matched,
   low,
   down,
 }: {
+  lifted?: string;
+  detail: boolean;
   list: Slot[];
   matched?: Set<string>;
   low: boolean;
@@ -189,6 +350,8 @@ export function Books({
         key={i}
         list={group}
         dim={!!i}
+        lifted={lifted}
+        detail={detail}
         matched={matched}
         low={low}
         down={down}

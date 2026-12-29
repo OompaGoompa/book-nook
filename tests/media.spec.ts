@@ -167,13 +167,11 @@ test("full media ZIP restores highlighted text, timed notes and room resume on a
   await q.goto("/");
   for (const n of ["More", "Settings"]) await button(q, n).tap();
   q.on("dialog", (d) => d.accept());
-  await q
-    .locator('input[accept*=".zip"]')
-    .setInputFiles({
-      name: "backup.zip",
-      mimeType: "application/zip",
-      buffer: await (await import("node:fs/promises")).readFile(path),
-    });
+  await q.locator('input[accept*=".zip"]').setInputFiles({
+    name: "backup.zip",
+    mimeType: "application/zip",
+    buffer: await (await import("node:fs/promises")).readFile(path),
+  });
   await q.locator(".bp-continue").tap();
   await expect(button(q, "Play audio")).toBeEnabled();
   await button(q, "Back 15 seconds").tap();
@@ -189,6 +187,47 @@ test("full media ZIP restores highlighted text, timed notes and room resume on a
   await expect(q.getByText("A lovely beginning")).toBeVisible();
   await shot(q, "restored-notes");
   await q.close();
+});
+test("Listen plays two MP3 tracks and recovers from a bad file", async ({
+  page: p,
+}) => {
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const picker = await start(p);
+  const frame = Buffer.alloc(417);
+  frame.writeUInt32BE(0xfffb9000);
+  const buffer = Buffer.concat(Array(1800).fill(frame));
+  await picker.setInputFiles(
+    ["Part 2.mp3", "Part 1.mp3"].map((name) => ({
+      name,
+      mimeType: "audio/mpeg",
+      buffer,
+    })),
+  );
+  await button(p, "Listen · 2 tracks").tap();
+  await button(p, "Play audio").tap();
+  const value = async () =>
+    Number(await p.getByLabel("Audio position").inputValue());
+  await expect.poll(value).toBeGreaterThan(0);
+  await button(p, "Forward 15 seconds").tap();
+  await expect.poll(value).toBeGreaterThan(14);
+  await p.getByLabel("Track", { exact: true }).selectOption("1");
+  await expect.poll(value).toBeLessThan(15);
+  await expect.poll(value).toBeGreaterThan(0);
+  await button(p, "Pause").tap();
+  await shot(p, "mp3");
+  await button(p, "Stop listening").tap();
+  await button(p, "Add book").tap();
+  await picker.setInputFiles({
+    name: "Broken.mp3",
+    mimeType: "audio/mpeg",
+    buffer: Buffer.from("broken"),
+  });
+  await button(p, "Listen").tap();
+  await expect(p.getByRole("alert")).toBeVisible();
+  await button(p, "Stop listening").tap();
+  await expect(button(p, "Add book")).toBeVisible();
+  expect(errors).toEqual([]);
 });
 const fixtures = process.env.BOOK_FILES;
 if (process.env.CHAPTER_FILES) {

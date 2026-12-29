@@ -40,6 +40,10 @@ import "./ui/nook.css";
 import "./ui/quiet.css";
 import "./ui/navigation.css";
 import "./companion.css";
+import "./sanctuary.css";
+import { ChairView } from "./ui/ChairView";
+import { sit, seating, type Seat } from "./sanctuary";
+import { recordMinute } from "./sessions";
 import {
   useRoomScreen,
   Activities,
@@ -145,7 +149,14 @@ function Workspace({ data: d }: { data: Library }) {
   const pet = room.items.find((i) => i.id === visit?.id);
   const [hunt, play] = useState(false);
   const lastPick = useRef<string | undefined>(undefined);
-  const pause = !!pet || hunt;
+  const [seat, settle] = useState<Seat>();
+  const chair = room.items.find((i) => i.id === seat?.id);
+  const available = room.items.find(seating);
+  const pause = !!pet || hunt || !!chair;
+  function sitDown(item: Item) {
+    close();
+    settle(sit(item, room));
+  }
   const sky = useSky(room);
   const dusk = useMemo(
     () =>
@@ -381,6 +392,10 @@ function Workspace({ data: d }: { data: Library }) {
         else screen.enter();
       }
       if (e.key === "Escape") {
+        if (seat && !modal) {
+          settle(undefined);
+          return;
+        }
         if (visit) {
           meet(undefined);
           return;
@@ -404,7 +419,7 @@ function Workspace({ data: d }: { data: Library }) {
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [modal, editing, viewing, tab, visit, hunt, screen.full]);
+  }, [modal, editing, viewing, tab, visit, hunt, screen.full, seat]);
   function go(name: string) {
     setTab(name);
     toggle(false);
@@ -484,6 +499,8 @@ function Workspace({ data: d }: { data: Library }) {
         {tab === "Room" && (
           <div className="canvas">
             <Scene
+              seat={seat}
+              obscured={!!readingFile || wide}
               resting={!!readingFile || !!audioBook}
               capture={capture}
               full={screen.full}
@@ -513,6 +530,10 @@ function Workspace({ data: d }: { data: Library }) {
                 chosen,
               }}
               pick={(i) => {
+                if (!editing && seating(i)) {
+                  sitDown(i);
+                  return;
+                }
                 if (!editing && isPet(i)) {
                   greet(i.id);
                   return;
@@ -731,7 +752,7 @@ function Workspace({ data: d }: { data: Library }) {
             )}
           </div>
         )}
-        {screen.full && (
+        {screen.full && !seat && (
           <button
             ref={screen.exit}
             className="exit-screen"
@@ -741,6 +762,38 @@ function Workspace({ data: d }: { data: Library }) {
           >
             <Icon name="shrink" size={21} />
           </button>
+        )}
+        {seat && chair && (
+          <ChairView
+            room={room}
+            seat={seat}
+            books={books}
+            update={settle}
+            leave={() => settle(undefined)}
+            edit={() => {
+              settle(undefined);
+              decorate(chair);
+            }}
+            atmosphere={() => show("atmosphere")}
+            award={recordMinute}
+            playing={audioBook}
+            reading={!!readingFile}
+            obscured={!!readingFile || wide}
+            attach={(book, existing) => {
+              if (existing)
+                save({
+                  ...d,
+                  books: books.map((o) => (o.id === book.id ? book : o)),
+                });
+              else store(book);
+            }}
+            open={(book, audio) => {
+              if (audio) {
+                if (book.id !== audioBook?.id) listen(book);
+                expand(true);
+              } else void readBook(book);
+            }}
+          />
         )}
         {hunt && <Fireflies close={() => play(false)} />}
         {pet && visit && isPet(pet) && (
@@ -774,6 +827,7 @@ function Workspace({ data: d }: { data: Library }) {
       {modal === "atmosphere" && <Atmosphere room={room} close={close} />}
       {modal === "options" && (
         <Options
+          sit={available ? () => sitDown(available) : undefined}
           room={tab === "Room" ? dusk : undefined}
           low={d.low}
           show={show}
@@ -1018,6 +1072,7 @@ function Workspace({ data: d }: { data: Library }) {
         <Reader
           friend={
             room.items
+              .filter((i) => !seat || seat.pet === i.id)
               .filter(isPet)
               .sort((a, b) => (b.affection ?? 0) - (a.affection ?? 0))[0]
           }

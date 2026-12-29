@@ -63,6 +63,7 @@ test("phone pinches on a book, pans and customizes furniture with safe reset", a
   await tap("Reset camera");
   await p.waitForTimeout(1100);
   await p.touchscreen.tap(299, 456);
+  await tap("Edit seat");
   await shot("seat");
   await expect(p.getByRole("heading", { name: "Armchair" })).toBeVisible();
   await tap("Sofa");
@@ -245,6 +246,16 @@ test("phone shelf locks, pages by swipe, lifts a jacket and returns to the room"
   ]);
   await touch("touchEnd", []);
   await shot("pinch");
+  await touch("touchStart", [
+    [160, 395],
+    [230, 395],
+  ]);
+  await touch("touchMove", [
+    [60, 395],
+    [330, 395],
+  ]);
+  await touch("touchEnd", []);
+  await shot("bindings");
   await expect(p.getByLabel("Book details")).toHaveCount(0);
   await tap("Fit shelf");
   await p.locator(".shelf-header .back").tap();
