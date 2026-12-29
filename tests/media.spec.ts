@@ -1,0 +1,203 @@
+import { test, expect, type Page } from "@playwright/test";
+import { ZipWriter, Uint8ArrayWriter, TextReader } from "@zip.js/zip.js";
+import { join } from "node:path";
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+});
+const button = (p: Page, name: string) =>
+  p.getByRole("button", { name, exact: true }).first();
+async function start(p: Page) {
+  await p.goto("/");
+  await button(p, "Add book").tap();
+  return p.getByLabel("Choose book files");
+}
+async function shot(p: Page, name: string) {
+  await p.waitForTimeout(600);
+  await p.screenshot({ path: "test-results/" + name + ".png" });
+}
+async function sample() {
+  const zip = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false });
+  const add = (p: string, s: string) => zip.add(p, new TextReader(s));
+  await add(
+    "META-INF/container.xml",
+    '<container><rootfiles><rootfile full-path="OEBPS/book.opf"/></rootfiles></container>',
+  );
+  await add(
+    "OEBPS/book.opf",
+    '<package xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>Moon Garden</dc:title><dc:creator>June Reed</dc:creator></metadata><manifest><item id="one" href="ch1.xhtml"/><item id="two" href="ch2.xhtml"/></manifest><spine><itemref idref="one"/><itemref idref="two"/></spine></package>',
+  );
+  await add(
+    "OEBPS/ch1.xhtml",
+    '<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>The night garden</h1><script>window.unsafe=true</script>' +
+      Array.from(
+        { length: 200 },
+        (_, i) =>
+          "<p>At dusk the garden gate swung open. A little fox was sleeping beneath the cedar, his nose tucked into his tail. Soft rain settled over the valley. " +
+          (i + 1) +
+          "</p>",
+      ).join("") +
+      "</body></html>",
+  );
+  await add("OEBPS/ch2.xhtml", "<html><body><h1>Daybreak</h1></body></html>");
+  return {
+    name: "Reading.epub",
+    mimeType: "application/epub+zip",
+    buffer: Buffer.from(await zip.close()),
+  };
+}
+function silentWav() {
+  const n = 8000 * 95,
+    b = Buffer.alloc(44 + n, 128);
+  b.write("RIFF", 0);
+  b.writeUInt32LE(n + 36, 4);
+  b.write("WAVEfmt ", 8);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(8000, 24);
+  b.writeUInt32LE(8000, 28);
+  b.writeUInt16LE(1, 32);
+  b.writeUInt16LE(8, 34);
+  b.write("data", 36);
+  b.writeUInt32LE(n, 40);
+  return { name: "The Blue Valley.wav", mimeType: "audio/wav", buffer: b };
+}
+test("EPUB pages turn and resume after reload", async ({ page: p }) => {
+  const input = await start(p);
+  await shot(p, "import");
+  await input.setInputFiles(await sample());
+  await expect(p.getByRole("heading", { name: "Moon Garden" })).toBeVisible();
+  await shot(p, "attached");
+  await button(p, "Read EPUB").tap();
+  await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
+  await expect(p.locator(".bp-prose script")).toHaveCount(0);
+  await shot(p, "read");
+  const c = await p.context().newCDPSession(p);
+  for (const x of [318, 272, 184, 53])
+    await c.send("Input.dispatchTouchEvent", {
+      type: x === 318 ? "touchStart" : "touchMove",
+      touchPoints: [{ x, y: 400 }],
+    });
+  await c.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(p.getByText(/Page 2 of/)).toBeVisible();
+  await shot(p, "turned");
+  await button(p, "Close reader").tap();
+  await p.reload();
+  await button(p, "Books").tap();
+  await p.locator(".library .book").first().click();
+  await button(p, "Read EPUB").tap();
+  await expect(p.getByText(/Page 2 of/)).toBeVisible();
+  await p.getByLabel("Section", { exact: true }).fill("2");
+  await p.keyboard.press("Enter");
+  await expect(p.locator(".bp-prose h1")).toHaveText("Daybreak");
+});
+test("reader and player share a volume, with compact playback controls", async ({
+  page: p,
+}) => {
+  const input = await start(p);
+  await input.setInputFiles([await sample(), silentWav()]);
+  await expect(button(p, "Read EPUB")).toBeVisible();
+  await button(p, "Listen").tap();
+  await button(p, "Play audio").tap();
+  await button(p, "Forward 15 seconds").tap();
+  await p.getByLabel("Speed").selectOption("1.5");
+  await p.getByLabel("Sleep timer").selectOption("15");
+  await shot(p, "listen");
+  await button(p, "Minimize player").tap();
+  await button(p, "Skip forward 15 seconds").tap();
+  await shot(p, "compact");
+  await button(p, "Hide audio controls").tap();
+  await button(p, "Show audio controls").tap();
+  await button(p, "Pause").tap();
+  await button(p, "Open player").tap();
+  expect(
+    Number(await p.getByLabel("Audio position").inputValue()),
+  ).toBeGreaterThanOrEqual(30);
+  await button(p, "Stop listening").tap();
+  await p.reload();
+  await button(p, "Books").tap();
+  await p.locator(".library .book").first().click();
+  await button(p, "Listen").tap();
+  await expect(button(p, "Play audio")).toBeEnabled();
+  expect(
+    Number(await p.getByLabel("Audio position").inputValue()),
+  ).toBeGreaterThanOrEqual(30);
+});
+const fixtures = process.env.BOOK_FILES;
+if (fixtures) {
+  test("three-hour M4B, MP3 queue and long PDF", async ({ page: p }) => {
+    const input = await start(p);
+    await input.setInputFiles(join(fixtures, "Moon Garden.m4b"));
+    await button(p, "Listen").tap();
+    await expect(button(p, "Play audio")).toBeEnabled();
+    await p.getByLabel("Audio position").press("End");
+    await button(p, "Back 15 seconds").tap();
+    await button(p, "Play audio").tap();
+    await shot(p, "long");
+    expect(
+      Number(await p.getByLabel("Audio position").inputValue()),
+    ).toBeGreaterThan(10700);
+    await button(p, "Stop listening").tap();
+    await button(p, "Add book").tap();
+    await p
+      .getByLabel("Choose book files")
+      .setInputFiles(
+        ["Part 10.mp3", "Part 2.mp3"].map((n) => join(fixtures, n)),
+      );
+    await button(p, "Listen · 2 tracks").tap();
+    await expect(
+      p.getByLabel("Track", { exact: true }).locator("option").first(),
+    ).toContainText("Part 2");
+    await button(p, "Play audio").tap();
+    await p.getByLabel("Track", { exact: true }).selectOption("1");
+    await expect(button(p, "Pause")).toBeVisible();
+    await button(p, "Stop listening").tap();
+    await button(p, "Add book").tap();
+    await p
+      .getByLabel("Choose book files")
+      .setInputFiles(join(fixtures, "Field Guide.pdf"));
+    await button(p, "Read PDF").tap();
+    await expect(p.locator(".bp-prose canvas")).toBeVisible();
+    await p.getByLabel("Page", { exact: true }).fill("499");
+    await p.keyboard.press("Enter");
+    await expect(
+      p.locator('.bp-prose canvas[aria-label="Page 499"]'),
+    ).toBeVisible();
+    await shot(p, "pdf");
+  });
+}
+test("dark mode follows the system and a manual choice survives reload", async ({
+  page: p,
+}) => {
+  await p.emulateMedia({ colorScheme: "dark" });
+  await p.goto("/");
+  await expect(p.locator("html")).toHaveClass(/dark/);
+  for (const n of ["More", "Settings", "Light"]) await button(p, n).tap();
+  await expect(p.locator("html")).not.toHaveClass(/dark/);
+  await button(p, "Dark").tap();
+  await shot(p, "dark-settings");
+  await button(p, "Close").tap();
+  await p.emulateMedia({ colorScheme: "light" });
+  await p.reload();
+  await expect(p.locator("html")).toHaveClass(/dark/);
+  await p.locator("canvas").first().waitFor();
+  await p.waitForTimeout(1200);
+  await shot(p, "dark-home");
+  await button(p, "Add book").tap();
+  await p
+    .getByLabel("Choose book files")
+    .setInputFiles([await sample(), silentWav()]);
+  await button(p, "Read EPUB").tap();
+  await expect(p.locator(".bp-reader")).toHaveClass(/bp-night/);
+  await expect(p.locator(".bp-prose h1")).toBeVisible();
+  await shot(p, "dark-page");
+  await button(p, "Close reader").tap();
+  await button(p, "Listen").tap();
+  await expect(button(p, "Play audio")).toBeEnabled();
+  await shot(p, "dark-player");
+});

@@ -1,6 +1,8 @@
 const paths = {
   home: "M3 10 12 2.8 21 10v9a2 2 0 0 1-2 2h-4v-6a3 3 0 0 0-6 0v6H5a2 2 0 0 1-2-2Z",
   more: "M5 12a.85.85 0 1 0 0 .01ZM12 12a.85.85 0 1 0 0 .01ZM19 12a.85.85 0 1 0 0 .01Z",
+  listen: "M6 3l14 9-14 9Z",
+  pauseAudio: "M7 4h3v16H7zM14 4h3v16h-3z",
   next: "m9 5 7 7-7 7",
   expand:
     "M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5",

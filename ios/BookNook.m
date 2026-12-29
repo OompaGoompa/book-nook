@@ -4,6 +4,7 @@
 #else
 #import "PublicAPI.h"
 #endif
+#import "Media.h"
 
 @interface NookApp : UIResponder <UIApplicationDelegate>
 @end
@@ -16,6 +17,7 @@
 @property(nonatomic,strong) WKWebView *web;
 @property(nonatomic,strong) UILabel *status;
 @property(nonatomic) NSInteger restarts;
+@property(nonatomic,strong) NookMedia *media;
 @end
 
 @implementation NookScene
@@ -31,7 +33,7 @@
     self.status.autoresizingMask = 18;
     self.status.textAlignment = 1;
     self.status.numberOfLines = 0;
-    self.status.text = @"Book Nook\nOpening your library…";
+    self.status.text = @"Books & Paws\nOpening your library…";
     [root.view addSubview:self.status];
     [window makeKeyAndVisible];
     [self performSelector:@selector(startLibrary) withObject:nil afterDelay:0.1];
@@ -67,15 +69,15 @@
     [self.web removeFromSuperview];
 }
 - (void)webView:(WKWebView *)web didFailProvisionalNavigation:(WKNavigation *)nav withError:(NSError *)error {
-    [self showError:@"Book Nook · BN2-A\nCould not open the bundled library."];
+    [self showError:@"Books & Paws · BN2-A\nCould not open the bundled library."];
 }
 - (void)webView:(WKWebView *)web didFailNavigation:(WKNavigation *)nav withError:(NSError *)error {
-    [self showError:@"Book Nook · BN2-B\nLibrary loading was interrupted."];
+    [self showError:@"Books & Paws · BN2-B\nLibrary loading was interrupted."];
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)web {
     self.restarts += 1;
     if (self.restarts == 1) [web reload];
-    else [self showError:@"Book Nook · BN2-C\nThe library process stopped twice."];
+    else [self showError:@"Books & Paws · BN2-C\nThe library process stopped twice."];
 }
 
 // WebKit forwards JavaScript confirmation dialogs to the host.
@@ -83,7 +85,7 @@
         initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(BOOL))done {
     UIViewController *root = self.window.rootViewController;
     if (root.presentedViewController) { done(NO); return; }
-    UIAlertController *dialog = [UIAlertController alertControllerWithTitle:@"Book Nook" message:message preferredStyle:1];
+    UIAlertController *dialog = [UIAlertController alertControllerWithTitle:@"Books & Paws" message:message preferredStyle:1];
     [dialog addAction:[UIAlertAction actionWithTitle:@"Cancel" style:1 handler:^(UIAlertAction *a) {done(NO);}]];
     [dialog addAction:[UIAlertAction actionWithTitle:@"Continue" style:0 handler:^(UIAlertAction *a) {done(YES);}]];
     [root presentViewController:dialog animated:YES completion:nil];
@@ -92,7 +94,7 @@
         initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(void))done {
     UIViewController *root = self.window.rootViewController;
     if (root.presentedViewController) { done(); return; }
-    UIAlertController *dialog = [UIAlertController alertControllerWithTitle:@"Book Nook" message:message preferredStyle:1];
+    UIAlertController *dialog = [UIAlertController alertControllerWithTitle:@"Books & Paws" message:message preferredStyle:1];
     [dialog addAction:[UIAlertAction actionWithTitle:@"OK" style:0 handler:^(UIAlertAction *a) {done();}]];
     [root presentViewController:dialog animated:YES completion:nil];
 }
@@ -107,6 +109,14 @@
     NSString *value = [message.body objectForKey:@"value"];
     if (![command isKindOfClass:[NSString class]] || ![value isKindOfClass:[NSString class]]) {
         reply(nil, @"Invalid request"); return;
+    }
+    if ([command isEqualToString:@"appearance"]) {
+        self.window.overrideUserInterfaceStyle=[value isEqualToString:@"Dark"]?2:[value isEqualToString:@"Light"]?1:0;
+        reply([NSNull null],nil);return;
+    }
+    if ([command isEqualToString:@"media"]) {
+        if(!self.media) self.media=[[NookMedia alloc] init];
+        [self.media handle:value root:self.window.rootViewController reply:reply];return;
     }
     if ([command isEqualToString:@"startup"]) {
         reply(self.restarts ? @"books" : @"room", nil); return;
@@ -129,7 +139,7 @@
         reply(nil, @"Unknown action"); return;
     }
     NSURL *dir = [NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES];
-    NSURL *output = [dir URLByAppendingPathComponent:photo ? @"Book-Nook.png" : @"Book-Nook.json"];
+    NSURL *output = [dir URLByAppendingPathComponent:photo ? @"Books-and-Paws.png" : @"Books-and-Paws.json"];
     NSData *data = photo ? [[NSData alloc] initWithBase64EncodedString:value options:0] : [value dataUsingEncoding:4];
     UIViewController *root = self.window.rootViewController;
     if (root.presentedViewController || ![data writeToURL:output atomically:YES]) {
@@ -140,7 +150,9 @@
     reply([NSNull null],nil);
 }
 
+- (void)sceneDidEnterBackground:(UIScene *)scene { [self.media checkpoint]; }
 - (void)sceneDidDisconnect:(UIScene *)scene {
+    [self.media stop];
     WKWebView *web = self.web;
     [web.configuration.userContentController removeScriptMessageHandlerForName:@"bookNook" contentWorld:[WKContentWorld pageWorld]];
     self.web = nil;

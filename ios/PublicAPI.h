@@ -99,6 +99,7 @@ extern NSString *NSTemporaryDirectory(void);
 - (instancetype)initWithActivityItems:(NSArray *)items applicationActivities:(NSArray *)activities;
 @end
 @interface UIWindow : UIView
+@property(nonatomic) NSInteger overrideUserInterfaceStyle;
 - (instancetype)initWithWindowScene:(UIWindowScene *)scene;
 @property(nonatomic,strong) UIViewController *rootViewController;
 - (void)makeKeyAndVisible;

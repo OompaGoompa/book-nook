@@ -9,7 +9,15 @@ export const statuses = ["Read", "Reading", "Want to read"] as const;
 export const poses = ["Upright", "Flat", "Facing out"] as const;
 const str = z.string(),
   positive = z.number().positive();
+const attachment = z.object({
+  key: str.regex(/^[a-f0-9-]{32,36}$/i),
+  name: str.min(1),
+  size: positive.int(),
+});
+export type Attachment = z.infer<typeof attachment>;
 const book = z.object({
+  ebook: attachment.optional(),
+  audio: z.array(attachment).min(1).optional(),
   id: str.min(1),
   title: str.trim().min(1),
   author: str,

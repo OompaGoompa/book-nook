@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import { blank, statuses, type Book } from "../model";
 import { openLibrary, split, localCover, type Hit } from "../providers";
 import { Covers, spineColor } from "./Covers";
+import { ImportFiles } from "../media/ImportFiles";
 import { artwork } from "../art";
 export function Modal({
   title,
@@ -164,7 +165,6 @@ export function Entry({
             }}
           >
             <input
-              autoFocus
               aria-label="Search Open Library"
               placeholder="Title, author or ISBN"
               value={query}
@@ -178,6 +178,7 @@ export function Entry({
             </button>
           </form>
           <p>{msg}</p>
+          <ImportFiles done={done} />
           <button
             className="soft w-full"
             disabled={busy}

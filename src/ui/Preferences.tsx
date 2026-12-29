@@ -1,3 +1,4 @@
+import { Appearance } from "./Appearance";
 import { useState } from "react";
 import { id, migrate, updateBooks, type Library } from "../model";
 import { save, activeRoom } from "../storage";
@@ -222,6 +223,7 @@ export function Preferences({
   const sample = d.books.some((b) => b.sample);
   return (
     <Modal title="Settings" close={close}>
+      <Appearance />
       <label>
         <input
           type="checkbox"
@@ -232,7 +234,9 @@ export function Preferences({
       </label>
       <p>
         Books and rooms are saved on this device. Back up your collection to
-        move it to another device.
+        move it to another device. Keep your original files. JSON backups
+        include attachment names, but reading positions and file contents stay
+        here. Reattach your files after changing devices.
       </p>
       <button className="primary w-full mb-3" onClick={() => backup(d)}>
         Export library

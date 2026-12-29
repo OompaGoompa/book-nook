@@ -21,7 +21,7 @@ writeFileSync(folder+'/index.html',`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: blob: data: https:; connect-src https://openlibrary.org blob: data:; worker-src blob:">
-<title>Book Nook</title>
+<title>Books & Paws</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="safe.css">
 </head><body><div id="root"></div><script src="app.js"></script></body></html>`)

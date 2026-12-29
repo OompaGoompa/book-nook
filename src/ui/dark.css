@@ -1,0 +1,197 @@
+.bp-appearance {
+  margin: 4px 0 18px;
+}
+.bp-appearance legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.bp-appearance div {
+  display: flex;
+  padding: 4px;
+  background: #eae5d9;
+  border-radius: 17px;
+}
+.bp-appearance button {
+  flex: 1;
+  min-height: 44px;
+  padding: 6px;
+  font-size: 15px;
+}
+.bp-appearance [aria-pressed="true"] {
+  background: #fffaf1;
+  box-shadow: 0 1px 6px #271e1021;
+}
+html.dark {
+  color-scheme: dark;
+  --glass: #20312ff2;
+  --float: 0 7px 26px #020b0944, inset 0 0 0 1px #e0eed913;
+  --surface: #20302e;
+  --muted: #bdc8bd;
+  --leaf: #344542;
+  --text: #fbf2de;
+}
+.dark body,
+.dark main,
+.dark .stage.browsing {
+  --ink: var(--text);
+  --cream: #14211f;
+  background: #14211f;
+  color: var(--text);
+}
+.dark .stage:not(.browsing) {
+  background: radial-gradient(
+    ellipse at 48% 45%,
+    #4c5144,
+    #1d302d 52%,
+    #101a1a
+  );
+}
+.dark .stage.night {
+  background: radial-gradient(#26304c, #101522);
+}
+.dark main:has(.browsing) .stage:after {
+  background: linear-gradient(transparent, #14211fe0 40%, #14211f);
+}
+.dark
+  :is(
+    dialog:not(.bp-reader),
+    .detail.card,
+    .card,
+    .edit-head,
+    .now-looking,
+    .petpanel,
+    .hunt-score,
+    .shelf-controls,
+    .shelf-header,
+    .screen-actions,
+    .look-tools,
+    .book-turn
+  ) {
+  color: var(--text);
+  background: var(--surface);
+  border-color: #ffffff16;
+}
+.dark dialog::backdrop {
+  background: #02080798;
+}
+.dark
+  :is(dialog:not(.bp-reader) header, .stage .editor.card, .bp-player header) {
+  background: var(--surface);
+  color: var(--text);
+}
+.dark
+  :is(
+    .dock button,
+    .room-bar button,
+    .room-bar h1,
+    .library .book span,
+    .shelf-preview button,
+    .shelf-header button,
+    .library-actions,
+    .bp-player,
+    .detail h2,
+    .option-list button,
+    .shelf-controls button,
+    .filter-chip,
+    .editor h2,
+    .editor summary,
+    .petpanel button,
+    .look-tools button
+  ) {
+  color: var(--text);
+}
+.dark
+  :is(
+    small,
+    .room-bar .heading small,
+    .library .book small,
+    .bp-import small,
+    .move-hint,
+    .petpanel [role="status"],
+    .option-list small,
+    .edit-tip
+  ) {
+  color: var(--muted);
+}
+.dark
+  :is(
+    .soft,
+    .bp-appearance div,
+    .edit-tabs,
+    .size-row,
+    .nudge,
+    .editor .catalog button,
+    .editor .turn-control button,
+    .variations button,
+    .pet-actions button,
+    .option-list,
+    .zoom-actions button:last-child,
+    .skies button,
+    .shelf-controls .row,
+    .bp-attach,
+    .pastimes button,
+    .stack,
+    .book-turn button,
+    .browsing .search,
+    .shelf-header .back,
+    .shelf-controls button,
+    dialog:not(.bp-reader) header button
+  ) {
+  background: var(--leaf);
+  color: var(--text);
+}
+.dark
+  :is(
+    .dock button,
+    .bp-appearance button,
+    .variations button,
+    .edit-tabs button,
+    .skies button,
+    .pet-actions button,
+    .shelf-controls button
+  )[aria-pressed="true"] {
+  background: #496d5d;
+  color: #fff9dd;
+}
+.dark
+  :is(
+    input:not([type="checkbox"], [type="color"], [type="range"]),
+    textarea,
+    select
+  ):not(.bp-reader *) {
+  background: #152321;
+  color: var(--text);
+  border-color: #ffffff2b;
+}
+.dark
+  :is(
+    .editor .reset-items,
+    .editor button[aria-label="Delete object"],
+    [role="alert"]
+  ) {
+  color: #ffa78a;
+}
+.dark .bp-player {
+  background: linear-gradient(#294340, #14221f);
+}
+.dark .bp-transport button:nth-child(2) {
+  background: #b9dfc4;
+  color: #153c2e;
+}
+.dark .library:not(.compact) .book > small {
+  background: var(--surface);
+}
+.dark .bp-reader.bp-night .bp-pdf canvas {
+  filter: invert(0.91) hue-rotate(180deg);
+}
+.bp-reader.bp-night header button {
+  color: #ffefd7;
+  background: #ffffff14;
+}
+.dark .shelf-header,
+.dark .shelf-controls {
+  box-shadow: var(--float);
+}
+.dark :focus-visible {
+  outline-color: #ffba82;
+}

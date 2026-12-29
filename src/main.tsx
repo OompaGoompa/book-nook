@@ -22,7 +22,13 @@ import { download } from "./providers";
 import { Search } from "./ui/Search";
 import { Preferences } from "./ui/Preferences";
 import { matches } from "./filters";
-import { recovery } from "./platform";
+import { ImportFiles, releaseFiles } from "./media/ImportFiles";
+import { Reader } from "./media/Reader";
+import { Player } from "./media/Player";
+import { ext, native, attached } from "./media/files";
+import "./media/media.css";
+import "./ui/dark.css";
+import { iphone, recovery } from "./platform";
 import { displayCase, pageSize, type ShelfView } from "./shelfView";
 import { BookRail, ShelfBar, PullHandle } from "./ui/Shelves";
 import type { Filters } from "./model";
@@ -50,7 +56,7 @@ function App() {
       {data ? (
         <Workspace data={data} />
       ) : (
-        <div className="m-10">Opening Book Nook…</div>
+        <div className="m-10">Opening Books & Paws…</div>
       )}
     </>
   );
@@ -67,6 +73,37 @@ function Workspace({ data: d }: { data: Library }) {
     [view, look] = useState<View>({ action: "home" }),
     [message, info] = useState("");
   const screen = useRoomScreen();
+  const [listening, listen] = useState<Book>(),
+    [wide, expand] = useState(false),
+    [readingFile, readFile] = useState<Book>();
+  const audioBook =
+    listening &&
+    books.find(
+      (o) =>
+        o.id === listening.id &&
+        o.audio?.[0]?.key === listening.audio?.[0]?.key,
+    )
+      ? listening
+      : undefined;
+  function stop() {
+    listen(undefined);
+    expand(false);
+  }
+  function mediaDone(item: Book) {
+    store(item);
+    open(item.id);
+  }
+  function removeAttachment(item: Book, kind: "ebook" | "audio") {
+    if (
+      !confirm(
+        "Remove this local copy and its position? Your original files and book notes will stay.",
+      )
+    )
+      return;
+    mediaDone({ ...item, [kind]: undefined });
+    releaseFiles(attached(item));
+  }
+
   const capture = useRef<(() => string) | null>(null);
   const preview = useRef<((id: string, candidate?: Room) => void) | null>(null);
   const [visit, meet] = useState<Visit>();
@@ -266,6 +303,7 @@ function Workspace({ data: d }: { data: Library }) {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (document.querySelector(".bp-reader[open],.bp-player[open]")) return;
       if (
         (modal && modal !== "details") ||
         document.querySelector("dialog[open]")
@@ -676,7 +714,15 @@ function Workspace({ data: d }: { data: Library }) {
           }}
         />
       )}
-      {modal === "entry" && <Entry book={b} done={store} close={close} />}
+      {modal === "entry" && (
+        <Entry
+          book={b}
+          done={(item) =>
+            item.ebook || item.audio ? mediaDone(item) : store(item)
+          }
+          close={close}
+        />
+      )}
       {modal === "covers" && b && (
         <Covers
           book={b}
@@ -729,6 +775,54 @@ function Workspace({ data: d }: { data: Library }) {
           <p>
             {b.author} {b.year && " · " + b.year}
           </p>
+          <div className="bp-files">
+            {b.ebook && (
+              <div>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    if (iphone && ext(b.ebook!.name) === "pdf") {
+                      void native("pdf", { key: b.ebook!.key }).catch(() =>
+                        notify("Can’t open PDF. Reattach an unlocked copy."),
+                      );
+                      return;
+                    }
+                    readFile(b);
+                  }}
+                >
+                  <Icon name="books" />
+                  Read {ext(b.ebook.name).toUpperCase()}
+                </button>
+                <Btn
+                  name="trash"
+                  title="Remove reading copy"
+                  click={() => removeAttachment(b, "ebook")}
+                />
+              </div>
+            )}
+            {b.audio && (
+              <div>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    if (audioBook?.id !== b.id) listen(b);
+                    expand(true);
+                    close();
+                  }}
+                >
+                  <Icon name="listen" />
+                  Listen
+                  {b.audio.length > 1 ? " · " + b.audio.length + " tracks" : ""}
+                </button>
+                <Btn
+                  name="trash"
+                  title="Remove audiobook"
+                  click={() => removeAttachment(b, "audio")}
+                />
+              </div>
+            )}
+            <ImportFiles book={b} done={mediaDone} />
+          </div>
           {tab === "Books" && slots.has(b.id) && (
             <button
               className="soft mr-2 mb-2"
@@ -817,7 +911,15 @@ function Workspace({ data: d }: { data: Library }) {
               name="trash"
               title="Delete book"
               click={() => {
-                if (confirm("Delete " + b.title + "?")) {
+                if (
+                  confirm(
+                    "Delete " +
+                      b.title +
+                      (attached(b).length
+                        ? " and its local attachments?"
+                        : "?"),
+                  )
+                ) {
                   save(
                     updateBooks(
                       d,
@@ -825,12 +927,37 @@ function Workspace({ data: d }: { data: Library }) {
                     ),
                     "reset",
                   );
+                  releaseFiles(attached(b));
                   close();
                 }
               }}
             />
           </div>
         </aside>
+      )}
+      {readingFile?.ebook && (
+        <Reader
+          file={readingFile.ebook}
+          title={readingFile.title}
+          close={() => readFile(undefined)}
+        />
+      )}
+      {audioBook && (
+        <Player
+          key={audioBook.audio![0].key}
+          book={audioBook}
+          close={stop}
+          visible={
+            !modal &&
+            !editing &&
+            !pause &&
+            !screen.full &&
+            !viewing &&
+            !readingFile
+          }
+          wide={wide}
+          expand={expand}
+        />
       )}
       {message && (
         <div role="status" className="toast">

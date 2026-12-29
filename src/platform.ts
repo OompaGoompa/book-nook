@@ -1,6 +1,7 @@
 import type { Library } from "./model";
 
-type Command = "read" | "write" | "export" | "photo" | "startup";
+type Command =
+  "read" | "write" | "export" | "photo" | "startup" | "appearance" | "media";
 type Bridge = {
   postMessage(data: {
     command: Command;
@@ -10,7 +11,7 @@ type Bridge = {
 
 export const iphone = import.meta.env.MODE === "ios";
 
-async function send(command: Command, value = "") {
+export async function send(command: Command, value = "") {
   const host = window as Window & {
     webkit?: { messageHandlers?: { bookNook?: Bridge } };
   };

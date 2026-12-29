@@ -16,7 +16,7 @@ os.chdir(ROOT)
 OUT = Path("ios/build")
 APP = "BookNook"
 PREFIX = f"Payload/{APP}.app/"
-IPA = Path("Book-Nook-1.6.0-Unsigned.ipa")
+IPA = Path("Books-and-Paws-1.7.0-Unsigned.ipa")
 MINIMUM = "17.4"
 
 def commands(binary):
@@ -47,17 +47,25 @@ def framework(name):
 def link_flags(obj):
     # Text stubs are linker inputs only. All implementations come from iOS.
     libraries = {"System": ["dyld_stub_binder"], "objc": [], "Foundation": [],
-                 "CoreFoundation": [], "UIKit": [], "WebKit": []}
+                 "CoreFoundation": [], "UIKit": [], "WebKit": [], "AVFAudio": [], "MediaPlayer": [], "PDFKit": [], "UniformTypeIdentifiers": []}
     for sym in imports(obj):
         if sym == "___CFConstantStringClassReference":
             lib = "CoreFoundation"
         elif sym.startswith(("_objc_", "__objc_")) or sym.endswith("_$_NSObject"):
             lib = "objc"
-        elif sym == "_UIApplicationMain" or "_$_UI" in sym:
+        elif sym in ("_UIApplicationMain","_UIAccessibilityIsReduceMotionEnabled") or "_$_UI" in sym:
             lib = "UIKit"
         elif "_$_WK" in sym:
             lib = "WebKit"
-        elif "_$_NS" in sym or sym in ("_NSHomeDirectory", "_NSTemporaryDirectory"):
+        elif "_$_AV" in sym or sym.startswith("_AV"):
+            lib = "AVFAudio"
+        elif "_$_MP" in sym or sym.startswith("_MP"):
+            lib = "MediaPlayer"
+        elif "_$_PDF" in sym or sym.startswith("_PDF"):
+            lib = "PDFKit"
+        elif sym == "_UTTypeData":
+            lib = "UniformTypeIdentifiers"
+        elif sym == "_NSFileSize" or "_$_NS" in sym or sym in ("_NSHomeDirectory", "_NSTemporaryDirectory"):
             lib = "Foundation"
         elif sym.startswith(("___stack_chk", "__NSConcrete", "__Block_", "_mem", "_bzero")):
             lib = "System"
@@ -132,7 +140,7 @@ def package():
     for name in ("index.html","style.css","safe.css","mark.svg","app.js"):
         files["Library/"+name] = (web/name).read_bytes()
     bases = []
-    icon = Image.open("public/icon512.png").convert("RGB")
+    icon = Image.open("public/icon1024.png").convert("RGB")
     for points in (60,40,29,20):
         bases.append(f"AppIcon{points}x{points}")
         for scale in (2,3):
@@ -141,12 +149,12 @@ def package():
             files[f"{bases[-1]}@{scale}x.png"] = buf.getvalue()
     scene = dict(UISceneConfigurationName=APP, UISceneClassName="UIWindowScene",
                  UISceneDelegateClassName="NookScene")
-    info = dict(CFBundleName=APP, CFBundleDisplayName="Book Nook", CFBundleExecutable=APP,
+    info = dict(CFBundleName=APP, CFBundleDisplayName="Books & Paws", CFBundleExecutable=APP,
         CFBundleIdentifier="com.oompagoompa.booknook", CFBundlePackageType="APPL",
-        CFBundleShortVersionString="1.6.0", CFBundleVersion="8", CFBundleDevelopmentRegion="en",
+        CFBundleShortVersionString="1.7.0", CFBundleVersion="9", CFBundleDevelopmentRegion="en",
         CFBundleSupportedPlatforms=["iPhoneOS"], CFBundleInfoDictionaryVersion="6.0",
-        UIDeviceFamily=[1], MinimumOSVersion=MINIMUM, LSRequiresIPhoneOS=True,
-        UIRequiredDeviceCapabilities=["arm64"], UIUserInterfaceStyle="Light", UILaunchScreen={},
+        UIBackgroundModes=["audio"], UIDeviceFamily=[1], MinimumOSVersion=MINIMUM, LSRequiresIPhoneOS=True,
+        UIRequiredDeviceCapabilities=["arm64"], UILaunchScreen={},
         UISupportedInterfaceOrientations=["UIInterfaceOrientationPortrait"],
         CFBundleIconFiles=bases, CFBundleIcons={"CFBundlePrimaryIcon":{"CFBundleIconFiles":bases}},
         NSCameraUsageDescription="Take a photo to use as a book cover.",
@@ -176,7 +184,8 @@ def verify():
         assert platform == (2, (17 << 16) + (4 << 8)), platform
         assert any(k==0x80000028 for k,b in cmds)
         linked = [b[24:].split(b"\0",1)[0].decode() for k,b in cmds if k==12]
-        for name in ("UIKit","WebKit","Foundation","objc","System"):
+        assert info["UIBackgroundModes"] == ["audio"]
+        for name in ("UIKit","WebKit","Foundation","objc","System","AVFAudio","MediaPlayer","PDFKit","UniformTypeIdentifiers"):
             assert framework(name) in linked
         assert b"NookScene" in binary and b"NookApp" in binary
         for file in ("index.html","style.css","safe.css","app.js","mark.svg"):
