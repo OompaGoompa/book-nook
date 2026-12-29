@@ -6,7 +6,7 @@ mkdir -p "$app/Library"
 cp ios/build/Library/* "$app/Library/"
 id=com.oompagoompa.booknook
 frameworks=(-framework UIKit -framework Foundation -framework WebKit -framework AVFAudio -framework MediaPlayer -framework PDFKit -framework UniformTypeIdentifiers)
-xcrun --sdk iphoneos clang -target arm64-apple-ios17.4 -fobjc-arc -fblocks -Os ios/BookNook.m "${frameworks[@]}" -o ios/build/Device
+xcrun --sdk iphoneos clang -target arm64-apple-ios17.4 -fobjc-arc -fblocks -Os ios/BookNook.m "${frameworks[@]}" -Wl,-headerpad,1000 -Wl,-no_adhoc_codesign -o ios/build/Device
 xcrun --sdk iphonesimulator clang -target "$(uname -m)-apple-ios17.4-simulator" -fobjc-arc -fblocks -Os ios/BookNook.m "${frameworks[@]}" -o "$app/BookNook"
 python3 - <<'PY'
 import plistlib
@@ -29,6 +29,6 @@ for attempt in 1 2; do
   done
   test -s "$folder/Documents/library.json"
   sleep 6
-  xcrun simctl spawn "$device" launchctl list | grep "$id" | grep -E '^[0-9]+'
+  xcrun simctl spawn "$device" launchctl list | grep "$id" | grep -E '^[[:space:]]*[0-9]+'
   xcrun simctl io "$device" screenshot "ios/build/launch-$attempt.png"
 done

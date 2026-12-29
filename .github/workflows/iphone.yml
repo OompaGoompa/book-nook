@@ -23,5 +23,7 @@ jobs:
         if: always()
         with:
           name: simulator-launch
-          path: ios/build/launch-*.png
+          path: |
+            ios/build/launch-*.png
+            ios/build/Device
           if-no-files-found: ignore

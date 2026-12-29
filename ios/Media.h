@@ -232,7 +232,7 @@ static NSURL *mediaURL(NSString *key) {
     }
     if([op isEqualToString:@"pdf"]){
         PDFDocument *doc=url?[[PDFDocument alloc] initWithURL:url]:nil;
-        if(!doc || doc.locked || !doc.pageCount || root.presentedViewController){reply(nil,@"Choose an unlocked PDF on this device.");return;}
+        if(!doc || [doc isLocked] || !doc.pageCount || root.presentedViewController){reply(nil,@"Choose an unlocked PDF on this device.");return;}
         self.pdfKey=[@"page-" stringByAppendingString:key];
         NSUInteger index=[[prefs() objectForKey:self.pdfKey] integerValue];
         self.reader=[[UIViewController alloc] init];
