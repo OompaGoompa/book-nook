@@ -1,10 +1,22 @@
-# Book Nook roadmap
+# Books & Paws roadmap
 
-The first priority is a library that opens reliably on iPhone and keeps every book safe. Next, readers should be able to put on an audiobook they own, relax in their room and save a thought without losing their place.
+## Available in 1.7.0
 
-**New here?** Start with [a reading-room theme](#first-contribution). For each task, open or claim one GitHub issue, link it from your pull request, and check the box here when the change lands. The milestones below are proposals with no promised dates.
+- [x] Attach one EPUB or PDF and an optional set of naturally sorted MP3, M4B, M4A, AAC or WAV tracks. The same book can have both reading and listening copies.
+- [x] Turn EPUB pages by swiping, jump between sections, adjust type size and return to the saved reading position. Open PDFs with a page jump and position recall.
+- [x] Listen with speed controls, a sleep timer, 15-second skips and a player that tucks away. Native iPhone playback and system controls are implemented. Physical-device verification remains open.
+- [x] Use a system, light or dark interface independently of room lighting.
 
-## Available in 1.6.0
+## Next up
+
+Start with the [device checks](#next-release--iphone-reliability). Pick a task below, link your issue in a pull request and include a repeatable test. No delivery dates are promised.
+
+1. **Verify real-world listening.** Use the signed app for a long commute, then check recovery after an interruption or a low-storage warning.
+2. **Make long books easier to navigate.** Read embedded M4B chapters, offer a chapter list, and add named bookmarks.
+3. **Build a reading journal.** Link notes to a page, passage or listening position.
+4. **Make attachments portable.** Show storage usage, manage unattached copies and transfer media between devices.
+
+## Earlier releases
 
 - [x] Start with an empty bookcase, add a personal book or load the optional demo from Settings. Existing libraries stay intact.
 - [x] Meet Ember the fox, Mochi the panda and Pip the raccoon. All six pets can dance and give a high five.
@@ -38,18 +50,17 @@ A signed iPhone launch is still unverified. Keep R1 open until there is device e
 
 ## Reading journal and personal audiobooks
 
-**The first listening session** should take three steps. Open a book, attach a file from your device and tap Play. Return to the room while it plays. Mark a favorite moment, add a note, and pick up there tomorrow, offline. These features are planned.
+| Task | How we will know it works |
+| --- | --- |
+| A1 · Signed-device acceptance | Test Files and iCloud imports, a 12-hour M4B, locked screen for 30 minutes, Bluetooth disconnect, phone calls and sleep timer. Confirm system controls and resume within two seconds. |
+| A2 · Chapters | Parse M4B chapter markers and EPUB navigation files. Show chapter titles and time remaining. Support seeking and reordering a multi-file book. |
+| A3 · Storage and transfer | Show bytes before copying, remaining space, interrupted copies, orphans and missing media. Relink without losing progress and export optional media separately. |
+| J1 · Reading journal | Add multiple dated notes and highlights per book, including page and chapter links. Keep the existing searchable notes and Goodreads text. |
+| J2 · Timed notes | Save the timestamp before typing. Return to the same passage with one tap and preserve note text if the track is missing. |
+| E1 · Reader fidelity | Improve illustrated spreads, footnotes, internal links and unusual EPUB encodings. Add accessible text selection and text search for PDFs. |
+| E2 · Read and listen together | Give the reading screen an optional playback bar and let a page carry a matching narration bookmark. |
 
-| Order | Work | How to check it |
-| --- | --- | --- |
-| J1 | **Reading journal.** Add dated entries with an optional page or chapter. Keep the current Notes field and existing Goodreads text searchable. | Edit and delete an entry, cancel a deletion and restore a pre-journal backup. Search results should include both kinds of notes. |
-| A1 | **Attach local audio.** Start with one DRM-free MP3 per book. Use a file picker, show the size before copying and handle insufficient storage. Keep media in device storage, separate from the library JSON. | Cancel an import, try a damaged file, then attach a valid one. Reopen offline. Removing audio leaves notes, progress metadata, cover and the original file intact. |
-| A2 | **Listen in the room.** Add a collapsible player with play, pause, seeking, 15-second skips, speed and a sleep timer. Store progress by book and file. | Switch books, quit mid-chapter and resume both offline within two seconds of their last positions. Changing rooms keeps a single player running. |
-| J2 | **Notes at a moment.** Tap a bookmark to capture the current time before typing. Link journal entries to the file and timestamp. | Tap a saved note to return to that exact passage. Keep the text readable when the file is missing. Offer to reconnect the correct file. |
-| A3 | **Long books and chapters.** Support ordered MP3 tracks and compatible M4A and M4B files. Read chapter markers when available. | Check track order, gap handling and seeking across a boundary on iPhone and web. Stream a long test file without decoding the whole book into memory. |
-| A4 | **Listen with the screen locked.** Test native background audio, lock-screen controls, headphones and interruption recovery on a signed iPhone. | Lock the screen, disconnect headphones and take a call. Confirm playback pauses safely and resumes only when intended. Document browser limitations separately. |
-
-Keep audio private and account-free. Use generated spoken test clips or CC0 recordings for development and document their licenses. Never commit personal files or recordings. Before A1 ships, explain what a backup includes, support relinking on a new device, and show which titles are missing audio. Investigate a separate optional media archive after testing large transfers.
+Use only DRM-free media you have permission to use. Keep personal reading files and recordings out of Git. Current JSON backups carry attachment references, not file contents or positions. Keep original files for reattachment.
 
 ## First contribution
 

@@ -2,6 +2,8 @@ import { loadDemo } from "./demo";
 import { test, expect } from "@playwright/test";
 
 test.use({
+  // Keep the software-only Linux runner responsive while exercising every action.
+  reducedMotion: process.env.CI ? "reduce" : "no-preference",
   hasTouch: true,
   isMobile: true,
   viewport: { width: 390, height: 844 },

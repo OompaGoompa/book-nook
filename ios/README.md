@@ -19,3 +19,11 @@ python ios/package.py --verify-only
 The Python builder compiles BookNook.m, links against public iOS framework names using generated text stubs, builds the web assets with Vite, and writes the IPA. PublicAPI.h contains declarations for compilation on hosts without Apple SDK headers. Only system libraries are loaded on the phone. No Apple credentials, provisioning profile or certificate is bundled.
 
 Run the regular Playwright suite after building the IPA and web app. tests/iphone.spec.ts opens the bundled files with a simulated message handler. For a device release, sign the app, test a fresh installation, relaunch in airplane mode, import a photo, save a screenshot and restore a JSON export from Files.
+
+## Listening checks
+
+The host uses [Apple’s playback session](https://developer.apple.com/documentation/avfaudio/avaudiosession) and the audio background mode. The Files picker imports a copy. Keep the source files alongside a JSON backup. Removing or replacing an attachment removes the app copy. The JSON file cannot reconstruct it.
+
+On a signed phone, import a long M4B from Files and several numbered MP3 tracks. Start playback, minimize, hide the player, open another app, lock the phone and check play, pause and skip. Check disconnecting headphones, handling a call and timer expiry. Verify the position on relaunch. Check launching over an older installation with the same identity. Swipe an EPUB page, jump in a PDF, and return after a cold launch.
+
+GitHub’s iPhone launch workflow compiles the native host against the device and simulator SDKs, boots a simulator, checks the library file and process on launch and relaunch, and saves screenshots. This is separate from the Windows package inspection and signed-device testing.

@@ -136,6 +136,7 @@ def check_layout(binary):
 
 def package():
     files = {APP:(OUT/APP).read_bytes(),"PkgInfo":b"APPL????","LICENSE":Path("LICENSE").read_bytes()}
+    files["Reader-Licenses.txt"] = Path("public/reader-licenses.txt").read_bytes()
     web = OUT/"Library"
     for name in ("index.html","style.css","safe.css","mark.svg","app.js"):
         files["Library/"+name] = (web/name).read_bytes()

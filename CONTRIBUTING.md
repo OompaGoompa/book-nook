@@ -1,4 +1,4 @@
-# Contributing to Book Nook
+# Contributing to Books & Paws
 
 Start with the [roadmap](ROADMAP.md). A new theme, a tabletop prop or a filter test can be developed entirely in the browser. You only need Apple signing tools for a native device installation.
 

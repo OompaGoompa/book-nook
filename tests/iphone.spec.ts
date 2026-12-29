@@ -113,7 +113,7 @@ test("iPhone web bundle sends track selection and transport commands to the nati
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).first().click();
   await click("Add book");
-  await click("Import from Files");
+  await page.getByRole("button", { name: /^Import from Files/ }).click();
   await click("Listen");
   await expect(page.getByLabel("Audio position")).toHaveAttribute(
     "aria-valuetext",

@@ -36,3 +36,11 @@ Implement Provider.search(query, signal) from src/providers.ts. Return Hit objec
 ## Add a filter
 
 Add a string key to filterKeys in src/model.ts. Choose a neutral empty value and implement the predicate in matches. Add a labeled control in src/ui/Search.tsx calling change with the previous filters plus the new value. The two views and presets consume that shared object. Test combinations, clearing, restoring and missing fields in src/library.test.ts. If you change the meaning of existing stored values, migrate the backup format.
+
+## Reading and listening
+
+**Import.** [ImportFiles.tsx](../src/media/ImportFiles.tsx) accepts one reading copy plus any number of audio tracks for one book. [files.ts](../src/media/files.ts) keeps a small reference per attachment in the version 2 record. Older books can omit these fields. The browser stores Blob objects separately in IndexedDB. On iOS, the native picker requests copies and assigns random keys. Only keys registered locally can be resolved by the native host. Never accept a path from a backup.
+
+**Reader.** [epub.ts](../src/media/epub.ts) requests ZIP ranges on demand and reconstructs a restricted set of text and image elements. It ignores scripts, remote URLs, embedded styles and publisher code. The 16 MiB limit is per decompressed entry. [Reader.tsx](../src/media/Reader.tsx) paginates one section at a time and remembers the section and relative page on the device. The web PDF reader uses a PDF.js range transport and renders one page per canvas. The iPhone app uses PDFKit.
+
+**Audio.** [Player.tsx](../src/media/Player.tsx) stays mounted when minimized or hidden. [audio.ts](../src/media/audio.ts) controls a single web audio element or sends native requests through the host bridge. [Media.h](../ios/Media.h) owns the iPhone file picker, PDF view, audio queue, audio session, system commands, timer and checkpoints. A suspended web view does not drive native playback. Private media files, positions and appearance settings are device-local. A library export contains book metadata, attachment references and notes.

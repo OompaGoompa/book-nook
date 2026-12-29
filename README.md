@@ -1,4 +1,6 @@
-# Book Nook
+<img src="public/icon512.png" width="100" alt="An orange cat peeking over a red book">
+
+# Books & Paws
 
 An open-source, offline 3D reading room for the web and iPhone. Read your shelves by spine or jacket, look up real covers and arrange a library that stays on your device. No sign-in, backend or API key.
 
@@ -8,7 +10,20 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.6.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.7.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+
+### Read or listen to your own files
+
+1. Tap **+ → Import from Files**. Choose one DRM-free EPUB or PDF, one or more audio files, or both together. To attach a second format later, open the book and tap **Attach or replace files**. Select all the tracks for one book in one selection. Numbered filenames sort naturally. The app uses the EPUB title, author and cover when available.
+2. Tap **Read EPUB**. Swipe horizontally or tap the arrows. Tap the section number to jump. Adjust font size or switch the paper between light and dark. In PDFs use **Go to** on iPhone or type a page number on the web. Return to the fitted size to turn pages after zooming.
+3. Tap **Listen** and press play. The app accepts unprotected MP3, M4B, M4A, WAV and AAC, subject to the device’s codec support. Use the slider, 15-second skips, speed and sleep timer. The down arrow minimizes the player. Tap it again to leave just the music note. Tap the note to bring it back. The × stops the player.
+4. Choose **••• → Settings → Appearance** for System, Light or Dark. Room lighting is independent.
+
+<img src="docs/screenshots/reading.png" alt="EPUB page with type and navigation controls" width="225"> <img src="docs/screenshots/player.png" alt="Dark-mode audiobook player with sleep timer and speed" width="225"> <img src="docs/screenshots/compact-player.png" alt="Compact player in the reading room" width="225">
+
+Audio uses the iPhone playback session and background audio mode. A signed phone check is still required. Web background behavior depends on the browser. A single M4B plays as one track. Embedded chapter navigation, richer EPUB layouts and linked journal entries are [on the roadmap](ROADMAP.md#reading-journal-and-personal-audiobooks).
+
+**Keep the originals.** Each import stores a local copy. JSON backups include attachment references and metadata. The actual media and current playback and reading positions stay on that device. After transferring the JSON, reattach the original files. Removing an attachment clears its local copy and saved position.
 
 ### Browsing on a phone
 
@@ -64,7 +79,7 @@ Tap a plant, chair or other furnishing to open its controls. Drag freely or tap 
 
 ### Notes and listening
 
-Add or edit a book to save a note. Search the text from **Books**. Notes stay on this device and are included in library backups. Dated journal entries, playback of your own audiobook files and linked audio bookmarks are [planned features](ROADMAP.md#reading-journal-and-personal-audiobooks).
+Add or edit a book to save a note. Search the text from **Books**. Notes are included in library backups.
 
 ## Run locally
 
