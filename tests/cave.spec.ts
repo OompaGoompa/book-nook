@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { loadDemo } from "./demo";
 test.use({
-  actionTimeout: 15000,
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
