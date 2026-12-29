@@ -36,7 +36,7 @@ export function Player({
   const files = book.audio!;
   const [marks, showMarks] = useState(false);
   const [parts, setParts] = useState<Chapter[]>([]);
-  const track = files[s.index];
+  const track = s.duration > 0 ? files[s.index] : undefined;
   useEffect(() => {
     let live = true;
     setParts([]);

@@ -1,5 +1,6 @@
-// Included by BookNook.m. All commands and AVAudioPlayer delegates run on the main thread.
+// Included by BookNook.m. AVPlayer opens local media asynchronously.
 #if __has_include(<UIKit/UIKit.h>)
+#import <AVFoundation/AVFoundation.h>
 #import <AVFAudio/AVFAudio.h>
 #import <MediaPlayer/MediaPlayer.h>
 #import <PDFKit/PDFKit.h>
@@ -24,13 +25,15 @@ static NSURL *mediaURL(NSString *key) {
     NSString *name = [prefs() objectForKey:filePref(key)];
     return name ? [documents() URLByAppendingPathComponent:name] : nil;
 }
-@interface NookMedia : NSObject <UIDocumentPickerDelegate,AVAudioPlayerDelegate>
+@interface NookMedia : NSObject <UIDocumentPickerDelegate>
 @property(nonatomic,copy) MediaReply pickerReply, pdfReply;
 @property(nonatomic,strong) NSFileHandle *output;
 @property(nonatomic,strong) NSURL *destination;
 @property(nonatomic,copy) NSString *incoming;
 @property(nonatomic) BOOL interrupted;
-@property(nonatomic,strong) AVAudioPlayer *audio;
+@property(nonatomic,strong) AVPlayer *audio;
+@property(nonatomic) double pending, length, timeout, seekUntil;
+@property(nonatomic) BOOL autoplay, registered, sessionActive;
 @property(nonatomic,strong) NSArray *queue;
 @property(nonatomic,copy) NSString *title, *problem;
 @property(nonatomic) NSInteger index;
@@ -110,71 +113,124 @@ static NSURL *mediaURL(NSString *key) {
     [self.reader dismissViewControllerAnimated:YES completion:^{if(callback)callback(result,nil);}];
     self.pdf=nil; self.reader=nil; self.pdfKey=nil;
 }
+- (double)position {
+    if(!self.audio || !self.length)return 0;
+    if(self.seekUntil>now())return self.pending;
+    double value=CMTimeGetSeconds(self.audio.currentTime);
+    return __builtin_isfinite(value)&&value>0?value:0;
+}
 - (void)publish {
-    AVAudioPlayer *p=self.audio;
-    [MPNowPlayingInfoCenter defaultCenter].nowPlayingInfo=p?@{
-        MPMediaItemPropertyTitle:self.title?:@"Books & Paws",
-        MPMediaItemPropertyPlaybackDuration:@(p.duration),
-        MPNowPlayingInfoPropertyElapsedPlaybackTime:@(p.currentTime),
-        MPNowPlayingInfoPropertyPlaybackRate:@(p.playing?self.speed:0.0)
-    }:nil;
+    if(!self.registered)return;
+    @try {
+        [MPNowPlayingInfoCenter defaultCenter].nowPlayingInfo=self.audio && self.length>0?@{
+            MPMediaItemPropertyTitle:self.title?:@"Books & Paws",
+            MPMediaItemPropertyPlaybackDuration:@(self.length),
+            MPNowPlayingInfoPropertyElapsedPlaybackTime:@([self position]),
+            MPNowPlayingInfoPropertyPlaybackRate:@(self.audio.rate>0?self.speed:0.0)
+        }:nil;
+    } @catch(id exception) { /* Playback can continue without lock-screen metadata. */ }
 }
-- (NSString *)progressKey {
-    return [@"listen-" stringByAppendingString:self.queue[0]];
-}
+- (NSString *)progressKey { return [@"listen-" stringByAppendingString:self.queue[0]]; }
 - (void)checkpoint {
-    if(self.audio && self.queue.count)
-        [prefs() setObject:@{@"index":@(self.index),@"time":@(self.audio.currentTime),@"speed":@(self.speed),@"duration":@(self.audio.duration)} forKey:[self progressKey]];
-}
-- (void)tick:(NSTimer *)timer {
-    if(self.deadline>0 && self.deadline<=now()){self.deadline=0;[self pause];}
-    else [self checkpoint];
+    if(self.audio && self.length && self.queue.count && now()>self.seekUntil)
+        [prefs() setObject:@{@"index":@(self.index),@"time":@([self position]),@"speed":@(self.speed),@"duration":@(self.length)} forKey:[self progressKey]];
 }
 - (void)pause {
-    [self.audio pause]; [self checkpoint]; [self publish];
-    [self.timer invalidate]; self.timer=nil;
-    [[AVAudioSession sharedInstance] setActive:NO withOptions:1 error:0];
+    [self.audio pause];self.autoplay=NO;
+    [self checkpoint];[self publish];
+    if(self.sessionActive){
+        self.sessionActive=NO;
+        [[AVAudioSession sharedInstance] setActive:NO withOptions:1 error:0];
+    }
 }
 - (void)start {
+    if(!self.audio || !self.length)return;
     AVAudioSession *session=[AVAudioSession sharedInstance];
-    if(!self.audio || ![session setCategory:AVAudioSessionCategoryPlayback error:0] ||
-       ![session setActive:YES error:0] || ![self.audio play]){
-        self.problem=@"Could not play this file. Check its format and audio output.";
-        [self pause];return;
+    if(![session setCategory:AVAudioSessionCategoryPlayback error:0] ||
+       ![session setActive:YES error:0]){
+        self.problem=@"Cannot start audio. Check the selected output and try again.";return;
+    }
+    self.sessionActive=YES;
+    if(!self.registered){
+        @try { [self controls:YES];self.registered=YES; }
+        @catch(id exception){ self.registered=NO; }
     }
     self.problem=nil;
-    if(!self.timer)self.timer=[NSTimer scheduledTimerWithTimeInterval:2 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
+    self.audio.rate=(float)self.speed;
     [self publish];
 }
 - (void)seek:(double)t {
-    self.audio.currentTime=t<0?0:t>self.audio.duration?self.audio.duration:t;
-    [self checkpoint];[self publish];
+    if(!self.length || !__builtin_isfinite(t))return;
+    t=t<0?0:t>self.length?self.length:t;
+    CMTime zero=CMTimeMakeWithSeconds(0,600);
+    self.pending=t;self.seekUntil=now()+0.45;
+    [self.audio seekToTime:CMTimeMakeWithSeconds(t,600) toleranceBefore:zero toleranceAfter:zero];
+    [prefs() setObject:@{@"index":@(self.index),@"time":@(t),@"speed":@(self.speed),@"duration":@(self.length)} forKey:[self progressKey]];
+}
+- (void)releaseTrack {
+    [self.timer invalidate];self.timer=nil;
+    [self.audio pause];
+    if(self.audio){
+        NSNotificationCenter *nc=[NSNotificationCenter defaultCenter];
+        [nc removeObserver:self name:AVPlayerItemDidPlayToEndTimeNotification object:self.audio.currentItem];
+        [nc removeObserver:self name:AVPlayerItemFailedToPlayToEndTimeNotification object:self.audio.currentItem];
+    }
+    self.audio=nil;self.length=0;self.autoplay=NO;
+}
+- (void)failTrack {
+    [self pause];[self releaseTrack];[self publish];
+    self.problem=@"Couldn’t open this recording. Check that it’s downloaded and DRM-free, then reattach it in Files.";
+}
+- (void)tick:(NSTimer *)timer {
+    if(timer!=self.timer)return;
+    @try {
+        AVPlayerItem *item=self.audio.currentItem;
+        if(!item||item.status==2){[self failTrack];return;}
+        if(!self.length){
+            if(now()>self.timeout){[self failTrack];return;}
+            if(item.status!=1)return;
+            double length=CMTimeGetSeconds(item.duration);
+            if(!__builtin_isfinite(length)||length<=0)return;
+            self.length=length;
+            if(self.pending>0)[self seek:self.pending];
+            [self.timer invalidate];
+            self.timer=[NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
+            if(self.autoplay && (!self.deadline||self.deadline>now()))[self start];
+            self.autoplay=NO;
+            [self publish];
+        }
+        if(self.deadline>0 && self.deadline<=now()){self.deadline=0;[self pause];}
+        else if(self.audio.rate>0)[self checkpoint];
+        if(self.seekUntil && now()>self.seekUntil){self.seekUntil=0;[self publish];}
+    } @catch(id exception){[self failTrack];}
 }
 - (void)loadTrack:(NSInteger)i at:(double)t play:(BOOL)play {
     if(i<0 || (NSUInteger)i>=self.queue.count)return;
+    [self checkpoint];[self releaseTrack];self.index=i;self.problem=nil;
     NSURL *url=mediaURL(self.queue[i]);
-    AVAudioPlayer *p=url?[[AVAudioPlayer alloc] initWithContentsOfURL:url error:0]:nil;
-    if(!p || p.duration<=0){
-        self.problem=@"Audio unavailable. Reattach an unprotected MP3, M4B, M4A, AAC or WAV file.";
-        [self pause];return;
-    }
-    [self.audio pause];self.audio.delegate=nil;self.audio=p;self.index=i;self.problem=nil;
-    p.delegate=self; p.enableRate=YES; p.rate=(float)self.speed;
-    [self seek:t];
-    if(play)[self start];else [self pause];
+    if(!url||![[NSFileManager defaultManager] fileExistsAtPath:url.path]){[self failTrack];return;}
+    self.pending=t;self.seekUntil=0;self.timeout=now()+30;self.autoplay=play;
+    // Resolve duration and readiness asynchronously. No synchronous decoding on the WebKit bridge.
+    self.audio=[AVPlayer playerWithURL:url];
+    AVPlayerItem *item=self.audio.currentItem;
+    if(!item){[self failTrack];return;}
+    NSNotificationCenter *nc=[NSNotificationCenter defaultCenter];
+    [nc addObserver:self selector:@selector(trackEvent:) name:AVPlayerItemDidPlayToEndTimeNotification object:item];
+    [nc addObserver:self selector:@selector(trackEvent:) name:AVPlayerItemFailedToPlayToEndTimeNotification object:item];
+    self.timer=[NSTimer scheduledTimerWithTimeInterval:.15 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
 }
-- (void)audioPlayerDidFinishPlaying:(AVAudioPlayer *)player successfully:(BOOL)ok {
-    if(player!=self.audio)return;
-    if(!ok){self.problem=@"Could not finish this track.";[self pause];return;}
+- (void)trackEvent:(NSNotification *)event {
+    [self performSelectorOnMainThread:@selector(nextTrack:) withObject:event waitUntilDone:NO];
+}
+- (void)nextTrack:(NSNotification *)event {
+    if(event.object!=self.audio.currentItem)return;
+    if([event.name isEqualToString:AVPlayerItemFailedToPlayToEndTimeNotification]){[self failTrack];return;}
     if((NSUInteger)(self.index+1)<self.queue.count)[self loadTrack:self.index+1 at:0 play:YES];
-    else [self loadTrack:0 at:0 play:NO];
-}
-- (void)audioPlayerDecodeErrorDidOccur:(AVAudioPlayer *)player error:(NSError *)error {
-    if(player==self.audio){self.problem=@"This audio could not be decoded.";[self pause];}
+    else {[self pause];[self loadTrack:0 at:0 play:NO];[prefs() removeObjectForKey:[self progressKey]];}
 }
 - (void)interruption:(NSNotification *)n {
     if([n.userInfo[AVAudioSessionInterruptionTypeKey] integerValue]==1){
-        self.interrupted=self.timer!=nil;
+        self.interrupted=self.sessionActive;
         [self pause];
     }else if(self.interrupted){
         self.interrupted=NO;
@@ -191,8 +247,8 @@ static NSURL *mediaURL(NSString *key) {
     self.interrupted=NO;
     if(command==c.changePlaybackPositionCommand) [self seek:[(MPChangePlaybackPositionCommandEvent *)event positionTime]];
     else if(command==c.skipForwardCommand || command==c.skipBackwardCommand)
-        [self seek:self.audio.currentTime+(command==c.skipForwardCommand?15:-15)];
-    else if(command==c.pauseCommand || (command==c.togglePlayPauseCommand && self.audio.playing))[self pause];
+        [self seek:[self position]+(command==c.skipForwardCommand?15:-15)];
+    else if(command==c.pauseCommand || (command==c.togglePlayPauseCommand && (self.audio.rate>0)))[self pause];
     else [self start];
     return self.problem?200:0;
 }
@@ -214,9 +270,9 @@ static NSURL *mediaURL(NSString *key) {
     }
 }
 - (void)stop {
-    if(self.audio){[self pause];self.audio.delegate=nil;self.audio=nil;[self publish];}
-    if(self.queue)[self controls:NO];
-    self.interrupted=NO;self.queue=nil;self.deadline=0;self.problem=nil;
+    [self pause];[self releaseTrack];[self publish];
+    if(self.registered){@try{[self controls:NO];}@catch(id exception){}}
+    self.registered=NO;self.interrupted=NO;self.queue=nil;self.deadline=0;self.problem=nil;self.index=0;
 }
 - (void)handle:(NSString *)value root:(UIViewController *)root reply:(MediaReply)reply {
     NSDictionary *d=[NSJSONSerialization JSONObjectWithData:[value dataUsingEncoding:4] options:0 error:0];
@@ -312,11 +368,13 @@ static NSURL *mediaURL(NSString *key) {
         }];
         return;
     }
+    @try {
     if([op isEqualToString:@"load"]){
         NSArray *keys=d[@"keys"];
         if(![keys isKindOfClass:[NSArray class]] || !keys.count || ![d[@"title"] isKindOfClass:[NSString class]]){reply(nil,@"No tracks");return;}
-        if(![self.queue isEqual:keys]){
-            [self stop];self.queue=keys;self.title=d[@"title"];[self controls:YES];
+        for(NSUInteger j=0;j<keys.count;j++)if(![keys[j] isKindOfClass:[NSString class]]){reply(nil,@"Invalid track");return;}
+        if(!self.audio || ![self.queue isEqual:keys]){
+            [self stop];self.queue=keys;self.title=d[@"title"];
             NSDictionary *saved=[prefs() objectForKey:[self progressKey]]?:d[@"saved"];
             self.speed=[saved[@"speed"] doubleValue]?:1.0;
             NSInteger i=[saved[@"index"] integerValue];
@@ -326,12 +384,13 @@ static NSURL *mediaURL(NSString *key) {
     else if([op isEqualToString:@"play"])[self start];
     else if([op isEqualToString:@"pause"])[self pause];
     else if([op isEqualToString:@"seek"])[self seek:[d[@"n"] doubleValue]];
-    else if([op isEqualToString:@"track"])[self loadTrack:[d[@"n"] integerValue] at:[d[@"position"] doubleValue] play:self.audio.playing];
+    else if([op isEqualToString:@"track"])[self loadTrack:[d[@"n"] integerValue] at:[d[@"position"] doubleValue] play:(self.audio.rate>0)];
     else if([op isEqualToString:@"sleep"])self.deadline=[d[@"n"] doubleValue];
     else if([op isEqualToString:@"speed"]){
-        self.speed=[d[@"n"] doubleValue];self.audio.rate=(float)self.speed;[self checkpoint];[self publish];
+        self.speed=[d[@"n"] doubleValue];if(self.audio.rate>0)self.audio.rate=(float)self.speed;[self checkpoint];[self publish];
     }
-    reply(jsonString(@{@"time":@(self.audio.currentTime),@"duration":@(self.audio.duration),
-        @"index":@(self.index),@"playing":@(self.audio.playing),@"speed":@(self.speed),@"deadline":@(self.deadline),@"error":self.problem?:@""}),nil);
+    } @catch(id exception){[self failTrack];}
+    reply(jsonString(@{@"time":@([self position]),@"duration":@(self.length),
+        @"index":@(self.index),@"playing":@((BOOL)(self.audio.rate>0)),@"speed":@(self.speed),@"deadline":@(self.deadline),@"error":self.problem?:@""}),nil);
 }
 @end

@@ -2,7 +2,7 @@ name: iPhone launch
 on:
   push:
     branches: [main]
-    paths: ["ios/*.m", "ios/*.h", "ios/*.sh", "ios/web.mjs", "src/media/**", ".github/workflows/iphone.yml"]
+    paths: ["ios/*.m", "ios/*.h", "ios/*.sh", "ios/smoke-audio.js", "ios/web.mjs", "src/media/**", ".github/workflows/iphone.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node ios/web.mjs
       - run: bash ios/simulator.sh
+      - if: failure()
+        run: cp "$HOME"/Library/Logs/DiagnosticReports/BookNook*.ips ios/build/ || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -26,4 +28,5 @@ jobs:
           path: |
             ios/build/launch-*.png
             ios/build/Device
+            ios/build/BookNook*.ips
           if-no-files-found: ignore

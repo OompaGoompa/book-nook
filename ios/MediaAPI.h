@@ -89,17 +89,29 @@ extern UTType * const UTTypeData;
 @property(nonatomic,weak) id delegate;
 @property(nonatomic) BOOL allowsMultipleSelection;
 @end
-@protocol AVAudioPlayerDelegate @end
-@interface AVAudioPlayer : NSObject
-- (instancetype)initWithContentsOfURL:(NSURL *)url error:(NSError **)err;
-@property(nonatomic,weak) id delegate;
-@property(nonatomic) BOOL enableRate;
+typedef struct { long long value; int timescale; unsigned int flags; long long epoch; } CMTime;
+extern double CMTimeGetSeconds(CMTime);
+extern CMTime CMTimeMakeWithSeconds(double,int);
+@interface AVPlayerItem : NSObject
+@property(readonly) NSInteger status;
+@property(readonly) CMTime duration;
+@end
+@interface AVPlayer : NSObject
++ (instancetype)playerWithURL:(NSURL *)url;
+@property(readonly) AVPlayerItem *currentItem;
 @property(nonatomic) float rate;
-@property(nonatomic) double currentTime;
-@property(readonly) double duration;
-@property(readonly,getter=isPlaying) BOOL playing;
-- (BOOL)play;
 - (void)pause;
+- (CMTime)currentTime;
+- (void)seekToTime:(CMTime)t toleranceBefore:(CMTime)a toleranceAfter:(CMTime)b;
+@end
+extern NSString * const AVPlayerItemDidPlayToEndTimeNotification;
+extern NSString * const AVPlayerItemFailedToPlayToEndTimeNotification;
+@interface NSObject (OnMain)
+- (void)performSelectorOnMainThread:(SEL)sel withObject:(id)obj waitUntilDone:(BOOL)wait;
+@end
+@interface NSNotification (Source)
+@property(readonly) NSString *name;
+@property(readonly) id object;
 @end
 extern NSString * const AVAudioSessionCategoryPlayback;
 extern NSString * const AVAudioSessionInterruptionNotification;

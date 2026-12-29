@@ -16,7 +16,7 @@ os.chdir(ROOT)
 OUT = Path("ios/build")
 APP = "BookNook"
 PREFIX = f"Payload/{APP}.app/"
-IPA = Path("Books-and-Paws-1.8.0-Unsigned.ipa")
+IPA = Path("Books-and-Paws-1.9.0-Unsigned.ipa")
 MINIMUM = "17.4"
 
 def commands(binary):
@@ -47,16 +47,20 @@ def framework(name):
 def link_flags(obj):
     # Text stubs are linker inputs only. All implementations come from iOS.
     libraries = {"System": ["dyld_stub_binder"], "objc": [], "Foundation": [],
-                 "CoreFoundation": [], "UIKit": [], "WebKit": [], "AVFAudio": [], "MediaPlayer": [], "PDFKit": [], "UniformTypeIdentifiers": []}
+                 "CoreFoundation": [], "UIKit": [], "WebKit": [], "AVFoundation": [], "CoreMedia": [], "AVFAudio": [], "MediaPlayer": [], "PDFKit": [], "UniformTypeIdentifiers": []}
     for sym in imports(obj):
         if sym == "___CFConstantStringClassReference":
             lib = "CoreFoundation"
-        elif sym.startswith(("_objc_", "__objc_")) or sym.endswith("_$_NSObject"):
+        elif sym.startswith(("_OBJC_EHTYPE_id", "_objc_", "__objc_", "___objc_")) or sym.endswith("_$_NSObject"):
             lib = "objc"
         elif sym in ("_UIApplicationMain","_UIAccessibilityIsReduceMotionEnabled") or "_$_UI" in sym:
             lib = "UIKit"
         elif "_$_WK" in sym:
             lib = "WebKit"
+        elif "_$_AVPlayer" in sym or sym.startswith("_AVPlayerItem"):
+            lib = "AVFoundation"
+        elif sym.startswith("_CMTime"):
+            lib = "CoreMedia"
         elif "_$_AV" in sym or sym.startswith("_AV"):
             lib = "AVFAudio"
         elif "_$_MP" in sym or sym.startswith("_MP"):
@@ -67,7 +71,7 @@ def link_flags(obj):
             lib = "UniformTypeIdentifiers"
         elif sym == "_NSFileSize" or "_$_NS" in sym or sym in ("_NSHomeDirectory", "_NSTemporaryDirectory"):
             lib = "Foundation"
-        elif sym.startswith(("___stack_chk", "__NSConcrete", "__Block_", "_mem", "_bzero")):
+        elif sym.startswith(("__Unwind_", "___stack_chk", "__NSConcrete", "__Block_", "_mem", "_bzero")):
             lib = "System"
         else:
             raise ValueError(f"Unknown system symbol {sym}")
@@ -152,7 +156,7 @@ def package():
                  UISceneDelegateClassName="NookScene")
     info = dict(CFBundleName=APP, CFBundleDisplayName="Books & Paws", CFBundleExecutable=APP,
         CFBundleIdentifier="com.oompagoompa.booknook", CFBundlePackageType="APPL",
-        CFBundleShortVersionString="1.8.0", CFBundleVersion="11", CFBundleDevelopmentRegion="en",
+        CFBundleShortVersionString="1.9.0", CFBundleVersion="12", CFBundleDevelopmentRegion="en",
         CFBundleSupportedPlatforms=["iPhoneOS"], CFBundleInfoDictionaryVersion="6.0",
         UIBackgroundModes=["audio"], UIDeviceFamily=[1], MinimumOSVersion=MINIMUM, LSRequiresIPhoneOS=True,
         UIRequiredDeviceCapabilities=["arm64"], UILaunchScreen={},
@@ -186,12 +190,13 @@ def verify():
         assert any(k==0x80000028 for k,b in cmds)
         linked = [b[24:].split(b"\0",1)[0].decode() for k,b in cmds if k==12]
         assert info["UIBackgroundModes"] == ["audio"]
-        for name in ("UIKit","WebKit","Foundation","objc","System","AVFAudio","MediaPlayer","PDFKit","UniformTypeIdentifiers"):
+        for name in ("UIKit","WebKit","Foundation","objc","System","AVFoundation","CoreMedia","AVFAudio","MediaPlayer","PDFKit","UniformTypeIdentifiers"):
             assert framework(name) in linked
         assert b"NookScene" in binary and b"NookApp" in binary
         for file in ("index.html","style.css","safe.css","app.js","mark.svg"):
             assert z.read(PREFIX+"Library/"+file)==(OUT/"Library"/file).read_bytes()
         assert b"bookNook" in z.read(PREFIX+"Library/app.js")
+        assert b"audioCheck" not in binary and b"audioCheck" not in z.read(PREFIX+"Library/app.js")
         print("Verified arm64 iPhoneOS",MINIMUM,"executable, load commands, frameworks, icons and resources.")
         print(IPA.resolve(), IPA.stat().st_size,"bytes",len(z.namelist()),"entries. Requires signing.")
 
@@ -199,12 +204,18 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--zig",default=os.environ.get("ZIG") or shutil.which("zig"))
     parser.add_argument("--verify-only",action="store_true")
+    parser.add_argument("--device-binary", type=Path, help="Unsigned Apple SDK build from simulator.sh")
     opts=parser.parse_args()
     if not opts.verify_only:
-        if not opts.zig:
+        if not opts.zig and not opts.device_binary:
             parser.error("Pass --zig PATH to Zig 0.13.0")
         OUT.mkdir(exist_ok=True)
-        compile_host(opts.zig)
+        if opts.device_binary:
+            binary=opts.device_binary.read_bytes()
+            check_layout(binary)
+            (OUT/APP).write_bytes(binary)
+        else:
+            compile_host(opts.zig)
         subprocess.run(["node","ios/web.mjs"],check=True)
         package()
     verify()

@@ -110,6 +110,28 @@
     if (![command isKindOfClass:[NSString class]] || ![value isKindOfClass:[NSString class]]) {
         reply(nil, @"Invalid request"); return;
     }
+#if defined(BP_AUDIO_TEST) && TARGET_OS_SIMULATOR
+    NSString *test=[NSProcessInfo processInfo].environment[@"BP_AUDIO_TEST"];
+    if ([command isEqualToString:@"audioCheck"]) {
+        if(test && value.length)[value writeToURL:[documents() URLByAppendingPathComponent:@"test-log.txt"] atomically:YES encoding:4 error:0];
+        reply(test?:@"",nil);return;
+    }
+    // Substitute only the picker. Use the installed app's actual controls, bridge and playback.
+    if(test && [command isEqualToString:@"media"]){
+        NSDictionary *params=[NSJSONSerialization JSONObjectWithData:[value dataUsingEncoding:4] options:0 error:0];
+        if([params[@"op"] isEqualToString:@"pick"]){
+            NSMutableArray *files=[NSMutableArray array];
+            for(NSString *name in @[@"Part 2.mp3",@"Part 1.mp3"]){
+                NSURL *url=[documents() URLByAppendingPathComponent:name];
+                NSString *key=[NSUUID UUID].UUIDString;
+                [prefs() setObject:name forKey:filePref(key)];
+                NSNumber *size=[[NSFileManager defaultManager] attributesOfItemAtPath:url.path error:0][NSFileSize];
+                [files addObject:@{@"key":key,@"name":name,@"size":size?:@0}];
+            }
+            reply(jsonString(files),nil);return;
+        }
+    }
+#endif
     if ([command isEqualToString:@"appearance"]) {
         self.window.overrideUserInterfaceStyle=[value isEqualToString:@"Dark"]?2:[value isEqualToString:@"Light"]?1:0;
         reply([NSNull null],nil);return;
