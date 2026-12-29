@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { reading } from "../tracking";
 import { PetFace } from "../ui/PetFace";
 import type { Attachment, Item } from "../model";
 import { epub } from "./epub";
@@ -14,11 +15,13 @@ type DocumentSource = {
   close: () => Promise<unknown>;
 };
 export function Reader({
+  bookId,
   file,
   title,
   friend,
   close,
 }: {
+  bookId: string;
   file: Attachment;
   friend?: Item;
   title: string;
@@ -53,6 +56,11 @@ export function Reader({
   const touch = useRef<{ x: number; y: number } | null>(null),
     fromEnd = useRef(false);
   const count = doc?.chapters.length || 0;
+  useEffect(() => {
+    if (!count || loading || error || spot) return;
+    reading(bookId);
+    return () => reading("");
+  }, [bookId, count, loading, error, spot]);
   useEffect(() => {
     if (!loading && !pdf && content.current)
       paint(

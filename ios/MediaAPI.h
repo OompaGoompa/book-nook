@@ -13,6 +13,7 @@
 - (NSString *)base64EncodedStringWithOptions:(NSUInteger)options;
 @end
 @interface NSDictionary (LocalFiles)
++ (instancetype)dictionary;
 + (instancetype)dictionaryWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count;
 - (id)objectForKeyedSubscript:(id)key;
 @end
@@ -31,6 +32,8 @@
 @end
 @interface NSMutableArray : NSArray
 + (instancetype)array;
++ (instancetype)arrayWithArray:(NSArray *)array;
+- (void)removeLastObject;
 - (void)addObject:(id)object;
 @end
 @interface NSUUID : NSObject

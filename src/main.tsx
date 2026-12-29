@@ -21,6 +21,9 @@ import { Entry, Cover } from "./ui/Entry";
 import { Covers } from "./ui/Covers";
 import { download } from "./providers";
 import { Search } from "./ui/Search";
+import { Journey, BookTime } from "./ui/Journey";
+import { dayKey } from "./sessions";
+import { current } from "./storage";
 import { Preferences } from "./ui/Preferences";
 import { matches } from "./filters";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
@@ -43,7 +46,7 @@ import "./companion.css";
 import "./sanctuary.css";
 import { ChairView } from "./ui/ChairView";
 import { sit, seating, type Seat } from "./sanctuary";
-import { recordMinute } from "./sessions";
+import { finishTime, useTracking, paper, usePaper, syncTime } from "./tracking";
 import {
   useRoomScreen,
   Activities,
@@ -71,6 +74,27 @@ function App() {
 function Workspace({ data: d }: { data: Library }) {
   const room = activeRoom(d),
     books = d.books;
+  const [celebrate, celebration] = useState("");
+  function finishBook(book: Book) {
+    const library = current();
+    const updated = {
+      ...book,
+      status: "Read" as const,
+      finished: book.finished || dayKey(new Date()),
+    };
+    save({
+      ...library,
+      books: library.books.map((b) => (b.id === book.id ? updated : b)),
+    });
+    const timer = usePaper.getState();
+    if (timer.running && timer.book === book.id) paper(timer.book, false);
+    celebration(book.title);
+  }
+  useEffect(() => {
+    if (!celebrate) return;
+    const t = setTimeout(() => celebration(""), 3500);
+    return () => clearTimeout(t);
+  }, [celebrate]);
   const [tab, setTab] = useState(recovery ? "Books" : "Room"),
     [modal, show] = useState(""),
     [selected, select] = useState<string>(),
@@ -95,6 +119,8 @@ function Workspace({ data: d }: { data: Library }) {
       return;
     }
     try {
+      const session = usePaper.getState();
+      if (session.running) paper(session.book, false);
       const result = await native<{
         index: number;
         count: number;
@@ -104,6 +130,7 @@ function Workspace({ data: d }: { data: Library }) {
         key: file.key,
         index: page ?? resume(file, { index: undefined }).index,
       });
+      void syncTime();
       remember(file, { index: result.index, count: result.count });
       if (result.notes)
         setPdfNote({
@@ -150,6 +177,7 @@ function Workspace({ data: d }: { data: Library }) {
   const [hunt, play] = useState(false);
   const lastPick = useRef<string | undefined>(undefined);
   const [seat, settle] = useState<Seat>();
+  useTracking(seat ? (seat.pet ?? "") : undefined);
   const chair = room.items.find((i) => i.id === seat?.id);
   const available = room.items.find(seating);
   const pause = !!pet || hunt || !!chair;
@@ -290,6 +318,10 @@ function Workspace({ data: d }: { data: Library }) {
   };
   function store(book: Book) {
     if (b) {
+      if (b.status !== "Read" && book.status === "Read") {
+        book = { ...book, finished: book.finished || dayKey(new Date()) };
+        celebration(book.title);
+      }
       const nextBooks = books.map((o) => (o === b ? book : o));
       const rooms = d.rooms.map((r) => {
         if (!book.cover || b.cover === book.cover) return r;
@@ -421,6 +453,7 @@ function Workspace({ data: d }: { data: Library }) {
     return () => window.removeEventListener("keydown", key);
   }, [modal, editing, viewing, tab, visit, hunt, screen.full, seat]);
   function go(name: string) {
+    finishTime();
     setTab(name);
     toggle(false);
     setShelf(undefined);
@@ -599,7 +632,19 @@ function Workspace({ data: d }: { data: Library }) {
               <Icon name="arrow" />
             </button>
           )}
-        {!editing && !viewing && (
+        {tab === "Journey" && (
+          <Journey
+            data={d}
+            open={open}
+            finish={finishBook}
+            stats={() => show("stats")}
+            decorate={() => {
+              go("Room");
+              decorate();
+            }}
+          />
+        )}
+        {!editing && !viewing && tab !== "Journey" && (
           <div className="room-bar">
             {tab === "Room" ? (
               <button
@@ -775,9 +820,7 @@ function Workspace({ data: d }: { data: Library }) {
               decorate(chair);
             }}
             atmosphere={() => show("atmosphere")}
-            award={recordMinute}
             playing={audioBook}
-            reading={!!readingFile}
             obscured={!!readingFile || wide}
             attach={(book, existing) => {
               if (existing)
@@ -894,7 +937,7 @@ function Workspace({ data: d }: { data: Library }) {
             <h2>{b.title}</h2>
             <Btn name="close" title="Close" click={close} />
           </header>
-          {(tab === "Books" || !slots.has(b.id)) && (
+          {(tab !== "Room" || !slots.has(b.id)) && (
             <button
               aria-label="Choose book image"
               onClick={() => show("covers")}
@@ -967,6 +1010,19 @@ function Workspace({ data: d }: { data: Library }) {
             {b.status} {b.pages > 0 ? " · " + b.pages + " pages" : ""}{" "}
             {"★".repeat(b.rating)} {b.favorite ? "♥" : ""}
           </p>
+          <BookTime book={b} data={d} />
+          {b.status !== "Read" && (
+            <button
+              className="soft w-full my-2"
+              onClick={() => {
+                finishTime();
+                finishBook(b);
+                close();
+              }}
+            >
+              <Icon name="spark" size={17} /> Mark as finished
+            </button>
+          )}
           <small>{[b.started, b.finished].filter(Boolean).join(" – ")}</small>
           <p>{[...b.genres, ...b.tags].join(" • ")}</p>
           <p className="whitespace-pre-line">{b.notes}</p>
@@ -1070,6 +1126,7 @@ function Workspace({ data: d }: { data: Library }) {
       )}
       {readingFile?.ebook && (
         <Reader
+          bookId={readingFile.id}
           friend={
             room.items
               .filter((i) => !seat || seat.pet === i.id)
@@ -1097,6 +1154,15 @@ function Workspace({ data: d }: { data: Library }) {
           wide={wide}
           expand={expand}
         />
+      )}
+      {celebrate && (
+        <div className="j-finished" role="status">
+          <Icon name="spark" />
+          <span>
+            Book finished!<small>{celebrate}</small>
+          </span>
+          <Icon name="paw" />
+        </div>
       )}
       {message && (
         <div role="status" className="toast">

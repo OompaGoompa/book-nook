@@ -64,6 +64,30 @@ function silentWav() {
   b.writeUInt32LE(n, 40);
   return { name: "The Blue Valley.wav", mimeType: "audio/wav", buffer: b };
 }
+test("Journey stops idle EPUB time and celebrates a completed book", async ({
+  page: p,
+}) => {
+  await p.clock.install();
+  const input = await start(p);
+  await input.setInputFiles(await sample());
+  await button(p, "Read EPUB").tap();
+  await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
+  await p.clock.fastForward(7 * 60 * 1000);
+  await button(p, "Close reader").tap();
+  await button(p, "Close").tap();
+  await button(p, "Journey").tap();
+  const elapsed = Number(
+    await p.getByLabel("Tracked time").getAttribute("data-seconds"),
+  );
+  expect(elapsed).toBeGreaterThanOrEqual(180);
+  expect(elapsed).toBeLessThan(190);
+  await p.locator(".j-row").first().tap();
+  await button(p, "Mark as finished").tap();
+  await expect(p.getByText("Book finished!", { exact: false })).toBeVisible();
+  await button(p, "Year in books").tap();
+  await expect(p.getByText("1 book finished")).toBeVisible();
+  await shot(p, "finished-recap");
+});
 test("EPUB pages turn and resume after reload", async ({ page: p }) => {
   const input = await start(p);
   await shot(p, "import");
@@ -217,6 +241,17 @@ test("Listen plays two MP3 tracks and recovers from a bad file", async ({
   await button(p, "Pause").tap();
   await shot(p, "mp3");
   await button(p, "Stop listening").tap();
+  await button(p, "Journey").tap();
+  const recorded = Number(
+    await p.getByLabel("Tracked time").getAttribute("data-seconds"),
+  );
+  expect(recorded).toBeGreaterThan(0);
+  await p.waitForTimeout(1150);
+  expect(
+    Number(await p.getByLabel("Tracked time").getAttribute("data-seconds")),
+  ).toEqual(recorded);
+  await shot(p, "journey-mp3");
+  await button(p, "Room").tap();
   await button(p, "Add book").tap();
   await picker.setInputFiles({
     name: "Broken.mp3",

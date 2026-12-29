@@ -477,6 +477,7 @@ interface Spec {
   surface?: boolean;
   wall?: boolean;
   small?: boolean;
+  minutes?: number;
 }
 export const registry: Record<string, Spec> = {
   ...Object.fromEntries(
@@ -641,6 +642,58 @@ export const registry: Record<string, Spec> = {
     color: "#388787",
     draw: globe,
     small: true,
+  },
+  lantern: {
+    title: "Moon lantern",
+    minutes: 15,
+    w: 0.7,
+    d: 0.4,
+    h: 0.91,
+    color: "#38655f",
+    small: true,
+    draw: ({ tube, ball, hoop, haze }, c) => {
+      tube(c, 0, 0.055, 0, 0.18, 0.11, 0.2);
+      tube(gold, 0, 0.123, 0, 0.15, 0.034);
+      hoop(c, 0, 0.465, 0, 0.315, 0.035);
+      hoop(gold, 0, 0.467, 0, 0.284, 0.01);
+      tube(gold, 0, 0.759, 0, 0.04, 0.1);
+      hoop(gold, 0, 0.84, 0, 0.055, 0.014);
+      for (let i = 0; i < 18; i++) {
+        const a = 1.04 + i * 0.253;
+        const r = 0.018 + Math.sin(i * 0.185) * 0.047;
+        ball(
+          "#ffda83",
+          Math.cos(a) * 0.155,
+          0.465 + Math.sin(a) * 0.155,
+          0,
+          r,
+          r,
+          r,
+        );
+      }
+      ball("#fff3bd", 0.101, 0.47, 0.02, 0.057, 0.057, 0.057);
+      haze("#ffb740", 0, 0.469, 0.06, 0.89, 0.89, 0.55, true);
+    },
+  },
+  hourglass: {
+    title: "Golden hourglass",
+    minutes: 60,
+    w: 0.52,
+    d: 0.52,
+    h: 0.84,
+    color: "#813c2b",
+    small: true,
+    draw: ({ tube, ball }, c) => {
+      for (const y of [0.05, 0.785]) {
+        tube(c, 0, y, 0, 0.248, 0.086);
+        tube(gold, 0, y, 0, 0.253, 0.018);
+      }
+      for (const x of [-0.18, 0.18])
+        for (const z of [-0.1, 0.1]) tube(gold, x, 0.421, z, 0.018, 0.68);
+      tube("#eebc61", 0, 0.255, 0, 0.018, 0.323, 0.155);
+      tube("#fff0be", 0, 0.575, 0, 0.155, 0.32, 0.018);
+      ball(gold, 0, 0.417, 0, 0.046, 0.047, 0.046);
+    },
   },
   candle: {
     title: "Candle",

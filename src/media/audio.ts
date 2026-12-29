@@ -1,3 +1,5 @@
+import { credit, listening, finishTime } from "../tracking";
+import { playedSeconds } from "../sessions";
 import { iphone } from "../platform";
 import type { Book } from "../model";
 import { native, remember, resume, webBlob } from "./files";
@@ -33,6 +35,7 @@ export function player(book: Book, update: (state: Playback) => void) {
   let live = true,
     latest = 0;
   function report() {
+    if (live) listening(false);
     if (live)
       update({
         ...idle,
@@ -46,6 +49,7 @@ export function player(book: Book, update: (state: Playback) => void) {
       try {
         const state = await native<Playback>(op, extra);
         if (live && token === latest) {
+          listening(state.playing);
           record(state.index, state.time, state.speed, state.duration);
           update(state);
         }
@@ -66,6 +70,7 @@ export function player(book: Book, update: (state: Playback) => void) {
     return (action: Action, n?: number, position = 0) => {
       if (action === "stop") {
         live = false;
+        listening(false);
         clearInterval(timer);
         document.removeEventListener("visibilitychange", sync);
       }
@@ -81,8 +86,46 @@ export function player(book: Book, update: (state: Playback) => void) {
     url = "",
     last = 0;
   const session = navigator.mediaSession;
+  let baseline: { at: number; time: number; rate: number } | undefined;
+  function measure(reset = false) {
+    const end = Date.now(),
+      time = a.currentTime;
+    if (baseline && !reset && !a.seeking) {
+      const seconds = playedSeconds(
+        (end - baseline.at) / 1000,
+        time - baseline.time,
+        baseline.rate,
+      );
+      if (seconds) credit({ book: book.id, kind: "listen", end, seconds });
+    }
+    baseline =
+      a.paused || !ready || a.seeking
+        ? undefined
+        : { at: end, time, rate: a.playbackRate };
+  }
+  a.onplaying = () => {
+    if (live) {
+      listening(true);
+      measure(true);
+    }
+  };
+  a.onwaiting = () => {
+    if (live) {
+      measure();
+      baseline = undefined;
+      listening(false);
+    }
+  };
+  a.onseeking = () => {
+    baseline = undefined;
+  };
+  a.onratechange = () => {
+    if (live) measure();
+  };
   function state(force = false) {
     if (!live || !ready) return;
+    measure();
+    if (a.paused) listening(false);
     if (force || Date.now() - last > 1500) {
       record(index, a.currentTime, a.playbackRate, a.duration);
       last = Date.now();
@@ -112,6 +155,8 @@ export function player(book: Book, update: (state: Playback) => void) {
   }
   async function load(i: number, position: number, autoplay: boolean) {
     const token = ++latest;
+    measure();
+    baseline = undefined;
     a.pause();
     ready = false;
     index = i;
@@ -171,6 +216,8 @@ export function player(book: Book, update: (state: Playback) => void) {
   return (action: Action, n = 0, position = 0) => {
     if (action === "stop") {
       flush();
+      listening(false);
+      finishTime();
       live = false;
       clearInterval(timer);
       window.removeEventListener("pagehide", flush);
@@ -200,6 +247,10 @@ export function player(book: Book, update: (state: Playback) => void) {
     if (action === "play") play();
     if (action === "pause") a.pause();
     if (action === "speed") a.playbackRate = saved.speed = n;
+    if (action === "seek") {
+      measure();
+      baseline = undefined;
+    }
     if (action === "seek") a.currentTime = Math.min(a.duration, Math.max(0, n));
     if (action === "sleep") deadline = n;
     state(true);

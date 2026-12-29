@@ -41,9 +41,13 @@ static NSURL *mediaURL(NSString *key) {
 @property(nonatomic,strong) NSTimer *timer;
 @property(nonatomic,strong) PDFView *pdf;
 @property(nonatomic,strong) UIViewController *reader;
-@property(nonatomic,copy) NSString *pdfKey;
+@property(nonatomic,copy) NSString *pdfKey, *readingKey;
+@property(nonatomic,strong) NSTimer *pageTimer;
+@property(nonatomic) double lastListen, lastPosition, lastRead, lastTouch;
+@property(nonatomic) BOOL inactive;
 @end
 @implementation NookMedia
+#include "Time.h"
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)picker {
     if(self.pickerReply) self.pickerReply(@"[]",nil);
     self.pickerReply=nil;
@@ -76,6 +80,8 @@ static NSURL *mediaURL(NSString *key) {
 }
 - (void)pageChanged:(NSNotification *)sender {
     if(!self.pdf.currentPage || !self.pdfKey)return;
+    [self samplePage:nil];
+    self.lastTouch=now();
     NSUInteger page=[self.pdf.document indexForPage:self.pdf.currentPage];
     if(page>=self.pdf.document.pageCount)return;
     [prefs() setObject:@(page) forKey:self.pdfKey];
@@ -107,6 +113,7 @@ static NSURL *mediaURL(NSString *key) {
 - (void)finishPDF { [self closePDF:NO]; }
 - (void)closePDF:(BOOL)notes {
     [self pageChanged:nil];
+    [self.pageTimer invalidate];self.pageTimer=nil;self.readingKey=nil;self.lastRead=0;
     [[NSNotificationCenter defaultCenter] removeObserver:self name:PDFViewPageChangedNotification object:self.pdf];
     MediaReply callback=self.pdfReply;self.pdfReply=nil;
     NSString *result=jsonString(@{@"index":[prefs() objectForKey:self.pdfKey]?:@((NSInteger)0),@"count":@(self.pdf.document.pageCount),@"notes":@(notes),@"quote":self.pdf.currentSelection.string?:@""});
@@ -136,6 +143,7 @@ static NSURL *mediaURL(NSString *key) {
         [prefs() setObject:@{@"index":@(self.index),@"time":@([self position]),@"speed":@(self.speed),@"duration":@(self.length)} forKey:[self progressKey]];
 }
 - (void)pause {
+    [self sampleAudio];[self samplePage:nil];self.lastListen=0;
     [self.audio pause];self.autoplay=NO;
     [self checkpoint];[self publish];
     if(self.sessionActive){
@@ -156,6 +164,7 @@ static NSURL *mediaURL(NSString *key) {
         @catch(id exception){ self.registered=NO; }
     }
     self.problem=nil;
+    [self samplePage:nil];self.lastPosition=[self position];self.lastListen=now();
     self.audio.rate=(float)self.speed;
     [self publish];
 }
@@ -163,11 +172,13 @@ static NSURL *mediaURL(NSString *key) {
     if(!self.length || !__builtin_isfinite(t))return;
     t=t<0?0:t>self.length?self.length:t;
     CMTime zero=CMTimeMakeWithSeconds(0,600);
+    [self sampleAudio];self.lastPosition=t;
     self.pending=t;self.seekUntil=now()+0.45;
     [self.audio seekToTime:CMTimeMakeWithSeconds(t,600) toleranceBefore:zero toleranceAfter:zero];
     [prefs() setObject:@{@"index":@(self.index),@"time":@(t),@"speed":@(self.speed),@"duration":@(self.length)} forKey:[self progressKey]];
 }
 - (void)releaseTrack {
+    [self sampleAudio];self.lastListen=0;
     [self.timer invalidate];self.timer=nil;
     [self.audio pause];
     if(self.audio){
@@ -199,6 +210,7 @@ static NSURL *mediaURL(NSString *key) {
             self.autoplay=NO;
             [self publish];
         }
+        [self sampleAudio];
         if(self.deadline>0 && self.deadline<=now()){self.deadline=0;[self pause];}
         else if(self.audio.rate>0)[self checkpoint];
         if(self.seekUntil && now()>self.seekUntil){self.seekUntil=0;[self publish];}
@@ -279,6 +291,9 @@ static NSURL *mediaURL(NSString *key) {
     if(![d isKindOfClass:[NSDictionary class]] || ![d[@"op"] isKindOfClass:[NSString class]]){reply(nil,@"Bad media command");return;}
     NSString *op=d[@"op"],*key=d[@"key"];
     NSURL *url=mediaURL(key);
+    if([op isEqualToString:@"journey"]){
+        reply(jsonString([self takeTime:d[@"ack"]]),nil);return;
+    }
     if([op isEqualToString:@"begin"]){
         if(self.output || root.presentedViewController){reply(nil,@"Another file is open.");return;}
         NSString *ext=d[@"ext"];
@@ -346,6 +361,7 @@ static NSURL *mediaURL(NSString *key) {
     if([op isEqualToString:@"pdf"]){
         PDFDocument *doc=url?[[PDFDocument alloc] initWithURL:url]:nil;
         if(!doc || [doc isLocked] || !doc.pageCount || root.presentedViewController){reply(nil,@"Choose an unlocked PDF on this device.");return;}
+        self.readingKey=key;
         self.pdfKey=[@"page-" stringByAppendingString:key];
         NSUInteger index=[(d[@"index"]?:[prefs() objectForKey:self.pdfKey]) integerValue];
         self.pdfReply=reply;
@@ -361,6 +377,8 @@ static NSURL *mediaURL(NSString *key) {
         UINavigationController *nav=[[UINavigationController alloc] initWithRootViewController:self.reader];
         nav.modalPresentationStyle=0;
         [root presentViewController:nav animated:YES completion:^{
+            self.lastRead=self.lastTouch=now();
+            self.pageTimer=[NSTimer scheduledTimerWithTimeInterval:5 target:self selector:@selector(samplePage:) userInfo:nil repeats:YES];
             self.pdf.autoScales=YES;
             [self.pdf goToPage:[doc pageAtIndex:index<doc.pageCount?index:0]];
             [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(pageChanged:) name:PDFViewPageChangedNotification object:self.pdf];
@@ -387,7 +405,7 @@ static NSURL *mediaURL(NSString *key) {
     else if([op isEqualToString:@"track"])[self loadTrack:[d[@"n"] integerValue] at:[d[@"position"] doubleValue] play:(self.audio.rate>0)];
     else if([op isEqualToString:@"sleep"])self.deadline=[d[@"n"] doubleValue];
     else if([op isEqualToString:@"speed"]){
-        self.speed=[d[@"n"] doubleValue];if(self.audio.rate>0)self.audio.rate=(float)self.speed;[self checkpoint];[self publish];
+        [self sampleAudio];self.speed=[d[@"n"] doubleValue];if(self.audio.rate>0)self.audio.rate=(float)self.speed;[self checkpoint];[self publish];
     }
     } @catch(id exception){[self failTrack];}
     reply(jsonString(@{@"time":@([self position]),@"duration":@(self.length),

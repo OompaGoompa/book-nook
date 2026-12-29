@@ -8,6 +8,7 @@ import { petTitle } from "./Activities";
 import { Icon, Btn } from "./Icon";
 import { PetFace } from "./PetFace";
 import { useRefresh } from "../media/Journal";
+import { paper, usePaper } from "../tracking";
 import { clock } from "../media/files";
 
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(n, b));
@@ -22,9 +23,7 @@ export function ChairView({
   update,
   atmosphere,
   playing,
-  award,
   obscured,
-  reading,
 }: {
   room: Room;
   seat: Seat;
@@ -36,16 +35,13 @@ export function ChairView({
   update: (s: Seat) => void;
   atmosphere: () => void;
   playing?: Book;
-  award: (pet?: string) => void;
   obscured: boolean;
-  reading: boolean;
 }) {
   const [chosen, choose] = useState<string>();
   const [sheet, show] = useState("");
   const [query, search] = useState("");
   const [hidden, hide] = useState(false);
-  const [seconds, tick] = useState(0);
-  const [timing, time] = useState(false);
+  const { running: timing, seconds, book: paperBook, blocked } = usePaper();
   const [cheer, say] = useState("");
   const aim = seat.gaze;
   const pointer = useRef(new Map<number, { x: number; y: number }>());
@@ -74,23 +70,6 @@ export function ChairView({
     show("");
     search("");
   };
-  const reward = useRef(award);
-  reward.current = award;
-  const companion = useRef(pet);
-  companion.current = pet;
-  useEffect(() => {
-    if (!timing && !reading) return;
-    const id = setInterval(() => {
-      if (!document.hidden) tick((s) => s + 1);
-    }, 1000);
-    return () => clearInterval(id);
-  }, [timing, reading]);
-  useEffect(() => {
-    if (seconds === 0 || seconds % 60 !== 0) return;
-    reward.current(seconds % 300 === 0 ? companion.current?.id : undefined);
-    if (seconds % 300 === 0 && companion.current)
-      say(petTitle(companion.current) + " earned a heart");
-  }, [seconds]);
   useEffect(() => {
     if (cheer) {
       const t = setTimeout(() => say(""), 2800);
@@ -226,11 +205,18 @@ export function ChairView({
               aria-label={
                 timing ? "Pause reading timer" : "Start reading timer"
               }
+              disabled={blocked}
               aria-pressed={timing}
-              onClick={() => time(!timing)}
+              onClick={() =>
+                paper(timing ? paperBook : (book?.id ?? ""), !timing)
+              }
             >
               <Icon name={timing ? "pauseAudio" : "listen"} size={15} />
-              {seconds || timing ? clock(seconds) : "Reading timer"}
+              {blocked
+                ? "Listening"
+                : seconds || timing
+                  ? clock(seconds)
+                  : "Reading timer"}
             </button>
           </div>
           <div className="chair-tray">

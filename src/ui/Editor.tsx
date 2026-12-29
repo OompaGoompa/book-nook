@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { sum, history } from "../sessions";
 import { registry } from "../scene/models";
 import { fromFile } from "../scene/custom";
 import { id, onShelf, type Item, type Room, type Book } from "../model";
@@ -68,7 +69,8 @@ export function Editor({
   notify: (s: string) => void;
   close: () => void;
 }) {
-  const { undo, redo } = useStore();
+  const { undo, redo, data } = useStore();
+  const earned = sum(history(data!)).seconds / 60;
   const [mode, set] = useState("Objects");
   const i = r.items.find((o) => o.id === chosen);
   const cases = r.items.filter((o) => onShelf(o.kind));
@@ -529,7 +531,9 @@ export function Editor({
           <div className="catalog grid grid-cols-2 gap-1 my-3">
             {Object.entries(registry)
               .filter(
-                ([kind]) => Object.hasOwn(pets, kind) === (mode === "Pets"),
+                ([kind, def]) =>
+                  earned >= (def.minutes ?? 0) &&
+                  Object.hasOwn(pets, kind) === (mode === "Pets"),
               )
               .map(([kind, def]) => (
                 <button className="soft" key={kind} onClick={() => add(kind)}>

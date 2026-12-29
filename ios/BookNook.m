@@ -172,8 +172,11 @@
     reply([NSNull null],nil);
 }
 
+- (void)sceneWillResignActive:(UIScene *)scene { [self.media samplePage:nil];self.media.inactive=YES; }
+- (void)sceneDidBecomeActive:(UIScene *)scene { self.media.inactive=NO;self.media.lastRead=self.media.lastTouch=now(); }
 - (void)sceneDidEnterBackground:(UIScene *)scene { [self.media checkpoint]; }
 - (void)sceneDidDisconnect:(UIScene *)scene {
+    [self.media.pageTimer invalidate];
     [self.media stop];
     WKWebView *web = self.web;
     [web.configuration.userContentController removeScriptMessageHandlerForName:@"bookNook" contentWorld:[WKContentWorld pageWorld]];

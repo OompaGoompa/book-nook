@@ -42,6 +42,7 @@ export const activeRoom = (d: Library) =>
 export function save(
   data: Library,
   mode: "layout" | "reset" | "keep" = "keep",
+  persisted?: (success: boolean) => void,
 ) {
   const s = useStore.getState();
   const history =
@@ -51,12 +52,16 @@ export function save(
         ? { undo: [], redo: [] }
         : {};
   useStore.setState({ data, ...history });
-  table.put(data, "current").catch(() =>
-    useStore.setState({
-      error:
-        "Could not save changes. Export a backup before leaving and check available storage.",
-    }),
-  );
+  table
+    .put(data, "current")
+    .then(() => persisted?.(true))
+    .catch(() => {
+      persisted?.(false);
+      useStore.setState({
+        error:
+          "Could not save changes. Export a backup before leaving and check available storage.",
+      });
+    });
 }
 const snapshot = ({ rooms, active }: Library) => ({ rooms, active });
 export async function restore(data: Library) {

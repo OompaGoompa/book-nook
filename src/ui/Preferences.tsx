@@ -1,9 +1,10 @@
 import { fullBackup, restoreBackup } from "../media/backup";
-import { totals } from "../sessions";
+import { totals, history, byDay, duration } from "../sessions";
 import { Appearance } from "./Appearance";
 import { useState } from "react";
 import { id, migrate, updateBooks, type Library } from "../model";
-import { save, activeRoom } from "../storage";
+import { finishTime } from "../tracking";
+import { save, current, activeRoom } from "../storage";
 import { newRoom, withSamples } from "../sample";
 import { goodreads, backup } from "../providers";
 import { Modal } from "./Entry";
@@ -93,7 +94,7 @@ export function Preferences({
       </Modal>
     );
   if (modal === "stats") {
-    const t = totals(d.minutes);
+    const t = totals(byDay(history(d)));
     const read = d.books.filter((b) => b.status === "Read"),
       rated = d.books.filter((b) => b.rating),
       year = new Date().getFullYear(),
@@ -105,25 +106,27 @@ export function Preferences({
       <Modal title="Reading stats" close={close}>
         <div className="bp-session">
           <strong>
-            {t.today} min today · {t.streak} day streak
+            {duration(t.today)} today · {t.streak} day streak
           </strong>
           <progress
-            value={t.today}
+            value={t.today / 60}
             max={d.goal ?? 15}
             aria-label="Reading goal"
           />
-          <p>{t.month} min in your reading chair this month</p>
+          <p>{duration(t.month)} reading and listening this month</p>
           <label>
             Daily goal
             <select
               value={d.goal ?? 15}
               onChange={(e) => save({ ...d, goal: Number(e.target.value) })}
             >
-              {[5, 10, 15, 20, 30, 45, 60].map((n) => (
-                <option key={n} value={n}>
-                  {n} minutes
-                </option>
-              ))}
+              {[...new Set([5, 10, 15, 20, 30, 45, 60, d.goal ?? 15])]
+                .sort((a, b) => a - b)
+                .map((n) => (
+                  <option key={n} value={n}>
+                    {n} minutes
+                  </option>
+                ))}
             </select>
           </label>
         </div>
@@ -287,7 +290,8 @@ export function Preferences({
             working(true);
             info("Preparing backup…");
             try {
-              await fullBackup(d, info);
+              finishTime();
+              await fullBackup(current(), info);
               info("Backup ready. Keep the ZIP in a safe place.");
             } catch {
               info(
@@ -300,7 +304,13 @@ export function Preferences({
         >
           Back up with media
         </button>
-        <button className="soft w-full mb-3" onClick={() => backup(d)}>
+        <button
+          className="soft w-full mb-3"
+          onClick={() => {
+            finishTime();
+            backup(current());
+          }}
+        >
           Export library
         </button>
         <label>

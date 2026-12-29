@@ -141,6 +141,18 @@ const mark = z.object({
 });
 export type Mark = z.infer<typeof mark>;
 const library = z.object({
+  activity: z
+    .array(
+      z.object({
+        day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        book: str,
+        read: z.number().nonnegative(),
+        listen: z.number().nonnegative(),
+        last: z.number().nonnegative(),
+      }),
+    )
+    .optional(),
+  timeReceipt: str.optional(),
   minutes: z
     .record(
       z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

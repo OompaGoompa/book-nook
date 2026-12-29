@@ -41,6 +41,13 @@ export function Dock({
         click={add}
       />
       <Btn name="paw" size={23} title="Pets" label="Pets" click={play} />
+      <Btn
+        name="stats"
+        title="Journey"
+        label="Journey"
+        pressed={tab === "Journey"}
+        click={() => go("Journey")}
+      />
       <Btn name="edit" size={22} title="Edit room" label="Edit" click={edit} />
     </nav>
   );
