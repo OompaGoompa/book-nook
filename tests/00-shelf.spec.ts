@@ -57,7 +57,10 @@ test("phone pinches on a book, pans and customizes furniture with safe reset", a
   await expect(p.locator("nav")).toBeHidden();
   await expect(p.locator(".now-looking")).toBeVisible();
   const before = await p.locator(".now-looking strong").textContent();
-  await swipe(75, 386, 250, 386);
+  // Begin on the wooden lip under the row. A slow software renderer can
+  // otherwise hold a book for 380ms before CDP delivers its first move,
+  // which intentionally starts a reorder instead of a camera pan.
+  await swipe(75, 410, 250, 410);
   await shot("slide");
   await expect(p.locator(".now-looking strong")).not.toHaveText(before!);
   await tap("Reset camera");
