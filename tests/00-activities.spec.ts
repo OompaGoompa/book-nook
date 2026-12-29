@@ -9,12 +9,11 @@ test.use({
 test("phone visits a pet, plays, renames it, catches fireflies and leaves full screen", async ({
   page: p,
 }) => {
-  test.setTimeout(150000);
   const errors: string[] = [];
   p.on("pageerror", (e) => errors.push(e.message));
   const btn = (name: string) =>
     p.getByRole("button", { name, exact: true }).first();
-  const tap = (name: string) => btn(name).tap({ timeout: 9000 });
+  const tap = (name: string) => btn(name).tap();
   const shot = async (name: string, delay = 1000) => {
     await p.waitForTimeout(delay);
     await p.screenshot({ path: "test-results/" + name + ".png" });
@@ -25,7 +24,7 @@ test("phone visits a pet, plays, renames it, catches fireflies and leaves full s
   await shot("home");
   await p.touchscreen.tap(183, 500);
   await shot("kitty");
-  await expect(btn("Rename pet")).toBeVisible({ timeout: 4000 });
+  await expect(btn("Rename pet")).toBeVisible();
   await tap("Play");
   await shot("toy", 540);
   await tap("Nap");

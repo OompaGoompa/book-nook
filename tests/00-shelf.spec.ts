@@ -9,8 +9,6 @@ test.use({
 test("phone pinches on a book, pans and customizes furniture with safe reset", async ({
   page: p,
 }) => {
-  test.setTimeout(120000);
-  p.setDefaultTimeout(7000);
   const errors: string[] = [];
   p.on("pageerror", (err) => errors.push(err.message));
   const tap = (name: string) =>
@@ -110,7 +108,6 @@ test("phone pinches on a book, pans and customizes furniture with safe reset", a
 test("phone renders a downloaded jacket upright in the WebGL room and on the shelf", async ({
   page: p,
 }) => {
-  test.setTimeout(85000);
   const tap = (name: string) =>
     p.getByRole("button", { name, exact: true }).first().tap();
   const png = await p.evaluate(() => {
@@ -191,8 +188,6 @@ test("phone renders a downloaded jacket upright in the WebGL room and on the she
 test("phone shelf locks, pages by swipe, lifts a jacket and returns to the room", async ({
   page: p,
 }) => {
-  test.setTimeout(120000);
-  p.setDefaultTimeout(7000);
   const errors: string[] = [];
   p.on("pageerror", (err) => errors.push(err.message));
   const tap = (name: string) =>
@@ -228,7 +223,7 @@ test("phone shelf locks, pages by swipe, lifts a jacket and returns to the room"
   await swipe(307, 383, 78, 380);
   await expect(p.getByText("Page 2 of 8")).toBeVisible();
   await tap("Previous covers");
-  await expect(p.getByText("Page 1 of 8")).toBeVisible({ timeout: 3500 });
+  await expect(p.getByText("Page 1 of 8")).toBeVisible();
   await p.waitForTimeout(450);
   await p.touchscreen.tap(195, 420);
   await expect(p.getByLabel("Book details")).toBeVisible();
@@ -237,7 +232,7 @@ test("phone shelf locks, pages by swipe, lifts a jacket and returns to the room"
   await swipe(245, 267, 88, 265);
   await expect(p.locator(".detail h2")).not.toHaveText(title!);
   await tap("Close");
-  await expect(p.getByLabel("Book details")).toHaveCount(0, { timeout: 3500 });
+  await expect(p.getByLabel("Book details")).toHaveCount(0);
   await tap("As arranged");
   await shot("as-arranged");
   await touch("touchStart", [

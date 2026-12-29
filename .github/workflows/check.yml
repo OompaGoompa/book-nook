@@ -5,18 +5,25 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm install -g pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
+      - if: matrix.shard == 1
+        run: pnpm lint
+      - if: matrix.shard == 1
+        run: pnpm typecheck
+      - if: matrix.shard == 1
+        run: pnpm test
       - run: pnpm build
       - name: Build the iPhone web bundle for the host test
         run: node ios/web.mjs
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
+      - run: pnpm exec playwright test --fully-parallel --workers=1 --shard=${{ matrix.shard }}/3

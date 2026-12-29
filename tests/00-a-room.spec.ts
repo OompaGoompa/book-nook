@@ -9,12 +9,11 @@ test.use({
 test("empty first launch, new pets and precise placement with one undo per turn", async ({
   page: p,
 }) => {
-  test.setTimeout(150000);
   const errors: string[] = [];
   p.on("pageerror", (err) => errors.push(err.message));
   const btn = (name: string) =>
     p.getByRole("button", { name, exact: true }).first();
-  const tap = (name: string) => btn(name).tap({ timeout: 10000 });
+  const tap = (name: string) => btn(name).tap();
   const shot = async (name: string, delay = 850) => {
     await p.waitForTimeout(delay);
     await p.screenshot({ path: "test-results/" + name + ".png" });

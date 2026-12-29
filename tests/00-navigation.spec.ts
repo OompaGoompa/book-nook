@@ -8,12 +8,11 @@ test.use({
 test("phone dock keeps room uncluttered and provides sheets for tools", async ({
   page: p,
 }) => {
-  test.setTimeout(140000);
   const errors: string[] = [];
   p.on("pageerror", (e) => errors.push(e.message));
   const btn = (name: string) =>
     p.getByRole("button", { name, exact: true }).first();
-  const tap = (name: string) => btn(name).tap({ timeout: 12000 });
+  const tap = (name: string) => btn(name).tap();
   const shot = async (name: string, delay = 650) => {
     await p.waitForTimeout(delay);
     await p.screenshot({ path: "test-results/" + name + ".png" });

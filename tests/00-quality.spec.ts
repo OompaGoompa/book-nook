@@ -13,7 +13,6 @@ for (const phone of [true, false]) {
         : { width: 1440, height: 900 },
     });
     test("4K photo preserves the room and canvas size", async ({ page: p }) => {
-      test.setTimeout(150000);
       const errors: string[] = [];
       p.on("pageerror", (err) => errors.push(err.message));
       const button = (name: string) =>
@@ -53,7 +52,6 @@ for (const phone of [true, false]) {
 test("phone empties a case, cancels, undoes and restores after reload", async ({
   page: p,
 }) => {
-  test.setTimeout(150000);
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto("/");
   await loadDemo(p);
