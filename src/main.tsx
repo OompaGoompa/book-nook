@@ -638,8 +638,8 @@ function Workspace({ data: d }: { data: Library }) {
           <div className="screen-actions">
             {!viewing && (
               <button
-                aria-label="Nook time"
-                title="Nook time"
+                aria-label="Pets"
+                title="Pets"
                 onClick={() => show("activities")}
               >
                 <Icon name="paw" />

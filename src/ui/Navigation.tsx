@@ -40,7 +40,7 @@ export function Dock({
         title="Add book"
         click={add}
       />
-      <Btn name="paw" size={23} title="Nook time" label="Nook" click={play} />
+      <Btn name="paw" size={23} title="Pets" label="Pets" click={play} />
       <Btn name="edit" size={22} title="Edit room" label="Edit" click={edit} />
     </nav>
   );

@@ -78,7 +78,7 @@ test("empty first launch, new pets and precise placement with one undo per turn"
     ["Panda", "Mochi"],
     ["Raccoon", "Pip"],
   ]) {
-    await tap("Nook time");
+    await tap("Pets");
     await tap("Visit " + name);
     await shot(species);
     await tap("High five");

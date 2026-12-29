@@ -154,8 +154,8 @@ export function Preferences({
         </p>
         <p>
           Tap a pet to visit, its name to rename it or Style to change its
-          appearance. Nook opens your pets, a firefly hunt and a surprise book
-          from the current selection.
+          appearance. Open Pets to visit a companion, hunt for fireflies
+          or pick a surprise book from the current selection.
         </p>
         <p>
           Drag the whole room to turn it. Pinch over a book to zoom, then slide

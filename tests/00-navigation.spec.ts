@@ -38,7 +38,9 @@ test("phone dock keeps room uncluttered and provides sheets for tools", async ({
   await tap("Room");
   await expect(btn("Clear filters")).toBeVisible();
   await tap("Clear filters");
-  await tap("Nook time");
+  await expect(btn("Pets")).toHaveText("Pets");
+  await tap("Pets");
+  await expect(p.locator("dialog .sheet-head")).toContainText("Pets");
   await shot("playsheet");
   await tap("Close");
   await tap("Add book");

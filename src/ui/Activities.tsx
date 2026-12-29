@@ -64,7 +64,7 @@ export function Activities({
 }) {
   const companions = room.items.filter(isPet);
   return (
-    <Modal title="Nook time" close={close}>
+    <Modal title="Pets" close={close}>
       <div className="pastimes">
         {companions.map((p) => (
           <button

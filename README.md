@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.7.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.7.1). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -27,7 +27,7 @@ Audio uses the iPhone playback session and background audio mode. A signed phone
 
 ### Browsing on a phone
 
-Use the floating bar to switch between **Room** and **Books**. The center **+** adds a book. **Nook** opens pets and activities, and **Edit** opens the room editor. Tap the room name to switch rooms. Tap **•••** for lighting, camera controls, statistics and settings. Swipe down on a sheet title to close it.
+Use the floating bar to switch between **Room** and **Books**. The center **+** adds a book. **Pets** opens your companions and activities, and **Edit** opens the room editor. Tap the room name to switch rooms. Tap **•••** for lighting, camera controls, statistics and settings. Swipe down on a sheet title to close it.
 
 In **Books**, search or filter your library, then return to **Room** to see matching titles highlighted. Tap the match count to refine your selection, or the × beside it to clear it. For a specific book, choose **Find in room** in its details.
 
@@ -49,11 +49,11 @@ Open **Edit → Empty bookshelf**. If you have several bookcases, tap the one yo
 
 <img src="docs/screenshots/confirm-empty.png" alt="Confirmation with the option to clear the top of the bookcase" width="220"> <img src="docs/screenshots/empty.png" alt="Empty bookcase with all 72 books safely off the shelf" width="220">
 
-### Nook time
+### Pets
 
 Tap the paw to visit a pet, catch five fireflies or let the app pick a book from the matching shelves. **Surprise me** favors your Want to read list and avoids repeating a book when another is available. The firefly hunt temporarily switches to night lighting. Tap **Done** to return to your usual lighting.
 
-Tap a pet or choose **Nook → Visit**. Give a treat, play ball, ask for a high five, dance or settle your companion for a nap. Tap its name to rename it. Choose **Style** to switch species or **Edit → Pets** to add a cat, dog, rabbit, fox, panda or raccoon. A pet faces you during a visit and returns to its saved angle afterward. Names travel with backups. Reset furniture replaces pets.
+Tap a pet or choose **Pets → Visit**. Give a treat, play ball, ask for a high five, dance or settle your companion for a nap. Tap its name to rename it. Choose **Style** to switch species or **Edit → Pets** to add a cat, dog, rabbit, fox, panda or raccoon. A pet faces you during a visit and returns to its saved angle afterward. Names travel with backups. Reset furniture replaces pets.
 
 <img src="docs/screenshots/pets.png" alt="Choose a companion from six portraits" width="230"> <img src="docs/screenshots/Fox-paw.png" alt="Ember the fox giving a high five" width="230"> <img src="docs/screenshots/Panda.png" alt="Visiting Mochi the panda" width="230">
 
