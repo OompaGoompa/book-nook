@@ -1,5 +1,26 @@
 # Books & Paws roadmap
 
+## Ideas for the next update
+
+These are proposals for the next planning round. Let players mix and match activities in any room, from the original reading room to Man Cave.
+
+### Interactive 3D weapon case
+
+- [ ] Give the weapons wall the same browsing controls as a bookcase. Tap to center the case, add individual 3D collectibles such as swords, knives and antique firearms, then drag them between display slots.
+- [ ] Tap a piece to lift it out, rotate it, zoom in and see its name and collection notes. Return it to the same slot or put it in storage without losing it.
+- [ ] Preserve each case’s arrangement across room switches, reloads and backups. Keep existing wall displays intact when upgrading.
+
+### Arcade game collection
+
+- [ ] Let either cabinet open a menu of short games with illustrated previews. Keep the existing matching game and add a maze, a game where you catch falling stars and a block puzzle.
+- [ ] Let players choose a favorite game for each cabinet’s screen, save personal bests locally and switch games without leaving the arcade.
+
+### Tabletop puzzle collection
+
+- [ ] Let players set a puzzle box on a table or desk, tap it for a close view and swap games. Leave a puzzle halfway through and come back to the same board.
+- [ ] **Color mixing** — Add drops of paint to a palette to match a target swatch. Let players undo a drop, clear the palette and see how close the mix is.
+- [ ] **Connect the colors** — Drag paths through a grid to join matching pairs of colored dots without crossing another path. Allow players to redraw a line with one finger. Use matching symbols so color is optional.
+
 ## 2.1.0 · Man Cave
 
 - [x] Add an optional stone library with a moonlit arch, leather reading chair, weapons display and two matching-game cabinets.
