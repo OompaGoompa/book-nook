@@ -1,5 +1,12 @@
 # Books & Paws roadmap
 
+## 2.0.0 · Journey and room catalog
+
+- [x] Track reading and listening separately, with per-book history, a paper timer, goals, a calendar, a yearly recap and room rewards.
+- [x] Check native listening credit during the two-track MP3 simulator test. Keep signed-device checks below open.
+- [x] Browse and search room items by category, swap similar pieces and place three new tabletop appliances.
+- [x] Name, categorize and reuse imported models within a room. Generate catalog art from the same code that draws the room.
+
 ## 1.9.0 · Reading chair and playback reliability
 
 - [x] Open MP3 and M4B files asynchronously on iPhone. Delay session activation until Play. Keep the shelf textures in place while lifting or returning a book.
@@ -32,7 +39,8 @@ Start with the [device checks](#next-release--iphone-reliability). Pick a task b
 2. **Navigate complex books.** Support EPUB navigation files, chapter time remaining and custom track ordering.
 3. **Expand the reading journal.** Search all notes, edit highlights and export a personal reading log.
 4. **Manage storage.** Measure large archive restores, reclaim unused attachments and relink moved files.
-5. **Expand the room.** Explore more room shapes, pet coats, furniture sets and a widget for the current book. Benchmark the chair and close-up textures on older phones before increasing detail further.
+5. **Build a reusable model collection.** Keep imports independently of placed copies. Add thumbnail previews for user models and let people move them between rooms without embedding duplicate meshes.
+6. **Expand the room.** Explore more room shapes, pet coats, furniture sets and a widget for the current book. Benchmark the chair and close-up textures on older phones before increasing detail further.
 
 ## Earlier releases
 

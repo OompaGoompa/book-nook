@@ -31,7 +31,24 @@ React renders the navigation, editor and dialogs. Tailwind utilities and src/sty
 
 ## Add a decoration
 
-Write a Draw function in src/scene/models.ts using the Shapes helpers. Set the origin at the middle of the footprint with the base at y = 0. Positive y is up and positive z faces the viewer. Register a stable kind and a single Spec in registry, including title, dimensions, color and draw. Mark a prop small to allow tabletop placement, wall for back-wall mounting or surface for a supporting piece. The editor and bounds checker read the same entry. Test one instance, a duplicate and a save/reload. Document the art in ASSETS.md.
+Add one entry to `registry` in [src/scene/models.ts](../src/scene/models.ts). Use a stable kind, a display title, a category, bounding dimensions, default color and a draw function. For example, this entry creates a little ceramic trinket tray.
+
+```ts
+tray: {
+  title: "Trinket tray", category: "Decor", keywords: "ceramic dish",
+  w: 0.48, h: 0.07, d: 0.48, color: "#589584", small: true,
+  draw: ({ tube }, color) => {
+    tube(color, 0, 0.035, 0, 0.24, 0.07, 0.19);
+  },
+},
+```
+
+- The origin is the middle of the footprint at floor level. Positive y points up, positive z faces the viewer. Mark a prop `small` for tabletop placement, `wall` for back-wall mounting or `surface` for a supporting piece.
+- Reuse a category or type a new category name. The editor derives chips, search and import choices directly from the registry. Reserve All for the entire catalog and Pets for companions. Compatible pieces in the same category automatically appear as alternatives. Categories never grant shelf or pet behavior.
+- Run `node scripts-catalog.mjs` with Playwright Chromium installed. On Windows with Edge, run `$env:EDGE='1'; node scripts-catalog.mjs` in PowerShell. Commit the generated `src/ui/preview-images.json`. It keeps rendering work off phones. Until regenerated, a new item shows its category in place of a thumbnail.
+- Test placement, color, swap, duplicate and save/reload. Document the art in ASSETS.md. The editor test in `tests/catalog.spec.ts` covers search, import, category edits and persistence.
+
+For personal imports, `modelTitle` and `modelCategory` are optional fields on the existing embedded item. Catalog entries are unique by kind in the current room. Older models default to Custom model in Decor. No separate copy of a file is created just to list it.
 
 ## Add a book provider
 
@@ -40,6 +57,12 @@ Implement Provider.search(query, signal) from src/providers.ts. Return Hit objec
 ## Add a filter
 
 Add a string key to filterKeys in src/model.ts. Choose a neutral empty value and implement the predicate in matches. Add a labeled control in src/ui/Search.tsx calling change with the previous filters plus the new value. The two views and presets consume that shared object. Test combinations, clearing, restoring and missing fields in src/library.test.ts. If you change the meaning of existing stored values, migrate the backup format.
+
+## Journey
+
+`src/tracking.ts` coordinates the paper timer, reader activity, web audio and native receipts. `src/sessions.ts` splits elapsed seconds at local midnight and aggregates by title and date. The version 2 library keeps optional activity rows and a receipt ID alongside legacy unassigned minute totals. Old libraries need no destructive rewrite. The UI derives all periods, goals and rewards from the same rows.
+
+On iPhone, `ios/Time.h` samples real AVPlayer movement and PDF activity, sealing pending time under an ID until the web client confirms that its library save completed. A retry with the same ID is safe. The receipt queue is device-local. Backups include credited activity.
 
 ## Reading and listening
 

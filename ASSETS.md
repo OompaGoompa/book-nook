@@ -1,5 +1,7 @@
 # Asset inventory
 
+Journey artwork, catalog thumbnails and the radio, coffee maker, record player, moon lantern and hourglass models are original code-generated assets under the project MIT license. See `src/ui/JourneyArt.tsx`, `src/scene/models.ts` and `scripts-catalog.mjs`. The preview JSON contains generated WebP images. Journey and catalog screenshots show the app with its own generated artwork.
+
 All bundled artwork is original to Books & Paws, generated in code and released under the repository’s MIT license.
 
 | Asset | Source |

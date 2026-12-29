@@ -88,6 +88,8 @@ const item = z.object({
   affection: z.number().int().nonnegative().optional(),
   wearable: z.enum(["Bow", "Crown", "None"]).optional(),
   model: str.optional(),
+  modelTitle: str.optional(),
+  modelCategory: str.optional(),
 });
 export type Item = z.infer<typeof item>;
 const room = z.object({

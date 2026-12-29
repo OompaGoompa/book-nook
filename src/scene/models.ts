@@ -468,6 +468,8 @@ const fireplace: Draw = ({ box, group, haze }, c) => {
   box(dark, 0, 0.303, 0.407, 1.31, 0.133, 0.103, 0.033);
 };
 interface Spec {
+  category: string;
+  keywords?: string;
   title: string;
   w: number;
   d: number;
@@ -485,6 +487,7 @@ export const registry: Record<string, Spec> = {
       ["shelf", "arch", "ladder"][i],
       {
         title,
+        category: "Shelves",
         w: 4.35,
         h: 3.9,
         d: 0.72,
@@ -496,6 +499,8 @@ export const registry: Record<string, Spec> = {
   ),
   sofa: {
     title: "Sofa",
+    keywords: "couch",
+    category: "Seating",
     w: 3.21,
     h: 1.6,
     d: 1.45,
@@ -504,6 +509,7 @@ export const registry: Record<string, Spec> = {
   },
   loveseat: {
     title: "Loveseat",
+    category: "Seating",
     w: 2.31,
     h: 1.6,
     d: 1.45,
@@ -512,6 +518,7 @@ export const registry: Record<string, Spec> = {
   },
   palm: {
     title: "Parlor palm",
+    category: "Plants",
     w: 1.08,
     h: 2.56,
     d: 1.04,
@@ -521,6 +528,7 @@ export const registry: Record<string, Spec> = {
   },
   flowers: {
     title: "Daisies",
+    category: "Plants",
     w: 0.88,
     h: 1.7,
     d: 0.88,
@@ -530,6 +538,7 @@ export const registry: Record<string, Spec> = {
   },
   chair: {
     title: "Armchair",
+    category: "Seating",
     w: 1.75,
     h: 1.94,
     d: 1.66,
@@ -538,6 +547,7 @@ export const registry: Record<string, Spec> = {
   },
   rug: {
     title: "Woven rug",
+    category: "Decor",
     w: 4.44,
     h: 0.04,
     d: 3.08,
@@ -546,6 +556,7 @@ export const registry: Record<string, Spec> = {
   },
   table: {
     title: "Tea table",
+    category: "Tables",
     w: 1.32,
     h: 0.87,
     d: 1.32,
@@ -555,6 +566,7 @@ export const registry: Record<string, Spec> = {
   },
   desk: {
     title: "Writing desk",
+    category: "Tables",
     w: 2.35,
     h: 1.14,
     d: 1.12,
@@ -569,6 +581,7 @@ export const registry: Record<string, Spec> = {
   },
   lamp: {
     title: "Floor lamp",
+    category: "Lighting",
     w: 0.89,
     h: 3.07,
     d: 0.89,
@@ -577,6 +590,7 @@ export const registry: Record<string, Spec> = {
   },
   plant: {
     title: "Houseplant",
+    category: "Plants",
     w: 0.859,
     h: 1.96,
     d: 0.859,
@@ -586,6 +600,7 @@ export const registry: Record<string, Spec> = {
   },
   ivy: {
     title: "Trailing ivy",
+    category: "Plants",
     w: 0.59,
     h: 0.59,
     d: 0.52,
@@ -595,6 +610,8 @@ export const registry: Record<string, Spec> = {
   },
   frame: {
     title: "Mountain print",
+    keywords: "painting art frame",
+    category: "Walls",
     w: 1.24,
     h: 1.5,
     d: 0.15,
@@ -604,6 +621,7 @@ export const registry: Record<string, Spec> = {
   },
   clock: {
     title: "Clock",
+    category: "Walls",
     w: 1.01,
     h: 1.01,
     d: 0.16,
@@ -613,6 +631,7 @@ export const registry: Record<string, Spec> = {
   },
   lights: {
     title: "String lights",
+    category: "Lighting",
     w: 7.2,
     h: 0.61,
     d: 0.12,
@@ -625,6 +644,7 @@ export const registry: Record<string, Spec> = {
       kind,
       {
         title: pets[kind].label,
+        category: "Pets",
         w: 1.34,
         d: 1.05,
         h: pets[kind].height,
@@ -636,6 +656,7 @@ export const registry: Record<string, Spec> = {
   ),
   globe: {
     title: "Globe",
+    category: "Decor",
     w: 0.96,
     h: 1.08,
     d: 0.8,
@@ -645,6 +666,7 @@ export const registry: Record<string, Spec> = {
   },
   lantern: {
     title: "Moon lantern",
+    category: "Lighting",
     minutes: 15,
     w: 0.7,
     d: 0.4,
@@ -677,6 +699,7 @@ export const registry: Record<string, Spec> = {
   },
   hourglass: {
     title: "Golden hourglass",
+    category: "Decor",
     minutes: 60,
     w: 0.52,
     d: 0.52,
@@ -697,6 +720,7 @@ export const registry: Record<string, Spec> = {
   },
   candle: {
     title: "Candle",
+    category: "Lighting",
     w: 0.266,
     h: 0.527,
     d: 0.266,
@@ -710,6 +734,7 @@ export const registry: Record<string, Spec> = {
   },
   mug: {
     title: "Tea mug",
+    category: "Decor",
     w: 0.419,
     h: 0.352,
     d: 0.35,
@@ -723,6 +748,7 @@ export const registry: Record<string, Spec> = {
   },
   ends: {
     title: "Bookends",
+    category: "Decor",
     w: 0.52,
     h: 0.34,
     d: 0.32,
@@ -736,8 +762,104 @@ export const registry: Record<string, Spec> = {
       }
     },
   },
+  radio: {
+    title: "Table radio",
+    category: "Appliances",
+    keywords: "vintage speaker music",
+    w: 0.89,
+    h: 0.6,
+    d: 0.38,
+    color: "#438681",
+    small: true,
+    draw: ({ box, ball, tube, hoop }, c) => {
+      for (const x of [-0.3, 0.3])
+        box(dark, x, 0.04, 0, 0.14, 0.08, 0.24, 0.03);
+      box(c, 0, 0.32, 0, 0.88, 0.52, 0.32, 0.081);
+      box("#e8bc82", 0, 0.32, 0.152, 0.79, 0.43, 0.053, 0.025);
+      tube("#5c3c34", -0.16, 0.32, 0.18, 0.183, 0.03, 0.183, 0, half);
+      for (let k = -5; k <= 5; k++)
+        box(
+          "#c89966",
+          -0.16,
+          0.32 + 0.03 * k,
+          0.197,
+          2 * Math.sqrt(0.177 ** 2 - (0.03 * k) ** 2),
+          0.012,
+          0.01,
+        );
+      hoop(gold, -0.16, 0.32, 0.199, 0.183, 0.013);
+      box("#503430", 0.19, 0.41, 0.187, 0.27, 0.114, 0.026, 0.011);
+      for (let j = 0; j < 9; j++)
+        box(
+          linen,
+          0.09 + 0.025 * j,
+          0.434,
+          0.203,
+          0.006,
+          j % 2 ? 0.025 : 0.04,
+          0.007,
+        );
+      box("#e1774e", 0.231, 0.41, 0.208, 0.013, 0.088, 0.01);
+      for (const x of [0.106, 0.27]) {
+        tube(c, x, 0.237, 0.206, 0.06, 0.059, 0.06, 0, half);
+        ball(gold, x, 0.24, 0.235, 0.043, 0.043, 0.013);
+      }
+    },
+  },
+  espresso: {
+    title: "Coffee maker",
+    category: "Appliances",
+    keywords: "espresso machine cafe kitchen",
+    w: 0.66,
+    h: 0.85,
+    d: 0.59,
+    color: "#bf6651",
+    small: true,
+    draw: ({ box, tube, hoop, ball }, c) => {
+      box(c, 0, 0.064, 0, 0.66, 0.128, 0.59, 0.05);
+      box(c, 0, 0.384, -0.177, 0.61, 0.7, 0.205, 0.077);
+      box(c, 0, 0.688, 0, 0.66, 0.298, 0.59, 0.081);
+      box("#43312c", 0, 0.137, 0.08, 0.53, 0.037, 0.37, 0.015);
+      for (let j = -5; j <= 5; j++)
+        box("#c0986a", j * 0.042, 0.158, 0.08, 0.018, 0.01, 0.34);
+      tube(gold, 0, 0.508, 0.098, 0.106, 0.091);
+      tube(dark, 0, 0.465, 0.096, 0.03, 0.076);
+      tube(gold, 0, 0.69, 0.295, 0.091, 0.031, 0.091, 0, half);
+      tube(linen, 0, 0.69, 0.315, 0.073, 0.014, 0.073, 0, half);
+      box(dark, 0.012, 0.707, 0.324, 0.008, 0.058, 0.009, 0, -0.6);
+      for (const x of [-0.19, 0.19])
+        ball(gold, x, 0.69, 0.29, 0.046, 0.046, 0.032);
+      tube(linen, 0, 0.27, 0.119, 0.132, 0.219, 0.084);
+      tube("#5f311c", 0, 0.381, 0.119, 0.117, 0.004);
+      hoop(linen, 0.128, 0.286, 0.119, 0.068, 0.02);
+    },
+  },
+  player: {
+    title: "Record player",
+    category: "Appliances",
+    keywords: "vinyl music turntable",
+    w: 0.96,
+    h: 0.27,
+    d: 0.74,
+    color: "#996143",
+    small: true,
+    draw: ({ box, tube, hoop }, c) => {
+      box(dark, 0, 0.051, 0, 0.85, 0.102, 0.61, 0.025);
+      box(c, 0, 0.126, 0, 0.96, 0.145, 0.74, 0.034);
+      tube("#252331", -0.109, 0.217, 0, 0.319, 0.044);
+      for (let j = 0; j < 5; j++)
+        hoop("#413d47", -0.109, 0.24, 0, 0.15 + j * 0.034, 0.005, half);
+      tube("#d67656", -0.109, 0.242, 0, 0.116, 0.01);
+      tube(linen, -0.109, 0.251, 0, 0.026, 0.021);
+      tube(gold, 0.346, 0.225, -0.217, 0.072, 0.071);
+      box(linen, 0.273, 0.263, -0.015, 0.03, 0.029, 0.434, 0.01, 0, -0.34);
+      box(dark, 0.192, 0.26, 0.189, 0.063, 0.05, 0.111, 0.012, 0, -0.34);
+      tube(gold, 0.365, 0.235, 0.22, 0.044, 0.074);
+    },
+  },
   fire: {
     title: "Fireplace",
+    category: "Appliances",
     w: 2.69,
     h: 1.56,
     d: 1.17,

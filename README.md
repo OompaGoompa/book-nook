@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v1.9.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.0.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -33,7 +33,18 @@ Open **••• → Atmosphere** to follow local time, change window weather, p
 
 Tap an armchair or sofa, or open **••• → Reading chair**. Drag to look around, pinch to zoom and tap the background to hide the controls. The Room button stays within reach. Invite a pet, tap it for a cuddle or choose **Read alone**. Use the book tray to pick a title or attach your own file. The music note brings a minimized audiobook back into view.
 
-Reading in an EPUB from the chair counts toward your daily goal. For a paper book or a listening session, start the reading timer. Each full minute in the foreground counts once, and your companion earns a heart every five minutes. **Reading stats** shows progress and the current streak. Open **Atmosphere** for new window scenery, or tap your pet's name during a visit to pick a personality.
+Open **Atmosphere** for new window scenery, or tap your pet’s name during a visit to pick a personality.
+
+### Track reading and listening
+
+**Journey** shows your daily goal, streak, calendar and totals by book. Pick a day, compare periods or open the year recap. Earlier chair sessions keep their original totals. They have no book attribution.
+
+- Open an EPUB or PDF to start. Hiding the reader stops credit. After three minutes without interaction, turn a page or interact to resume.
+- Press Play to log listening. Pauses and skipped audio earn no time. A minute at double speed counts as one minute. On iPhone the native player records playback while the web view sleeps and syncs when you return.
+- Tap **Start** in Journey for a paper book. Choose a title or leave it unassigned. The timer counts visible time. Reading or playing a file takes over from the paper timer.
+- Earn a pet heart every five minutes with a companion. Find **Moon lantern** under Lighting after 15 total minutes and **Golden hourglass** under Decor after 60.
+
+<img src="docs/screenshots/journey.png" alt="A sleeping cat above the daily goal, saved paper session and per-book reading history" width="225">
 
 <img src="docs/screenshots/chair.png" alt="Maple curled up on a green blanket in the reading chair" width="225"> <img src="docs/screenshots/bindings.png" alt="A close view of foil bands and titles on the shelf" width="225">
 
@@ -84,6 +95,14 @@ Choose **As arranged** for your original rows and stacks. Pinch to zoom, drag to
 <img src="docs/screenshots/shelf.png" alt="Cover browsing on a phone" width="240"> <img src="docs/screenshots/book.png" alt="Book detail sheet" width="240"> <img src="docs/screenshots/as-arranged.png" alt="Front view of the original bookshelf" width="240">
 
 ### Make the room yours
+
+Open **Edit → Objects** and swipe across the categories or tap the magnifier to search all items. Tap a preview to place it. Select a piece in the scene or use the arrow beside the editor title. Try the new **Appliances** category for a tabletop radio, coffee maker, record player or fireplace. The tabletop appliances are decorative.
+
+Use **+** in the item catalog to import a self-contained GLB or glTF up to 12 MB. Choose a name and category and tap **Place model**. The category defaults to the one you were browsing. Change it on a placed model to update its copies in this room. A model is available for reuse while at least one copy remains in that room. Keep the original file. Categories group models for browsing. Imported pieces retain their normal floor and tabletop placement rules.
+
+<img src="docs/screenshots/catalog.png" alt="Appliances with miniature previews in the room editor" width="225"> <img src="docs/screenshots/items.png" alt="The complete catalog with shelves, furniture and plants" width="225">
+
+[Add your own built-in model and category](docs/ARCHITECTURE.md#add-a-decoration).
 
 Tap a plant, chair or other furnishing to open its controls. Drag freely or tap the arrows for small steps. Scrub the rotation slider to turn a piece and use the curved arrows for one-degree changes. Turn on **Snap** for grid placement and 15-degree turns. A drag or slider gesture takes one Undo. Tap a style to swap pieces. A larger replacement may be scaled down or moved nearby to fit. Use the swatches for color, the size controls for scale, or More options for precise changes. **Edit → Objects** also lets you select an existing piece by name or add a new one. **Edit → Room** has wallpaper, curtains, lighting and themes that coordinate seating and rug colors.
 

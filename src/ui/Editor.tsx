@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { sum, history } from "../sessions";
 import { registry } from "../scene/models";
-import { fromFile } from "../scene/custom";
-import { id, onShelf, type Item, type Room, type Book } from "../model";
+import { Catalog, groups, variants, type Imported } from "./Catalog";
+import { onShelf, type Item, type Room, type Book } from "../model";
 import { Rotation, type Preview } from "./Rotation";
 import { pets } from "../companions";
 import { PetFace } from "./PetFace";
@@ -33,15 +33,6 @@ const palettes = [
   ["Cream", "#ffe4bb"],
   ["Walnut", "#72402d"],
   ["Charcoal", "#393539"],
-];
-const options = [
-  ["chair", "loveseat", "sofa"],
-  ["plant", "palm", "flowers", "ivy"],
-  ["table", "desk"],
-  ["shelf", "arch", "ladder"],
-  ["clock", "frame"],
-  ["globe", "candle", "mug", "ends"],
-  Object.keys(pets),
 ];
 const outfits = [
   ["#80a99b", "#bb722a", "#417766", "#ffedcf", "Botanical"],
@@ -90,7 +81,9 @@ export function Editor({
       notify={notify}
     />
   );
-  const styles = options.find((row) => i && row.includes(i.kind));
+  const styles = i && variants(i, earned);
+  const [group, setGroup] = useState("All");
+  const [query, setQuery] = useState("");
   function reset() {
     if (
       !window.confirm(
@@ -117,14 +110,14 @@ export function Editor({
       if (auto) document.querySelector(".editor")?.scrollTo(0, 0);
     } else notify("Not enough space. Move an object or reduce its size.");
   }
-  function add(kind: string, model?: string) {
+  function add(kind: string, custom?: Imported) {
     const next = piece(kind, 0, 1.88, registry[kind]?.color || "#ffffff");
     if (onShelf(kind)) {
       next.width = 2.1;
       next.height = 2.94;
       next.rows = 4;
     }
-    change({ ...next, model }, true);
+    change({ ...next, ...custom }, true);
   }
   function sort(key: string) {
     if (!i || !key) return;
@@ -164,7 +157,25 @@ export function Editor({
     <aside className="editor card">
       <div className="edit-head">
         <header>
-          <h2>{i ? spec(i).title : "Edit room"}</h2>
+          <div className="item-pick">
+            <h2>{i ? spec(i).title : "Edit room"}</h2>
+            <Icon name="down" size={16} />{" "}
+            <select
+              aria-label="Select in room"
+              value=""
+              onChange={(e) => {
+                pick(e.target.value);
+                document.querySelector(".editor")?.scrollTo(0, 0);
+              }}
+            >
+              <option value="">Select in room</option>
+              {r.items.map((o, j) => (
+                <option key={o.id} value={o.id}>
+                  {j + 1}. {spec(o).title}
+                </option>
+              ))}
+            </select>
+          </div>
           <Btn
             name="undo"
             title="Undo"
@@ -270,6 +281,28 @@ export function Editor({
               ))}
             </div>
           )}
+          {i.model && (
+            <label>
+              Model category
+              <select
+                value={spec(i).category}
+                onChange={(e) => {
+                  const modelCategory = e.target.value;
+                  edit({
+                    ...r,
+                    items: r.items.map((o) =>
+                      o.kind === i.kind ? { ...o, modelCategory } : o,
+                    ),
+                  });
+                  setGroup(modelCategory);
+                }}
+              >
+                {groups.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {!i.model && i.kind !== "lights" && (
             <div className="swatches" aria-label="Color choices">
               {palettes.map(([name, color]) => (
@@ -353,6 +386,28 @@ export function Editor({
                   />
                 </label>
               ))}
+              {i.model && (
+                <label>
+                  Model category
+                  <select
+                    value={spec(i).category}
+                    onChange={(e) => {
+                      const modelCategory = e.target.value;
+                      edit({
+                        ...r,
+                        items: r.items.map((o) =>
+                          o.kind === i.kind ? { ...o, modelCategory } : o,
+                        ),
+                      });
+                      setGroup(modelCategory);
+                    }}
+                  >
+                    {groups.map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {!i.model && i.kind !== "lights" && (
                 <label>
                   Color
@@ -512,63 +567,23 @@ export function Editor({
         </>
       ) : (
         <>
-          <div className="object-actions">
-            <select
-              aria-label="Select in room"
-              value=""
-              onChange={(e) => pick(e.target.value)}
-            >
-              <option value="">Select in room</option>
-              {r.items.map((o, j) => (
-                <option key={o.id} value={o.id}>
-                  {j + 1}. {spec(o).title}
-                </option>
-              ))}
-            </select>
-            {restore}
-          </div>
-          {mode === "Objects" && clear}
-          <div className="catalog grid grid-cols-2 gap-1 my-3">
-            {Object.entries(registry)
-              .filter(
-                ([kind, def]) =>
-                  earned >= (def.minutes ?? 0) &&
-                  Object.hasOwn(pets, kind) === (mode === "Pets"),
-              )
-              .map(([kind, def]) => (
+          {mode === "Objects" ? (
+            <Catalog
+              {...{ group, setGroup, query, setQuery, earned, add, notify }}
+              items={r.items}
+            />
+          ) : (
+            <div className="catalog grid grid-cols-2 gap-1 my-3">
+              {Object.keys(pets).map((kind) => (
                 <button className="soft" key={kind} onClick={() => add(kind)}>
-                  {mode === "Pets" ? (
-                    <PetFace kind={kind} color={def.color} />
-                  ) : (
-                    <span
-                      className="furniture-chip"
-                      style={{ backgroundColor: def.color }}
-                    />
-                  )}
-                  {def.title}
+                  <PetFace kind={kind} color={registry[kind].color} />
+                  {registry[kind].title}
                 </button>
               ))}
-          </div>
-          {mode === "Objects" && (
-            <label>
-              Import embedded GLB or glTF
-              <input
-                type="file"
-                accept=".glb,.gltf"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (file)
-                    try {
-                      add("custom-" + id(), await fromFile(file));
-                    } catch {
-                      notify(
-                        "Choose a self-contained GLB or glTF up to 12 MB.",
-                      );
-                    }
-                }}
-              />
-            </label>
+            </div>
           )}
+          <div className="object-actions">{restore}</div>
+          {mode === "Objects" && clear}
         </>
       )}
       {(i || mode === "Room") && restore}

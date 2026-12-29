@@ -5,7 +5,8 @@ import { isPet, pets } from "./companions";
 import { world } from "./layout";
 export const spec = (i: Item) =>
   registry[i.kind] ?? {
-    title: "Custom model",
+    title: i.modelTitle || "Custom model",
+    category: i.modelCategory || "Decor",
     w: 1,
     h: 1,
     d: 1,
