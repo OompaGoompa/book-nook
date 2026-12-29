@@ -9,17 +9,17 @@ import { Companion } from "./companion";
 import { isPet } from "../companions";
 
 // The overview is a cutaway. Close its open sides only while seated.
-function interior(wall: string, color: string) {
+function interior(wall: string, color: string, stone: boolean) {
   const b = builder("wood");
   b.box(wall, 4.12, 2.5, 0, 0.24, 5, 6.52);
   b.box(wall, 0, 2.5, 3.16, 8.4, 5, 0.24);
-  b.box("#f2dfc0", 0, 5.06, 0, 8.4, 0.15, 6.54);
+  b.box(stone ? "#45435a" : "#f2dfc0", 0, 5.06, 0, 8.4, 0.15, 6.54);
   for (const y of [0.12, 1.18, 4.86]) {
     b.box("#865034", 3.93, y, 0, 0.14, 0.135, 6.2, 0.01);
     b.box("#865034", 0, y, 2.98, 8, 0.135, 0.14, 0.01);
   }
   for (let k = -3; k <= 3; k++)
-    b.box("#9a5b36", k, 4.95, 0, 0.114, 0.16, 6.15, 0.015);
+    b.box(stone ? "#50333a" : "#9a5b36", k, 4.95, 0, 0.114, 0.16, 6.15, 0.015);
   for (let k = -4; k <= 4; k++) {
     b.box("#a6683c", k, 0.62, 3, 0.061, 1.1, 0.06);
     b.box("#a6683c", 3.94, 0.62, k * 0.74, 0.061, 1.1, 0.06);
@@ -39,13 +39,19 @@ function interior(wall: string, color: string) {
       0.048,
     );
   }
-  const wool = "#376357",
+  const wool = stone ? "#34335c" : "#376357",
     wheat = "#e6b970";
   blanket.box(wool, 0, -0.046, 0.08, 1.21, 0.09, 0.78, 0.043);
   for (let j = -8; j <= 8; j++) {
     const x = j * 0.067;
     blanket.box(
-      j % 3 === 0 ? "#467467" : "#3c695c",
+      stone
+        ? j % 3 === 0
+          ? "#78404a"
+          : "#464268"
+        : j % 3 === 0
+          ? "#467467"
+          : "#3c695c",
       x,
       0.001,
       0.08,
@@ -54,7 +60,7 @@ function interior(wall: string, color: string) {
       0.73,
     );
     blanket.line(
-      j % 2 === 0 ? "#567c67" : wool,
+      j % 2 === 0 ? (stone ? "#c68d61" : "#567c67") : wool,
       0.008,
       [x, 0, -0.293],
       [x, -0.05, -0.323],
@@ -83,8 +89,8 @@ export function Chair({
   const { size, invalidate } = useThree();
   const eye = useMemo(() => new T.PerspectiveCamera(78, 1, 0.022, 30), []);
   const { walls, lap } = useMemo(
-    () => interior(room.wall, item.color),
-    [room.wall, item.color],
+    () => interior(room.wall, item.color, room.paper === "Stone"),
+    [room.wall, item.color, room.paper],
   );
   const pet = room.items.find((i) => i.id === seat.pet && isPet(i));
   const friend = useMemo(() => (pet ? model(pet) : null), [pet]);

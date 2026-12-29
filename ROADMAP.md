@@ -1,5 +1,10 @@
 # Books & Paws roadmap
 
+## 2.1.0 · Man Cave
+
+- [x] Add an optional stone library with a moonlit arch, leather reading chair, weapons display and two matching-game cabinets.
+- [x] Keep the original layout and books when creating a themed room. Restore the matching furniture set on reset.
+
 ## 2.0.0 · Journey and room catalog
 
 - [x] Track reading and listening separately, with per-book history, a paper timer, goals, a calendar, a yearly recap and room rewards.

@@ -8,6 +8,8 @@ import { save, current, activeRoom } from "../storage";
 import { newRoom, withSamples } from "../sample";
 import { goodreads, backup } from "../providers";
 import { Modal } from "./Entry";
+import previews from "./preview-images.json";
+import "./cave.css";
 import { parseModel } from "../scene/custom";
 export function Preferences({
   d,
@@ -24,9 +26,14 @@ export function Preferences({
   const [message, info] = useState(""),
     [name, set] = useState("");
   const room = activeRoom(d);
-  function add(copy: boolean) {
-    const title = name.trim() || "Room " + (d.rooms.length + 1);
-    const r = copy ? { ...room, id: id(), name: title } : newRoom(title);
+  function add(copy: boolean, cave = false) {
+    const base = cave ? "Man Cave" : "Room " + (d.rooms.length + 1);
+    let title = name.trim() || base;
+    for (let n = 2; d.rooms.some((r) => r.name === title); n++)
+      title = (name.trim() || base) + " " + n;
+    const r = copy
+      ? { ...room, id: id(), name: title }
+      : newRoom(title, cave ? "cave" : undefined);
     save(
       updateBooks({ ...d, rooms: [...d.rooms, r], active: r.id }, d.books),
       "layout",
@@ -78,6 +85,18 @@ export function Preferences({
             Rename
           </button>
         </div>
+        <button
+          className="cave-create"
+          aria-label="Create Man Cave"
+          onClick={() => add(false, true)}
+        >
+          <span>
+            <small>NEW ROOM</small>
+            <strong>Man Cave</strong>
+            <span>Stone walls, a weapons display and two playable arcades</span>
+          </span>
+          <img alt="" src={previews.arcade} />
+        </button>
         {d.rooms.length > 1 && (
           <button
             onClick={() => {

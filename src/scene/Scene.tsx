@@ -902,6 +902,13 @@ function Inside(props: SceneProps) {
           color={evening ? "#ffd298" : "#c2ddff"}
         />
       )}
+      {night && room.paper === "Stone" && (
+        <directionalLight
+          position={[3.8, 3, 5.1]}
+          color="#f9d5bc"
+          intensity={1.06}
+        />
+      )}
       {friend && (
         <pointLight
           position={[friend.x, friend.y + 2.3, friend.z + 1.4]}

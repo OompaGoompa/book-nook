@@ -1,4 +1,5 @@
 import * as T from "three";
+import { stoneWalls } from "./cave";
 import { builder, landscape, linen, shade, rng, texture } from "./shapes";
 export function shell(
   wall: string,
@@ -13,24 +14,52 @@ export function shell(
   const wood =
     floor === "Walnut" ? "#925a41" : floor === "Birch" ? "#e6bc8f" : "#d49359";
   const trim = shade(wood, 0.65);
-  box("#673821", 0, -0.22, 0, 8.36, 0.35, 6.56, 0.085);
-  box(trim, 0, -0.095, 0, 8.4, 0.15, 6.6, 0.045);
-  for (let j = 0; j < 18; j++) {
-    const z = -3.06 + (j + 0.5) * 0.34;
-    for (let x = -4.05; x < 4.05;) {
-      const w = Math.min(4.05 - x, x === -4.05 ? 0.72 + (j % 3) * 0.82 : 2.65);
-      box(
-        shade(wood, 0.82 + rand() * 0.32),
-        x + w / 2,
-        -0.043,
-        z,
-        w - 0.006,
-        0.086,
-        0.337,
-        0.009,
-      );
-      x += w;
+  if (floor === "Slate") {
+    box("#222337", 0, -0.222, 0, 8.4, 0.354, 6.6, 0.08);
+    box("#a56a44", 0, -0.142, 0, 8.42, 0.038, 6.62, 0.017);
+    for (let j = 0; j < 7; j++)
+      for (let i = 0; i < 9; i++) {
+        box(
+          shade("#68697d", 0.72 + rand() * 0.46),
+          (i - 4) * 0.924,
+          -0.065,
+          (j - 3) * 0.93,
+          0.918,
+          0.13,
+          0.924,
+          0.021,
+        );
+      }
+  } else {
+    box("#673821", 0, -0.22, 0, 8.36, 0.35, 6.56, 0.085);
+    box(trim, 0, -0.095, 0, 8.4, 0.15, 6.6, 0.045);
+    for (let j = 0; j < 18; j++) {
+      const z = -3.06 + (j + 0.5) * 0.34;
+      for (let x = -4.05; x < 4.05;) {
+        const w = Math.min(
+          4.05 - x,
+          x === -4.05 ? 0.72 + (j % 3) * 0.82 : 2.65,
+        );
+        box(
+          shade(wood, 0.82 + rand() * 0.32),
+          x + w / 2,
+          -0.043,
+          z,
+          w - 0.006,
+          0.086,
+          0.337,
+          0.009,
+        );
+        x += w;
+      }
     }
+  }
+  if (paper === "Stone") {
+    const rock = builder("plain");
+    stoneWalls(rock, wall, curtains, light, scenery);
+    const result = finish();
+    result.add(rock.finish());
+    return result;
   }
   box(wall, 0, 2.48, -3.12, 8.36, 5, 0.21, 0.025);
   box(wall, -4.1, 2.48, 0, 0.21, 5, 6.3, 0.025);

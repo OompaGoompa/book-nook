@@ -214,7 +214,7 @@ export function swapStyle(room: Room, item: Item, kind: string) {
   }
 }
 export function resetFurniture(room: Room) {
-  const starter = newRoom();
+  const starter = newRoom(room.name, room.template);
   const base = starter.items.find((i) => onShelf(i.kind))!;
   const cases = room.items.filter((i) => onShelf(i.kind));
   const only = cases[0];

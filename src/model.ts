@@ -96,7 +96,8 @@ const room = z.object({
   id: str,
   name: str,
   wall: str,
-  paper: z.enum(["Plain", "Botanical", "Stars"]).optional(),
+  template: z.literal("cave").optional(),
+  paper: z.enum(["Plain", "Botanical", "Stars", "Stone"]).optional(),
   curtains: str.regex(/^#[a-f0-9]{6}$/i).optional(),
   floor: str,
   scenery: z

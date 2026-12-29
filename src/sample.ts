@@ -30,7 +30,46 @@ export function piece(
     material: "Oak",
   };
 }
-export function newRoom(name = "Reading Room"): Room {
+export function newRoom(
+  name = "Reading Room",
+  template?: Room["template"],
+): Room {
+  if (template === "cave") {
+    const shelf = {
+      ...piece("arch", -1.63, -2.49, "#985538"),
+      width: 3.92,
+      height: 3.98,
+    };
+    const table = piece("table", 0.44, -0.17, "#93502f", 0, 0.78);
+    return {
+      id: id(),
+      name,
+      template,
+      order: [],
+      paper: "Stone",
+      wall: "#686a80",
+      floor: "Slate",
+      light: "Night",
+      scenery: "Alpine",
+      curtains: "#9c3848",
+      items: [
+        shelf,
+        { ...piece("armory", 2.17, -2.877, "#864032"), y: 2.37 },
+        piece("rug", 0.53, 0.77, "#9a3343", 0, 1.1),
+        piece("club", 2.53, -0.84, "#a54b2c", -31, 1.04),
+        piece("arcade", -3.12, 0.04, "#188b92", 65, 0.95),
+        piece("nova", -3.12, 1.61, "#963467", 65, 0.95),
+        table,
+        {
+          ...piece("candle", table.x, table.z, "#ffce81", 0, 0.92),
+          parent: table.id,
+          y: 0.87 * table.scale,
+        },
+        piece("cat", 1.09, 1.62, "#636170", -12, 1),
+        piece("lamp", 0.93, -2.29, "#ffa754", 0, 0.77),
+      ],
+    };
+  }
   const shelf = piece("shelf", -0.94, -2.5, "#965936");
   const table = piece("table", 0.83, -0.357, "#9c582c", 0, 0.79);
   const on = (

@@ -1,0 +1,107 @@
+dialog .cave-create {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+  padding: 15px 17px;
+  border-radius: 20px;
+  color: #fff5e0;
+  background:
+    radial-gradient(ellipse at 89% 79%, #347775, transparent 60%),
+    linear-gradient(120deg, #23243b, #32314e);
+  margin: 14px 0;
+  min-height: 132px;
+}
+.cave-create > span {
+  width: 66%;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+dialog .cave-create small {
+  color: #8bf0d5;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+}
+.cave-create strong {
+  font:
+    bold 25px/1.2 Georgia,
+    serif;
+}
+.cave-create img {
+  position: absolute;
+  right: -7%;
+  width: 53%;
+  transform: rotate(6deg);
+  filter: drop-shadow(1px 5px 7px #110d29a6);
+}
+.rune-game {
+  --glow: #75eed7;
+  text-align: center;
+  padding: 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 110%, #184f57, transparent 80%), #171931;
+  color: #f9e9d3;
+}
+.rune-game.nova {
+  --glow: #ff8da9;
+  background:
+    radial-gradient(ellipse at 50% 110%, #6d214c, transparent 80%), #201836;
+}
+.rune-game strong {
+  font:
+    bold 21px Georgia,
+    serif;
+}
+.rune-game p {
+  font: 600 14px/2 monospace;
+  color: var(--glow);
+}
+.rune-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 14px auto;
+  max-width: 350px;
+}
+.rune-game .rune-board button {
+  color: var(--glow);
+  background: linear-gradient(150deg, #414064, #20213d);
+  border: 1px solid #ffffff38;
+  height: clamp(48px, 10dvh, 86px);
+  border-radius: 13px;
+  font:
+    32px/1 Georgia,
+    serif;
+  padding: 0;
+  touch-action: manipulation;
+}
+.rune-game .rune-board [data-open="true"] {
+  background: #101128;
+  border-color: currentColor;
+  text-shadow: 0 0 13px currentColor;
+}
+.rune-game .rune-board [data-found="true"] {
+  background: #ffffff0c;
+  border-color: transparent;
+  opacity: 0.72;
+}
+.rune-game .rune-reset {
+  padding: 10px 28px;
+  border-radius: 26px;
+  font-weight: bold;
+  color: #161226;
+  background: var(--glow);
+}
+@media (max-height: 575px) {
+  .rune-board {
+    grid-template-columns: repeat(4, 1fr);
+    margin: 7px auto;
+  }
+}

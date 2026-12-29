@@ -3,7 +3,7 @@ import { isPet } from "./companions";
 import { progress } from "./media/Journal";
 
 export const seating = (i: Item) =>
-  ["chair", "sofa", "loveseat"].includes(i.kind);
+  ["chair", "sofa", "loveseat", "club"].includes(i.kind);
 export function favoritePet(room: Room) {
   return room.items
     .filter(isPet)

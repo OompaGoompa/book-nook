@@ -24,6 +24,7 @@ import { Search } from "./ui/Search";
 import { Journey, BookTime } from "./ui/Journey";
 import { dayKey } from "./sessions";
 import { current } from "./storage";
+import { Arcade } from "./ui/Arcade";
 import { Preferences } from "./ui/Preferences";
 import { matches } from "./filters";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
@@ -563,6 +564,10 @@ function Workspace({ data: d }: { data: Library }) {
                 chosen,
               }}
               pick={(i) => {
+                if (!editing && (i.kind === "arcade" || i.kind === "nova")) {
+                  show(i.kind);
+                  return;
+                }
                 if (!editing && seating(i)) {
                   sitDown(i);
                   return;
@@ -867,6 +872,9 @@ function Workspace({ data: d }: { data: Library }) {
         />
       )}
       <Preferences {...{ modal, close, d, notify }} />
+      {(modal === "arcade" || modal === "nova") && (
+        <Arcade nova={modal === "nova"} close={close} />
+      )}
       {modal === "atmosphere" && <Atmosphere room={room} close={close} />}
       {modal === "options" && (
         <Options

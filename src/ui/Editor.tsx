@@ -483,7 +483,7 @@ export function Editor({
                       floor: theme.floor,
                       light: theme.light,
                       items: r.items.map((o) =>
-                        ["chair", "sofa", "loveseat"].includes(o.kind)
+                        ["chair", "sofa", "loveseat", "club"].includes(o.kind)
                           ? { ...o, color: seat }
                           : o.kind === "rug"
                             ? { ...o, color: rug }
@@ -518,13 +518,13 @@ export function Editor({
                   edit({ ...r, paper: e.target.value as Room["paper"] })
                 }
               >
-                {["Plain", "Botanical", "Stars"].map((p) => (
+                {["Plain", "Botanical", "Stars", "Stone"].map((p) => (
                   <option key={p}>{p}</option>
                 ))}
               </select>
             </label>
             <label>
-              Curtains
+              {r.paper === "Stone" ? "Banner color" : "Curtains"}
               <input
                 type="color"
                 value={r.curtains ?? "#fff2d6"}
@@ -545,8 +545,8 @@ export function Editor({
                 value={r.floor}
                 onChange={(e) => edit({ ...r, floor: e.target.value })}
               >
-                {themes.map((t) => (
-                  <option key={t.floor}>{t.floor}</option>
+                {[...themes.map((t) => t.floor), "Slate"].map((f) => (
+                  <option key={f}>{f}</option>
                 ))}
               </select>
             </label>

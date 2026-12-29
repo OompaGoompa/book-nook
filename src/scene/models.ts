@@ -15,6 +15,7 @@ import { pets, type Species } from "../companions";
 import { flames } from "./Embers";
 import { drawPet } from "./companion";
 import type { Item } from "../model";
+import { cabinet, armory, club } from "./cave";
 import { shelf } from "./shelf";
 import * as T from "three";
 const half = Math.PI / 2;
@@ -856,6 +857,47 @@ export const registry: Record<string, Spec> = {
       box(dark, 0.192, 0.26, 0.189, 0.063, 0.05, 0.111, 0.012, 0, -0.34);
       tube(gold, 0.365, 0.235, 0.22, 0.044, 0.074);
     },
+  },
+  armory: {
+    title: "Weapons wall",
+    category: "Walls",
+    keywords: "man cave guns knives rifle sword armory display",
+    w: 3.34,
+    h: 2.12,
+    d: 0.245,
+    color: "#864032",
+    wall: true,
+    draw: armory,
+  },
+  club: {
+    title: "Leather chair",
+    category: "Seating",
+    keywords: "man cave lounge club armchair",
+    w: 1.94,
+    h: 2.12,
+    d: 1.77,
+    color: "#a54b2c",
+    draw: club,
+  },
+  arcade: {
+    title: "Rune arcade",
+    category: "Games",
+    keywords: "man cave cabinet match",
+    w: 1.12,
+    h: 2.41,
+    d: 1.1,
+    color: "#188b92",
+    draw: cabinet(false),
+  },
+  nova: {
+    title: "Nova arcade",
+    category: "Games",
+    keywords: "man cave cabinet match",
+    w: 1.12,
+    h: 2.41,
+    d: 1.1,
+    color: "#963467",
+    draw: cabinet(true),
   },
   fire: {
     title: "Fireplace",

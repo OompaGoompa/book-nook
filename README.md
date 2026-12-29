@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.0.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.1.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -93,6 +93,16 @@ Tap **Browse shelf** or the wood of a bookcase. **Covers** opens a straight-on, 
 Choose **As arranged** for your original rows and stacks. Pinch to zoom, drag to pan, and tap **Fit shelf** to center the entire case. Hold a book for a moment until its label appears before dragging it to move it. Both views preserve the room layout while browsing. **← Room** returns to free orbit.
 
 <img src="docs/screenshots/shelf.png" alt="Cover browsing on a phone" width="240"> <img src="docs/screenshots/book.png" alt="Book detail sheet" width="240"> <img src="docs/screenshots/as-arranged.png" alt="Front view of the original bookshelf" width="240">
+
+### Man Cave
+
+Tap the current room’s name and choose **Man Cave**. You can enter a custom name first. Your books appear on a crowned bookcase in a new layout. The previous room stays in the same menu.
+
+Tap the leather chair to sit with a book or pet. Tap the Rune or Nova cabinet to match six pairs of symbols. Close the game to return to the room. The weapons wall is decorative.
+
+In **Edit → Objects**, find the cabinets in Games, the display in Walls and the chair in Seating. You can use them in any room. Choose **Edit → Room** for Stone walls, banner colors and Slate flooring. Reset furniture uses the room’s original furniture set while preserving your shelves and books.
+
+<img src="docs/screenshots/man-cave.png" width="225" alt="Moonlit stone library with two glowing arcade cabinets and a leather reading chair">
 
 ### Make the room yours
 
