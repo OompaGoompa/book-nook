@@ -13,7 +13,7 @@ import plistlib
 from pathlib import Path
 role="UIWindowSceneSessionRoleApplication"
 scene=dict(UISceneConfigurationName="Books",UISceneDelegateClassName="NookScene",UISceneClassName="UIWindowScene")
-info=dict(CFBundleIdentifier="com.oompagoompa.booknook",CFBundleName="BookNook",CFBundleExecutable="BookNook",CFBundlePackageType="APPL",CFBundleShortVersionString="2.0.0",CFBundleVersion="13",MinimumOSVersion="17.4",CFBundleSupportedPlatforms=["iPhoneSimulator"],UIDeviceFamily=[1],UILaunchScreen={},UIBackgroundModes=["audio"],UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False,UISceneConfigurations={role:[scene]}))
+info=dict(CFBundleIdentifier="com.oompagoompa.booknook",CFBundleName="BookNook",CFBundleExecutable="BookNook",CFBundlePackageType="APPL",CFBundleShortVersionString="2.1.0",CFBundleVersion="14",MinimumOSVersion="17.4",CFBundleSupportedPlatforms=["iPhoneSimulator"],UIDeviceFamily=[1],UILaunchScreen={},UIBackgroundModes=["audio"],UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False,UISceneConfigurations={role:[scene]}))
 Path("ios/build/BookNook.app/Info.plist").write_bytes(plistlib.dumps(info))
 PY
 cat ios/smoke-audio.js >> "$app/Library/app.js"
@@ -24,11 +24,18 @@ xcrun simctl install "$device" "$app"
 for attempt in 1 2; do
   xcrun simctl launch --terminate-running-process "$device" "$id"
   folder=$(xcrun simctl get_app_container "$device" "$id" data)
-  for _ in {1..45}; do
+  # Cold WebKit initialization can run slowly under the hosted software renderer.
+  echo "Waiting for a saved library on launch $attempt"
+  for _ in {1..150}; do
     if test -s "$folder/Documents/library.json"; then break; fi
     sleep 1
   done
-  test -s "$folder/Documents/library.json"
+  if ! test -s "$folder/Documents/library.json"; then
+    echo "Missing saved library on launch $attempt"
+    xcrun simctl io "$device" screenshot "ios/build/launch-$attempt-stalled.png" || true
+    xcrun simctl spawn "$device" launchctl list | grep "$id" || true
+    exit 1
+  fi
   sleep 6
   xcrun simctl spawn "$device" launchctl list | grep "$id" | grep -E '^[[:space:]]*[0-9]+'
   xcrun simctl io "$device" screenshot "ios/build/launch-$attempt.png"
@@ -43,7 +50,7 @@ for i in (1,2):
 PY
 SIMCTL_CHILD_BP_AUDIO_TEST=1 xcrun simctl launch --terminate-running-process "$device" "$id"
 log="$folder/Documents/test-log.txt"
-for _ in {1..105}; do
+for _ in {1..180}; do
   if grep -qE '^(passed|failed)' "$log" 2>/dev/null; then break; fi
   sleep 1
 done
