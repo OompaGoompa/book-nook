@@ -1,3 +1,6 @@
+.dark .library:not(.compact) .book button + button {
+  color: #214339;
+}
 .group-label,
 .group-entry span,
 .set-links span {
@@ -247,7 +250,7 @@
   position: sticky;
   bottom: 0;
   background: var(--surface, #fffaf0);
-  padding: 10px 0 5px;
+  padding: 10px 0 max(8px, var(--safe-b));
   box-shadow: 0 -8px 10px -10px #38251077;
 }
 .sets footer .primary {
