@@ -1,5 +1,9 @@
 # Books & Paws roadmap
 
+## 2.9.1 · One book, multiple files
+
+- [x] Keep reading files and audio parts on one shelf entry. Offer a matching book on import, preserve individual reading positions and combine duplicate entries on confirmation.
+
 ## 2.9.0 · Reading and room polish
 
 - [x] Make sleep independent of track changes. Remove the manual timer and ignore reading and listening previews shorter than 20 seconds.

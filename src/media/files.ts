@@ -26,12 +26,12 @@ export function groupFiles<T extends { name: string; size: number }>(
   )
     throw Error("Choose an EPUB, PDF, MP3, M4B, M4A, AAC or WAV file.");
   const texts = list.filter((f) => /\.(pdf|epub)$/i.test(f.name));
-  if (texts.length > 1)
-    throw Error(
-      "Choose one reading copy per book. You can add its audio tracks at the same time.",
-    );
+  const reading = sortParts(texts).sort(
+    (a, b) => Number(ext(a.name) === "pdf") - Number(ext(b.name) === "pdf"),
+  );
   return {
-    ebook: texts[0] as T | undefined,
+    ebook: reading[0] as T | undefined,
+    copies: reading.slice(1),
     audio: sortParts(list.filter((f) => !texts.includes(f))),
   };
 }
@@ -90,10 +90,55 @@ export async function stash(list: File[]) {
   );
   return refs;
 }
-export const attached = (b: Book) => [
-  ...(b.audio ?? []),
-  ...(b.ebook ? [b.ebook] : []),
-];
+export const readingCopies = (b: Book) =>
+  b.ebook ? [b.ebook, ...(b.copies ?? [])] : [];
+export const attached = (b: Book) => [...(b.audio ?? []), ...readingCopies(b)];
+export function latestCopy(b: Book) {
+  return readingCopies(b).sort(
+    (a, b) => resume(b, { stamp: 0 }).stamp - resume(a, { stamp: 0 }).stamp,
+  )[0];
+}
+export function baseTitle(value: string) {
+  return (
+    value
+      .replace(
+        /[\s._–—-]+[([]?(?:part|pt|disc|disk|cd|track|chapter|ch)\.?[\s._-]*\d+(?:\s*of\s*\d+)?[)\]]?$/i,
+        "",
+      )
+      .trim() || value
+  );
+}
+const normalize = (name: string) =>
+  baseTitle(name)
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+export function matchingBook(books: Book[], incoming: Book) {
+  const names = (b: Book) =>
+    [b.title, ...attached(b).map((f) => titleFrom(f.name))]
+      .map(normalize)
+      .filter(Boolean);
+  const keys = new Set(names(incoming));
+  const matches = books.filter((b) => names(b).some((n) => keys.has(n)));
+  return matches.length === 1 ? matches[0] : undefined;
+}
+export function addCopies(target: Book, source: Book): Book {
+  const [ebook, ...copies] = [
+    ...readingCopies(target),
+    ...readingCopies(source),
+  ];
+  const audio = [...(target.audio ?? []), ...(source.audio ?? [])];
+  return {
+    ...target,
+    sample: false,
+    author: target.author || source.author,
+    cover: target.cover || source.cover,
+    ebook,
+    copies: copies.length ? copies : undefined,
+    audio: audio.length ? audio : undefined,
+  };
+}
 export async function discard(list: Attachment[]) {
   for (const f of list) {
     if (iphone) await native("remove", { key: f.key });

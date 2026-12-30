@@ -114,8 +114,7 @@ test("audio parts stay together with their notes and listening position after re
   await expect(track).toHaveValue("2");
   await expect(p.getByLabel("Audio position")).toHaveValue("15");
 });
-test("PDF pages persist in the room and reader", async ({ page: p }) => {
-  const input = await start(p);
+function samplePdf() {
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
   for (const obj of [
@@ -138,11 +137,69 @@ test("PDF pages persist in the room and reader", async ({ page: p }) => {
     "trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n" +
     xref +
     "\n%%EOF\n";
-  await input.setInputFiles({
+  return {
     name: "Two Pages.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from(pdf),
+  };
+}
+test("one shelf entry holds EPUB, PDF and parts added later", async ({
+  page: p,
+}) => {
+  const input = await start(p);
+  const tap = (name: string) => button(p, name).tap();
+  const part = (n: number) => ({
+    ...silentWav(),
+    name: "Moon Garden Part " + n + ".wav",
   });
+  await input.setInputFiles([part(2), samplePdf(), await sample(), part(1)]);
+  await expect(button(p, "Listen · 2 tracks")).toBeVisible();
+  await p.getByRole("button", { name: /^Read PDF/ }).tap();
+  await tap("Next section");
+  await expect(p.locator(".bp-page-count")).toHaveText("Page 2 of 2");
+  await tap("Close reader");
+  await p.getByRole("button", { name: /^Read EPUB/ }).tap();
+  await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
+  await tap("Close reader");
+  await tap("Close");
+  await tap("Add book");
+  await input.setInputFiles(part(3));
+  await expect(p.getByText("Already on your shelf?")).toBeVisible();
+  await shot(p, "match");
+  await tap("Add files to this book");
+  await expect(button(p, "Listen · 3 tracks")).toBeVisible();
+  await tap("Close");
+  await tap("Add book");
+  await p.getByLabel("Save files to").selectOption({ index: 1 });
+  await input.setInputFiles({ ...silentWav(), name: "Afterword.wav" });
+  await expect(button(p, "Listen · 4 tracks")).toBeVisible();
+  await p.reload();
+  await expect(p.locator(".heading small")).toContainText("1 book ·");
+  await shot(p, "one-shelf");
+  await tap("Books");
+  await expect(p.locator(".library .book")).toHaveCount(1);
+  await p.locator(".library .book").first().tap();
+  await expect(button(p, "Listen · 4 tracks")).toBeVisible();
+  await shot(p, "one-book");
+  await p.getByRole("button", { name: /^Read PDF/ }).tap();
+  await expect(p.locator(".bp-page-count")).toHaveText("Page 2 of 2");
+  await tap("Close reader");
+  await tap("Close");
+  await tap("Add book");
+  await input.setInputFiles({ ...silentWav(), name: "Companion.wav" });
+  await tap("Combine books");
+  await p.getByLabel("Bring files from").selectOption({ index: 1 });
+  await shot(p, "combine");
+  p.once("dialog", (d) => d.accept());
+  await tap("Combine into one book");
+  await expect(button(p, "Listen · 5 tracks")).toBeVisible();
+  await p.reload();
+  await tap("Books");
+  await expect(p.locator(".library .book")).toHaveCount(1);
+});
+test("PDF pages persist in the room and reader", async ({ page: p }) => {
+  const input = await start(p);
+  await input.setInputFiles(samplePdf());
   await button(p, "Read PDF").tap();
   const label = p.locator(".bp-page-count");
   await expect(label).toHaveText("Page 1 of 2");

@@ -5,7 +5,7 @@ import { current, save, useStore } from "../storage";
 import { pageNumber, type Pagination } from "./pagination";
 import { Modal } from "../ui/Entry";
 import { Icon } from "../ui/Icon";
-import { clock, ext, resume } from "./files";
+import { clock, ext, resume, latestCopy } from "./files";
 
 type Spot = Pick<Mark, "index" | "position" | "quote" | "offset">;
 export function location(file: Attachment, spot: Spot) {
@@ -122,7 +122,7 @@ export function useRefresh() {
 }
 
 export function progress(book: Book, audio: boolean) {
-  const f = audio ? book.audio?.[0] : book.ebook;
+  const f = audio ? book.audio?.[0] : latestCopy(book);
   if (!f) return;
   const p = resume(f, {
     index: 0,
@@ -151,7 +151,16 @@ export function progress(book: Book, audio: boolean) {
     : at
       ? at.page / at.total
       : (p.index + (ext(f.name) === "pdf" ? 1 : p.ratio)) / (p.count || 1);
-  return { book, audio, stamp: p.stamp, detail, ratio: Math.min(1, ratio) };
+  return {
+    book,
+    audio,
+    stamp: p.stamp,
+    detail:
+      !audio && book.copies?.length
+        ? ext(f.name).toUpperCase() + " · " + detail
+        : detail,
+    ratio: Math.min(1, ratio),
+  };
 }
 export function Progress({ book }: { book: Book }) {
   useRefresh();

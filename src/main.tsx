@@ -8,6 +8,7 @@ import {
   updateBooks,
   poses,
   type Library,
+  type Attachment,
   type Item,
   type Book,
   type Room,
@@ -36,10 +37,19 @@ import { placeBox } from "./boxes";
 import { Collections } from "./ui/Collections";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
 import { Reader } from "./media/Reader";
+import { Combine } from "./media/Combine";
 import { AudioParts } from "./media/AudioParts";
 import { Player } from "./media/Player";
 import { Continue, Journal, Progress } from "./media/Journal";
-import { ext, native, attached, remember, resume } from "./media/files";
+import {
+  ext,
+  native,
+  attached,
+  remember,
+  resume,
+  latestCopy,
+  readingCopies,
+} from "./media/files";
 import "./media/media.css";
 import "./ui/dark.css";
 import { iphone, recovery, send } from "./platform";
@@ -128,8 +138,9 @@ function Workspace({ data: d }: { data: Library }) {
     index: number;
     quote?: string;
   }>();
-  async function readBook(book: Book, page?: number) {
-    const file = book.ebook!;
+  async function readBook(item: Book, page?: number, file = latestCopy(item)) {
+    if (!file) return;
+    const book = { ...item, ebook: file };
     if (!iphone || ext(file.name) !== "pdf") {
       readFile(book);
       return;
@@ -177,17 +188,28 @@ function Workspace({ data: d }: { data: Library }) {
     expand(false);
   }
   function mediaDone(item: Book) {
+    if (
+      listening?.id === item.id &&
+      listening.audio?.length !== item.audio?.length
+    )
+      stop();
     store(item);
     open(item.id);
   }
-  function removeAttachment(item: Book, kind: "ebook" | "audio") {
+  function removeAttachment(item: Book, kind: Attachment | "audio") {
     if (
       !confirm(
         "Remove this local copy and its position? Your original files and book notes will stay.",
       )
     )
       return;
-    mediaDone({ ...item, [kind]: undefined });
+    if (kind === "audio") mediaDone({ ...item, audio: undefined });
+    else {
+      const [ebook, ...copies] = readingCopies(item).filter(
+        (f) => f.key !== kind.key,
+      );
+      mediaDone({ ...item, ebook, copies: copies.length ? copies : undefined });
+    }
     releaseFiles(attached(item));
   }
 
@@ -401,6 +423,7 @@ function Workspace({ data: d }: { data: Library }) {
     show("");
   };
   function store(book: Book) {
+    const b = books.find((o) => o.id === book.id);
     if (b) {
       if (b.status !== "Read" && book.status === "Read") {
         book = { ...book, finished: book.finished || dayKey(new Date()) };
@@ -1106,6 +1129,11 @@ function Workspace({ data: d }: { data: Library }) {
             playing={audioBook}
             obscured={!!readingFile || wide || modal === "play"}
             attach={(book, existing) => {
+              if (
+                listening?.id === book.id &&
+                listening.audio?.length !== book.audio?.length
+              )
+                stop();
               if (existing)
                 save({
                   ...d,
@@ -1187,6 +1215,9 @@ function Workspace({ data: d }: { data: Library }) {
             close();
           }}
         />
+      )}
+      {modal === "combine" && b && (
+        <Combine book={b} close={() => open(b.id)} />
       )}
       {modal === "parts" && parts && b && (
         <AudioParts
@@ -1321,24 +1352,29 @@ function Workspace({ data: d }: { data: Library }) {
             </button>
           </div>
           <div className="bp-files">
-            {b.ebook && (
-              <div>
+            {readingCopies(b).map((file) => (
+              <div key={file.key}>
                 <button
                   className="primary"
                   onClick={() => {
-                    void readBook(b);
+                    void readBook(b, undefined, file);
                   }}
                 >
                   <Icon name="books" />
-                  Read {ext(b.ebook.name).toUpperCase()}
+                  Read {ext(file.name).toUpperCase()}
+                  {b.copies?.length ? <small>{file.name}</small> : null}
                 </button>
                 <Btn
                   name="trash"
-                  title="Remove reading copy"
-                  click={() => removeAttachment(b, "ebook")}
+                  title={
+                    b.copies?.length
+                      ? "Remove " + file.name
+                      : "Remove reading copy"
+                  }
+                  click={() => removeAttachment(b, file)}
                 />
               </div>
-            )}
+            ))}
             {b.audio && (
               <div>
                 <button
@@ -1368,6 +1404,20 @@ function Workspace({ data: d }: { data: Library }) {
               </button>
             )}
             <ImportFiles book={b} done={mediaDone} manage={manageParts} />
+            {books.some((o) => o.id !== b.id && attached(o).length > 0) && (
+              <button
+                className="parts-entry"
+                onClick={() => {
+                  stop();
+                  finishTime();
+                  show("combine");
+                }}
+              >
+                <Icon name="books" size={19} />
+                Combine books
+                <Icon name="next" size={16} />
+              </button>
+            )}
           </div>
           {tab === "Books" && slots.has(b.id) && (
             <button
@@ -1528,7 +1578,7 @@ function Workspace({ data: d }: { data: Library }) {
         <Journal
           file={pdfNote.book.ebook!}
           spot={{ index: pdfNote.index, position: 0, quote: pdfNote.quote }}
-          go={(m) => void readBook(pdfNote.book, m.index)}
+          go={(m) => void readBook(pdfNote.book, m.index, pdfNote.book.ebook)}
           close={() => setPdfNote(undefined)}
         />
       )}

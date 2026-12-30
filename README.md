@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.9.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.9.1). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ## My Little World
 
@@ -46,7 +46,7 @@ Tap any volume and choose **Move box** to move the entire set. For a loose book,
 
 ### Read or listen to your own files
 
-1. Tap **+ → Import from Files**. Choose one DRM-free EPUB or PDF, one or more audio files, or both together. To attach a second format later, open the book and tap **Attach or replace files**. Select several tracks together for one continuous audiobook. Numbered filenames sort naturally. To add more later, open **Add or arrange audio parts → Add parts**. Use the arrows or **Sort by name**, then **Save parts**. Notes and playback progress follow the retained files. The app uses the EPUB title, author and cover when available.
+1. Tap **+ → Import from Files**. Select all the DRM-free files for one title together. EPUBs, PDFs and audio parts share a single book. To add files later, choose a title under **Save files to**, or open that book and tap **Add files to this book**. A matching title or numbered part prompts you to confirm. For existing duplicates, open the entry to keep and use **Combine books**. Check the two books before confirming. The selected entry keeps its shelf position and primary metadata. Both sets of reading files, notes, time, tags and collection memberships stay together. A second audiobook appends to the first, with its saved place as a bookmark. Select several tracks together for one continuous audiobook. Numbered filenames sort naturally. To add more later, open **Add or arrange audio parts → Add parts**. Use the arrows or **Sort by name**, then **Save parts**. Notes and playback progress follow the retained files. The app uses the EPUB title, author and cover when available.
 2. Tap **Read EPUB**. Swipe horizontally or tap the arrows. Tap the section number to jump. The EPUB counter initially shows pages in the current section while the reader measures the book. Whole-book pages depend on screen and text size. PDFs use the page count in the file. Adjust font size or switch the paper between light and dark. In PDFs use **Go to** on iPhone or type a page number on the web. Return to the fitted size to turn pages after zooming.
 3. Tap **Listen** and press play. The app accepts unprotected MP3, M4B, M4A, WAV and AAC, subject to the device’s codec support. Use the slider, 15-second skips, speed and sleep timer. The down arrow minimizes the player. Tap it again to leave just the music note. Tap the note to bring it back. The × stops the player.
 4. Choose **••• → Settings → Appearance** for System, Light or Dark. Room lighting is independent.

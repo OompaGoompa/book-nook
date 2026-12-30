@@ -13,7 +13,10 @@ test("natural ordering of audio parts keeps a single matching reading copy", () 
     "Part 2.mp3",
     "Part 21.MP3",
   ]);
-  expect(() => groupFiles([f("first.epub"), f("other.PDF")])).toThrow();
+  expect(groupFiles([f("other.PDF"), f("first.epub")])).toMatchObject({
+    ebook: f("first.epub"),
+    copies: [f("other.PDF")],
+  });
   expect(() => groupFiles([f("book.exe")])).toThrow();
   expect(() => groupFiles([{ name: "book.m4b", size: 0 }])).toThrow();
   expect(clock(72 * 3600 + 145)).toBe("72:02:25");

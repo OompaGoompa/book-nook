@@ -17,6 +17,7 @@ const attachment = z.object({
 export type Attachment = z.infer<typeof attachment>;
 const book = z.object({
   ebook: attachment.optional(),
+  copies: z.array(attachment).optional(),
   audio: z.array(attachment).min(1).optional(),
   id: str.min(1),
   title: str.trim().min(1),

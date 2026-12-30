@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { current, save, activeRoom } from "./storage";
 import { iphone } from "./platform";
-import { native } from "./media/files";
+import { native, readingCopies } from "./media/files";
 import { isPet } from "./companions";
 import { addTime, sessionGate, type Entry } from "./sessions";
 
@@ -88,12 +88,14 @@ export async function syncTime() {
       const entries: Entry[] = [];
       for (const row of batch.rows) {
         const book = d.books.find(
-          (b) => b.audio?.[0].key === row.key || b.ebook?.key === row.key,
+          (b) =>
+            b.audio?.[0].key === row.key ||
+            readingCopies(b).some((f) => f.key === row.key),
         );
         if (book)
           entries.push({
             book: book.id,
-            kind: book.ebook?.key === row.key ? "read" : "listen",
+            kind: book.audio?.[0]?.key === row.key ? "listen" : "read",
             end: row.end * 1000,
             seconds: row.seconds,
           });
