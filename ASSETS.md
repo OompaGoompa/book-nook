@@ -1,5 +1,7 @@
 # Asset inventory
 
+The collector slipcases, four cloth finishes, foil title plaques and volume numbering in `src/scene/Slipcases.tsx` and `src/boxes.ts` are generated in code under the project MIT license. The labels use system fonts.
+
 The Man Cave stonework, banners, display frames, leather chair, arcade cabinets, screen art and room screenshot are generated from original code in `src/scene/cave.ts` and the room renderer under MIT. The arcade uses text symbols from system fonts.
 
 The nine collectible designs and four material palettes in `src/scene/relics.ts`, tabletop box in `src/scene/models.ts`, game graphics in `src/ui`, generated object thumbnails and activity screenshots are original code and renders under MIT. Postcards reuses the app’s original `public/mark.svg`. Puzzle layouts and arcade stages are original game data in `src/puzzles.ts`, `src/levels.ts` and `src/arcade.ts`. The bottles, liquids, symbols and control pad use original CSS, SVG and system glyphs. No font, store screenshot or third-party game data is bundled.

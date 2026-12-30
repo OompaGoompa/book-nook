@@ -222,6 +222,7 @@ function Inside(props: SceneProps) {
   const next = useRef(props);
   next.current = props;
   const pan = useRef(new T.Vector2());
+  const focusPan = useRef<T.Vector2 | null>(null);
   const fit = display
     ? fitCase(display.item, size.width, Math.max(150, size.height - 188))
     : 1;
@@ -341,6 +342,7 @@ function Inside(props: SceneProps) {
   useLayoutEffect(() => {
     if (!controls.current) return;
     pan.current.set(0, 0);
+    focusPan.current = null;
     let dest = home();
     if (friend) {
       const z =
@@ -388,6 +390,7 @@ function Inside(props: SceneProps) {
           (found.position[1] - display.item.height / 2) * z,
         );
         dest = frame(factor);
+        focusPan.current = pan.current.clone();
       } else dest = frame();
     }
     if (
@@ -509,6 +512,18 @@ function Inside(props: SceneProps) {
         }
       }
     }
+    // Shelf edges can clamp the camera away from the book we just moved.
+    // Let that book own the shortcut until the reader moves the camera.
+    if (focusPan.current && !focusPan.current.equals(pan.current))
+      focusPan.current = null;
+    if (
+      near &&
+      focusPan.current &&
+      mode?.focus &&
+      slots.has(mode.focus) &&
+      (!props.matched || props.matched.has(mode.focus))
+    )
+      id = mode.focus;
     const key = String(near) + (id ?? "");
     if (key !== last.current) {
       last.current = key;

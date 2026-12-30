@@ -63,6 +63,7 @@ test("place a box, find it and move all volumes without horizontal sheet scroll"
   await shot("move");
   await tap("Move here");
   await expect(p.getByRole("button", { name: "As arranged" })).toBeVisible();
+  await expect(p.locator(".now-looking")).toContainText("Dune");
   await shot("box-moved");
   await p.touchscreen.tap(170, 370);
   await expect(p.locator(".book-turn")).toBeVisible();
@@ -94,6 +95,7 @@ test("place a box, find it and move all volumes without horizontal sheet scroll"
   await tap("Row 4");
   await tap("Move here");
   await expect(p.getByRole("button", { name: "As arranged" })).toBeVisible();
+  await expect(p.locator(".now-looking")).toContainText("The Secret Garden");
   await shot("loose");
   await p.touchscreen.tap(140, 380);
   await expect(p.locator(".book-turn")).toBeVisible();
