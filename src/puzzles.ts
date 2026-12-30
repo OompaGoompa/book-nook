@@ -1,3 +1,4 @@
+import { liquidLevel, randomFor, shuffle, winding, colorCount } from "./levels";
 // Each trail layout is defined by a complete solution. Only its ends are shown.
 const routes = [
   [
@@ -19,6 +20,7 @@ const routes = [
   ],
 ];
 export function trails(level: number) {
+  if (level >= 3) return winding(level);
   return routes[level % routes.length].map((path) =>
     path.map((cell) => {
       let x = cell % 5,
@@ -89,6 +91,15 @@ export function blend(drops: number[]) {
   );
 }
 export function recipe(level: number) {
+  if (level >= 9) {
+    const n = Math.min(12, 4 + Math.floor(level / 10));
+    const random = randomFor(level + 76);
+    return [
+      level % 3,
+      (level + 1) % 3,
+      ...Array.from({ length: n - 2 }, () => Math.floor(random() * 3)),
+    ];
+  }
   return [
     [0, 1],
     [1, 2],
@@ -101,11 +112,27 @@ export function recipe(level: number) {
     [0, 2, 2, 1, 1],
   ][level % 9];
 }
-export const modes = ["Star trails", "Paint studio", "Postcards", "Gem sort"];
+export const modes = [
+  "Star trails",
+  "Paint studio",
+  "Postcards",
+  "Gem sort",
+  "Water sort",
+];
 export function fresh(mode: number, level: number) {
+  if (mode === 4) return liquidLevel(level).board;
+  if (mode === 3 && level > 2) return liquidLevel(level + 51, 3).board;
   if (mode === 0) return trails(level).map(() => [] as number[]);
   if (mode === 1) return [[]];
   if (mode === 2) {
+    if (level > 0) {
+      const shuffled = shuffle(
+        Array.from({ length: 9 }, (_, k) => k),
+        randomFor(level + 789),
+      );
+      if (shuffled.every((v, i) => v === i)) shuffled.reverse();
+      return [shuffled];
+    }
     const tiles = Array.from(
       { length: 9 },
       (_, i) => (i * [2, 4, 5, 7, 8][level % 5] + level + 4) % 9,
@@ -177,6 +204,14 @@ export function valid(mode: number, level: number, board: number[][]) {
   if (mode === 2)
     return (
       all.length === 9 && new Set(all).size === 9 && all.every((n) => n < 9)
+    );
+  if (mode === 4)
+    return (
+      board.every((j) => j.length <= 4) &&
+      Array.from({ length: colorCount(level) }, (_, i) => i).every(
+        (c) => all.filter((n) => n === c).length === 4,
+      ) &&
+      all.length === colorCount(level) * 4
     );
   if (all.some((n) => n >= 3)) return false;
   return mode === 1

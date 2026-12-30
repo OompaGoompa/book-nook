@@ -78,20 +78,8 @@
 .case-finishes button {
   border-radius: 10px;
 }
-.playhouse .case-tools {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  padding-bottom: 10px;
-}
-.playhouse .case-tools button {
-  background: #ffffff15;
-  padding: 5px 13px;
-  font-size: 19px;
-}
-.playhouse .case-tools button[aria-pressed="true"] {
-  background: #eab970;
-  color: #251e32;
+.display-case canvas {
+  margin-bottom: 10px;
 }
 .playhouse .case-empty {
   display: grid;
@@ -109,10 +97,10 @@
   touch-action: none;
 }
 @media (max-height: 690px) {
-  .playhouse .play-tabs:not(.rack-slots) {
+  .playhouse .play-tabs:not(.rack-slots, .puzzle-tabs) {
     grid-template-columns: repeat(4, 1fr);
   }
-  .playhouse .play-tabs:not(.rack-slots) button {
+  .playhouse .play-tabs:not(.rack-slots, .puzzle-tabs) button {
     padding: 4px;
     font-size: 12px;
   }

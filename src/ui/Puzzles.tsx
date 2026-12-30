@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Water } from "./Water";
 import { current, save } from "../storage";
 import {
   modes,
@@ -20,23 +21,24 @@ const hints = [
   "Mix the target shade, one drop at a time.",
   "Tap two pieces to swap them and rebuild the picture.",
   "Tap two jars. Move the top gem onto a match or into an empty jar.",
+  "Pour the top layer into a matching or empty tube. Collect each color in one tube.",
 ];
 export function Puzzles({ id, cheer }: { id: string; cheer: React.ReactNode }) {
   const [mode, choose] = useState(() => current().puzzleMode?.[id] ?? 0);
   return (
     <>
-      <div className="play-tabs">
-        {modes.map((label, k) => (
+      <div className="play-tabs puzzle-tabs">
+        {[4, 0, 1, 2, 3].map((k) => (
           <button
             aria-pressed={mode === k}
-            key={label}
+            key={k}
             onClick={() => {
               choose(k);
               const d = current();
               save({ ...d, puzzleMode: { ...d.puzzleMode, [id]: k } });
             }}
           >
-            {label}
+            {modes[k]}
           </button>
         ))}
       </div>
@@ -284,6 +286,12 @@ function Board({
             />
           ))}
         </div>
+      )}
+      {mode === 4 && (
+        <Water
+          key={level + ":" + JSON.stringify(board)}
+          {...{ board, win, commit }}
+        />
       )}
       {mode === 3 && (
         <div className="gem-jars">

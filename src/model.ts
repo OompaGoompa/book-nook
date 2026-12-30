@@ -95,7 +95,7 @@ const item = z.object({
     .array(
       z
         .object({
-          design: z.number().int().min(0).max(5),
+          design: z.number().int().min(0).max(8),
           finish: z.number().int().min(0).max(3),
         })
         .nullable(),
@@ -156,13 +156,18 @@ const mark = z.object({
 });
 export type Mark = z.infer<typeof mark>;
 const library = z.object({
-  puzzleMode: z.record(z.string(), z.number().int().min(0).max(3)).optional(),
+  puzzleMode: z.record(z.string(), z.number().int().min(0).max(4)).optional(),
+  arcadeLevels: z
+    .record(z.string(), z.number().int().min(0).max(9999999))
+    .optional(),
   puzzles: z
     .record(
       z.string(),
       z.object({
         level: z.number().int().min(0).max(9999999),
-        board: z.array(z.array(z.number().int().min(0).max(24)).max(25)).max(6),
+        board: z
+          .array(z.array(z.number().int().min(0).max(24)).max(25))
+          .max(12),
       }),
     )
     .optional(),

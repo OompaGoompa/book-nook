@@ -81,7 +81,8 @@ test("Weapons wall swaps displays and remembers a finish", async ({
   await shot("rifle");
   await tap("Tidebreaker");
   await tap("Jade");
-  await tap("Turn right");
+  await expect(btn("Turn right")).toHaveCount(0);
+  await p.locator(".display-case canvas").press("ArrowRight");
   await shot("case");
   await tap("↓ Move");
   await tap("Close");
@@ -93,6 +94,12 @@ test("Weapons wall swaps displays and remembers a finish", async ({
   await tap("Store");
   await tap("Iron crescent");
   await shot("axe");
+  await tap("Dusk revolver");
+  await shot("revolvers");
+  await tap("Star blaster");
+  await shot("blaster");
+  await tap("Brass coach");
+  await shot("coach");
   await tap("Close");
 });
 
@@ -128,10 +135,14 @@ test("Arcade controls, best, favorite game and quick placement", async ({
   await tap("Pause");
   await shot("bricks");
   await tap("Moon maze");
+  await shot("pad");
   for (const dir of "RRRRDDRRDRRRDDRDDDDD")
     await tap(dir === "R" ? "Right" : "Down");
   await expect(p.getByText("Cleared! · 130")).toBeVisible();
   await shot("maze");
+  await tap("Next level");
+  await expect(p.getByText("Level 2", { exact: true })).toBeVisible();
+  await shot("maze2");
   await tap("☆ Set as favorite");
   await tap("Close");
   await p.reload();
@@ -139,4 +150,5 @@ test("Arcade controls, best, favorite game and quick placement", async ({
   await p.locator(".game-list button").filter({ hasText: "Nova arcade" }).tap();
   await expect(btn("Moon maze")).toHaveAttribute("aria-pressed", "true");
   await expect(p.getByText("Best · 130")).toBeVisible();
+  await expect(p.getByText("Level 2", { exact: true })).toBeVisible();
 });

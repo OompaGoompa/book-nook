@@ -1,0 +1,142 @@
+.console-pad {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  padding-top: 12px;
+}
+.thumb-pad {
+  --unit: clamp(44px, 5.9dvh, 54px);
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, var(--unit));
+  grid-template-rows: repeat(3, var(--unit));
+  touch-action: none;
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(
+    #191933 52%,
+    #090b1d 68%,
+    #ffffff25 69%,
+    transparent 71%
+  );
+}
+.thumb-pad:before {
+  content: "";
+  grid-area: 2/2;
+  background: radial-gradient(circle, #28283e 30%, #535170 36%, #363653 49%);
+  box-shadow: 0 4px 0 #080a18;
+}
+.playhouse .thumb-pad button {
+  color: var(--glow);
+  background: linear-gradient(#515072, #363653);
+  border: 1px solid #ffffff25;
+  padding: 0;
+  box-shadow: 0 4px 0 #080a18;
+  touch-action: none;
+  border-radius: 11px;
+  min-width: 0;
+  -webkit-touch-callout: none;
+}
+.playhouse .thumb-pad button[data-held="true"],
+.playhouse .thumb-pad button:active {
+  background: var(--glow);
+  color: #211a35;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #080a18;
+}
+.playhouse .pad-0 {
+  grid-area: 2/1;
+  border-radius: 12px 0 0 12px;
+}
+.playhouse .pad-1 {
+  grid-area: 1/2;
+  border-radius: 12px 12px 0 0;
+}
+.playhouse .pad-2 {
+  grid-area: 3/2;
+  border-radius: 0 0 12px 12px;
+}
+.playhouse .pad-3 {
+  grid-area: 2/3;
+  border-radius: 0 12px 12px 0;
+}
+.thumb-pad.horizontal {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: 58px;
+  gap: 6px;
+  width: 53%;
+  background: none;
+}
+.horizontal:before {
+  display: none;
+}
+.horizontal .pad-3,
+.horizontal .pad-0 {
+  grid-area: auto;
+}
+.game-keys {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  width: 38%;
+}
+.playhouse .action-game .game-keys button {
+  padding: 6px 4px;
+  font-size: 14px;
+  border-radius: 16px;
+}
+.playhouse .action-game .game-keys button.secondary {
+  background: #ffffff1c;
+  color: #ffecd6;
+}
+.playhouse .action-game .pixel-stage {
+  width: min(100%, 32dvh);
+}
+.playhouse .action-game .scoreline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+}
+.scoreline span {
+  font: bold 13px system-ui;
+  color: var(--glow);
+}
+.playhouse .action-game .pixel-stage text {
+  filter: drop-shadow(0 0 2px #ffba4499);
+}
+.playhouse .rune-board.advanced {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-stage .traveler {
+    transition: transform 0.105s linear;
+  }
+  .rune-board button[data-open="true"] {
+    animation: reveal-card 0.18s ease-out;
+  }
+  @keyframes reveal-card {
+    from {
+      transform: rotateY(88deg);
+    }
+  }
+}
+@media (max-height: 700px) {
+  .playhouse .action-game .pixel-stage {
+    width: min(100%, 33dvh);
+  }
+  .playhouse .action-game {
+    padding: 8px;
+  }
+  .console-pad {
+    padding-top: 6px;
+  }
+  .playhouse .action-game p {
+    font-size: 12px;
+    margin: 3px 0 6px;
+  }
+  .playhouse .action-game .scoreline {
+    font-size: 15px;
+  }
+}

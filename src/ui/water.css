@@ -1,0 +1,163 @@
+.water-lab {
+  isolation: isolate;
+  position: relative;
+  border-radius: 22px;
+  padding: 36px 9px 34px;
+  background:
+    radial-gradient(ellipse at 20% 105%, #226e73, transparent 54%),
+    radial-gradient(ellipse at 86% -14%, #804274, transparent 55%),
+    linear-gradient(156deg, #292449, #101f38);
+  box-shadow:
+    inset 0 0 0 2px #d9ac7460,
+    0 4px 14px #210e2821;
+  color: #faf1df;
+}
+.water-lab:before,
+.water-lab:after {
+  content: "✦  ·  ˚  ✧  ·  ✦  ˚  ·  ✧  ·  ✦";
+  position: absolute;
+  inset: 7px 0 auto;
+  text-align: center;
+  color: #f6ce8aab;
+  letter-spacing: 0.15em;
+  font-size: 12px;
+}
+.water-lab:after {
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(#fde3b739 0.7px, transparent 0.9px);
+  background-size: 26px 31px;
+  z-index: -1;
+}
+.vial-row {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 1%;
+  height: clamp(102px, 16dvh, 153px);
+}
+.vial-row + .vial-row {
+  margin-top: 10px;
+}
+.playhouse .vial-row button {
+  position: static;
+  background: none;
+  flex: 0 1 21%;
+  padding: 0;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+}
+.vial {
+  height: 78%;
+  width: min(72%, 43px);
+  display: block;
+  position: relative;
+  transform-origin: center top;
+  transition: transform 0.16s ease;
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 2px;
+  border-radius: 6px 6px 28px 28px;
+  border: 2px solid #e4f7ffac;
+  overflow: hidden;
+  background: linear-gradient(90deg, #daf8ff37, #e3edff08 45%, #ffffff38);
+  box-shadow:
+    inset 1px -2px 3px #0e0c29af,
+    0 6px 8px #090e313b;
+}
+.vial:before {
+  content: "";
+  position: absolute;
+  inset: -4px -3px auto;
+  height: 8px;
+  border: 2px solid #def3ffdc;
+  border-radius: 10px;
+  background: linear-gradient(#ffffff69, #b4d9f935);
+  z-index: 1;
+}
+.glass:after {
+  content: "";
+  position: absolute;
+  inset: 8% 0 9% 11%;
+  width: 10%;
+  border-radius: 8px;
+  background: linear-gradient(#ffffffbf, transparent);
+}
+.layer {
+  display: grid;
+  place-items: center;
+  height: 24.4%;
+  font: bold min(13px, 1.8dvh) Georgia;
+  color: #1f1634ac;
+  background-image: linear-gradient(
+    90deg,
+    #12073640,
+    transparent 28%,
+    transparent 65%,
+    #19032742
+  );
+}
+.layer:first-child {
+  border-radius: 0 0 25px 25px;
+}
+.layer:last-child {
+  border-radius: 40% 40% 0 0 / 4px 4px 0 0;
+  box-shadow: inset 0 2px 0 #fff6;
+}
+.layer:only-child {
+  border-radius: 4px 4px 24px 24px;
+}
+.vial[data-complete="true"] .glass {
+  border-color: #ffdd9a;
+  box-shadow: 0 0 18px #ffd58f63;
+}
+.vial-row [aria-pressed="true"] .vial {
+  transform: translateY(-10px);
+  filter: drop-shadow(0 0 5px #ffd088);
+}
+.water-tip {
+  position: absolute;
+  inset: auto 5px 10px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.15;
+}
+.stream {
+  position: absolute;
+  width: 5px;
+  height: 42px;
+  margin-left: -2px;
+  transform: scaleY(0);
+  transform-origin: top;
+  border-radius: 10px;
+  z-index: 2;
+}
+.playhouse .puzzle-tabs {
+  grid-template-columns: repeat(6, 1fr);
+}
+.playhouse .puzzle-tabs button {
+  grid-column: span 3;
+  padding: 3px;
+  font-size: 13px;
+}
+.playhouse .puzzle-tabs button:nth-child(n + 3) {
+  grid-column: span 2;
+}
+.playhouse .paint-lab strong {
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+.playhouse .paint-lab strong span {
+  font-size: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vial {
+    transition: none;
+  }
+}

@@ -237,6 +237,19 @@ export function Editor({
               </button>
             ))}
           </div>
+          {i && (
+            <button
+              className="quick-remove"
+              aria-label="Delete object"
+              title={"Remove " + spec(i).title + " from room"}
+              onClick={() => {
+                edit(remove(r, i));
+                browse(returnTo);
+              }}
+            >
+              <Icon name="trash" size={21} />
+            </button>
+          )}
         </div>
       </div>
       <div className="editor-body" key={i ? i.id + panel : mode}>
@@ -506,15 +519,6 @@ export function Editor({
                   title="Duplicate"
                   label="Duplicate"
                   click={() => change(copyItem(i), true)}
-                />
-                <Btn
-                  name="trash"
-                  title="Delete object"
-                  label="Delete"
-                  click={() => {
-                    edit(remove(r, i));
-                    pick();
-                  }}
                 />
               </div>
               {clear}

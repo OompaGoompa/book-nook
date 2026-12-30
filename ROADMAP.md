@@ -3,10 +3,17 @@
 ## Next ideas
 
 - [ ] Add a shelf of saved collectible finishes with custom names, collection notes and close-up lighting controls.
-- [ ] Add more maze maps, a falling-star catcher and a block puzzle with illustrated game previews.
+- [ ] Add a falling-star catcher and a block puzzle with illustrated game previews.
 - [ ] Give Postcards interlocking jigsaw shapes, room scenes and a choice of difficulty. The current game uses square picture tiles.
 - [ ] Add more tabletop boards, colorblind-friendly paint recipes and optional hints. Keep all activities available in every room.
 - [ ] Let pets wander over to the table and react in the room as well as celebrating on the game screen.
+
+## 2.3.0 · Game night
+
+- [x] Play Water Sort with animated pours, symbols and up to eight colors. Keep Paint Studio and add new layouts for the existing games.
+- [x] Add a sliding directional pad, buffered snake turns, progressive arcade stages and frame-synchronized ball motion. Save the current stage and personal bests.
+- [x] Inspect three more collectible designs with direct manipulation. Remove the extra camera buttons.
+- [x] Remove selected furniture and decorations directly from the editor toolbar and undo removals.
 
 ## 2.2.0 · Interactive rooms
 

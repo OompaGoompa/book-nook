@@ -18,7 +18,6 @@ function Inspect({ piece }: { piece: Piece }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const update = useRef<(p: Piece) => void>(() => {});
   const angle = useRef({ x: 0.24, y: -0.12, zoom: 1 });
-  const [zoomed, zoom] = useState(false);
   const [failed, fail] = useState(false);
   const draw = useRef(() => {});
   useLayoutEffect(() => {
@@ -123,7 +122,34 @@ function Inspect({ piece }: { piece: Piece }) {
     <>
       <canvas
         ref={canvas}
-        aria-label={"3D view of " + designs[piece.design]}
+        tabIndex={0}
+        aria-label={
+          "3D view of " +
+          designs[piece.design] +
+          ". Drag or use arrow keys to rotate. Double tap to zoom."
+        }
+        onKeyDown={(e) => {
+          if (
+            ![
+              "ArrowLeft",
+              "ArrowRight",
+              "ArrowUp",
+              "ArrowDown",
+              "Home",
+            ].includes(e.key)
+          )
+            return;
+          e.preventDefault();
+          if (e.key === "Home") angle.current = { x: 0.24, y: -0.12, zoom: 1 };
+          turn(
+            e.key === "ArrowUp" ? -0.3 : e.key === "ArrowDown" ? 0.3 : 0,
+            e.key === "ArrowLeft" ? -0.3 : e.key === "ArrowRight" ? 0.3 : 0,
+          );
+        }}
+        onDoubleClick={() => {
+          angle.current.zoom = angle.current.zoom === 1 ? 1.45 : 1;
+          draw.current();
+        }}
         onPointerDown={(e) => {
           point.current = { x: e.clientX, y: e.clientY };
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -137,39 +163,6 @@ function Inspect({ piece }: { piece: Piece }) {
           point.current = { x: e.clientX, y: e.clientY };
         }}
       />
-      <p>Drag to rotate · Drag a slot above to swap</p>
-      <div className="case-tools">
-        <button aria-label="Turn left" onClick={() => turn(0, -Math.PI / 6)}>
-          ↶
-        </button>
-        <button aria-label="Flip over" onClick={() => turn(Math.PI, 0)}>
-          ↕
-        </button>
-        <button aria-label="Turn right" onClick={() => turn(0, Math.PI / 6)}>
-          ↷
-        </button>
-        <button
-          aria-label="Magnify"
-          aria-pressed={zoomed}
-          onClick={() => {
-            angle.current.zoom = zoomed ? 1 : 1.55;
-            zoom(!zoomed);
-            draw.current();
-          }}
-        >
-          ＋
-        </button>
-        <button
-          aria-label="Center model"
-          onClick={() => {
-            zoom(false);
-            angle.current = { x: 0.24, y: -0.12, zoom: 1 };
-            draw.current();
-          }}
-        >
-          ◎
-        </button>
-      </div>
     </>
   );
 }

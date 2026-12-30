@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.2.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.3.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -106,12 +106,13 @@ In **Edit → Objects**, find the cabinets in Games, the display in Walls and th
 
 ### Interactive rooms
 
-- **Puzzle box**. New Reading Rooms have one beside the mug. In an existing room, use **More → Games & collections → Place puzzle box** or **Edit → Objects → Games**. It looks for a table or desk first, then an open spot. Move it in Edit and tap Done. Tap the box or its table to play. Draw noncrossing paths, mix paints, swap picture tiles or sort gems. Each box remembers its last game and four boards.
-- **Weapons wall**. Pick a slot and design, drag the 3D model to rotate, or use the flip and magnify buttons. Choose a finish. Drag between slots or tap the move arrows to swap. Store clears a slot and leaves the design available to equip again. Read or listen for a cumulative 15 and 60 minutes to unlock Moon spear and Sun king.
-- **Rune and Nova**. Match pairs, collect stars, break bricks or navigate a maze. Use swipes, the on-screen arrows or a keyboard. Drag to move the paddle. Set a cabinet favorite to change its screen. Score in one or two different games to unlock the Solar and Aurora finishes. Arcade rounds restart when closed. Best scores persist.
+- **Puzzle box**. New Reading Rooms have one beside the mug. In an existing room, use **More → Games & collections → Place puzzle box** or **Edit → Objects → Games**. It looks for a table or desk first, then an open spot. Move it in Edit and tap Done. Tap the box or its table to play. Draw noncrossing paths, mix paints, swap picture tiles or sort gems. Each box remembers its last game and all five boards.
+- **Water Sort**. Select one tube and then another with an empty space and a matching top color, or any empty tube. The entire top layer pours until the other tube fills. Group each color into its own tube. Undo and Restart are available. The first 2,000 levels are tested for distinct starting boards and legal solutions. More levels are generated offline.
+- **Weapons wall**. Pick a slot and a design. Drag the model to rotate or double-click to magnify. Keyboard users can focus the model and use the arrow keys to rotate or Home to reset. Choose a finish. Drag between slots or tap the move arrows to swap. Store clears a slot and leaves the design available to equip again. Read or listen for a cumulative 15 and 60 minutes to unlock Moon spear and Sun king.
+- **Rune and Nova**. Match pairs, collect stars, break bricks or navigate a maze. Use the directional pad, swipe or press the arrow keys. Hold to travel down a corridor or slide between directions. Drag to move the paddle or hold its left and right controls. Set a cabinet favorite to change its screen. Score in one or two different games to unlock the Solar and Aurora finishes. Arcade rounds restart when closed. Best scores and the level reached with **Next level** persist across both cabinets.
 - Tap a lamp to cycle morning, evening and night. Close a game with × or swipe down on its header. Library backups include puzzle progress, collections, favorite games and scores.
 
-<img src="docs/screenshots/puzzle.png" width="200" alt="Join matching symbols in Star trails"> <img src="docs/screenshots/paint.png" width="200" alt="Mixing paint in Paint studio"> <img src="docs/screenshots/case.png" width="200" alt="Inspecting a jade sword"> <img src="docs/screenshots/maze.png" width="200" alt="Maple celebrates a cleared Moon maze">
+<img src="docs/screenshots/water.png" width="200" alt="Glowing bottles in Water Sort"> <img src="docs/screenshots/pad.png" width="200" alt="Moon Maze and its directional pad"> <img src="docs/screenshots/revolvers.png" width="200" alt="Dusk revolvers in the case"> <img src="docs/screenshots/trash.png" width="200" alt="Removing a puzzle box in the room editor">
 
 ### Make the room yours
 
@@ -123,11 +124,11 @@ Use **+** in the item catalog to import a self-contained GLB or glTF up to 12 MB
 
 [Add your own built-in model and category](docs/ARCHITECTURE.md#add-a-decoration).
 
-In **Edit**, tap a furnishing or pick one from the title menu. Use the back arrow to return to the catalog. Undo, Redo and Done stay in reach as you scroll.
+In **Edit**, tap a furnishing or pick one from the title menu. The red trash button beside the tabs removes the selected piece and anything resting on it. Books stay in your library. Tap Undo to restore the previous layout. Use the back arrow to return to the catalog. Undo, Redo and Done stay in reach as you scroll.
 
 - **Move** lets you drag in the room, nudge with the arrows, resize and turn freestanding pieces. Enable Snap for grid placement and 15-degree turns.
 - **Style** shows color choices and previews of compatible replacements. Larger pieces may move or shrink slightly to fit. This tab appears for items with styling options.
-- **Details** lets you enter a precise size percentage, duplicate or remove a piece, and adjust bookcase dimensions, rows, material and sorting. Imported pieces have a category selector here.
+- **Details** lets you enter a precise size percentage, duplicate a piece, and adjust bookcase dimensions, rows, material and sorting. Imported pieces have a category selector here.
 - **Room** in the main editor has wallpaper, curtains, lighting and coordinated themes.
 
 <img src="docs/screenshots/editor-move.png" width="225" alt="Phone editor with large movement and rotation buttons"> <img src="docs/screenshots/editor-style.png" width="225" alt="Style controls and wall model previews in dark mode">

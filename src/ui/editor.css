@@ -152,6 +152,19 @@
 .editor .edit-pages {
   gap: 9px;
 }
+.editor .quick-remove {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: #ba443419;
+  color: #a0372c;
+  border-radius: 14px;
+}
+.dark .editor .quick-remove {
+  color: #ffab95;
+  background: #ff987118;
+}
 .editor .edit-back {
   background: var(--wash);
 }
@@ -421,7 +434,7 @@
 }
 .editor .item-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 .editor .item-actions button {
@@ -430,7 +443,6 @@
   font-size: 14px;
   background: var(--wash);
 }
-.editor .item-actions button:last-child,
 .editor button.reset-items {
   color: var(--warn);
 }
