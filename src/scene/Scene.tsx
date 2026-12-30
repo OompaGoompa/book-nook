@@ -15,7 +15,7 @@ import { world, type Slot } from "../layout";
 import { shell } from "./room";
 import { pixelRatio, photograph } from "./quality";
 import { model } from "./models";
-import { place, spec } from "../placement";
+import { align, spec } from "../placement";
 import { clean } from "./shapes";
 import type { Seat } from "../sanctuary";
 import { Breeze } from "./Embers";
@@ -581,7 +581,11 @@ function Inside(props: SceneProps) {
       camera,
     );
     const propose = (o: Item, x: number, z: number) => {
-      const candidate = place(room, { ...o, x, z }, next.current.snap);
+      const { next: candidate, guides } = align(
+        room,
+        { ...o, x, z },
+        next.current.snap,
+      );
       if (candidate) drag.valid = candidate;
       if (!preview) {
         next.current.move(o, drag.valid);
@@ -589,7 +593,9 @@ function Inside(props: SceneProps) {
       }
       const label = document.querySelector<HTMLElement>(".drag-label");
       if (label)
-        label.textContent = candidate ? spec(i).title : "Space occupied";
+        label.textContent = candidate
+          ? spec(i).title + (guides.length ? " · Aligned" : "")
+          : "Space occupied";
       previewRef.current?.(i.id, drag.valid);
     };
     if (s) {

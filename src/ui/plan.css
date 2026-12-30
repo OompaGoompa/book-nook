@@ -1,0 +1,61 @@
+.editor .move-pane:has(.plan-launch) {
+  gap: 6px;
+}
+.editor .move-pane:has(.plan-launch) .nudge button {
+  min-height: 44px;
+}
+.editor .move-caption:has(.plan-launch) {
+  margin: 0;
+}
+.editor button.plan-launch,
+.floor-plan .plan-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--wash);
+  color: inherit;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+}
+.floor-plan {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  text-align: center;
+}
+.floor-plan p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.floor-plan > svg {
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  background: #183a34;
+  border-radius: 17px;
+  user-select: none;
+}
+.floor-plan [role="status"] {
+  font-size: 14px;
+  font-weight: 600;
+}
+.floor-plan .plan-tools {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 6px;
+}
+.floor-plan .plan-tools button {
+  padding: 0 4px;
+  font-size: 14px;
+}
+.floor-plan .plan-tools button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.floor-plan .primary {
+  min-height: 46px;
+}

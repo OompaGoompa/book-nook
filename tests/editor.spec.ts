@@ -78,6 +78,27 @@ test("The dark room inspector separates taps, preserves placement and fits a pho
   await layout();
   await picker.selectOption({ label: "4. Leather chair" });
   await shot("editor-seat");
+  await tap("Floor plan");
+  const plan = p.getByLabel("Place selected furniture");
+  const rect = (await plan.boundingBox())!;
+  await p.touchscreen.tap(
+    rect.x + rect.width * 0.5,
+    rect.y + rect.height * 0.82,
+  );
+  await expect(btn("Place here")).toBeDisabled();
+  await expect(p.locator(".floor-plan [role=status]")).toContainText(
+    "Space occupied",
+  );
+  await p.touchscreen.tap(
+    rect.x + rect.width * 0.38,
+    rect.y + rect.height * 0.8,
+  );
+  await shot("plan-check");
+  await expect(btn("Place here")).toBeEnabled();
+  await shot("plan");
+  await tap("Place here");
+  await tap("Undo");
+
   // Reserve a notched phone's status area and home indicator in the browser fixture.
   const safe = await p.addStyleTag({
     content:

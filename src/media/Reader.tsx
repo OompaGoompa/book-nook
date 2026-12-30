@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Modal } from "../ui/Entry";
+import { leaf } from "./leaf";
+import "./paper.css";
 import { reading } from "../tracking";
 import { PetFace } from "../ui/PetFace";
 import type { Attachment, Item } from "../model";
@@ -10,6 +13,20 @@ import { selection, paint } from "./highlights";
 import { useStore } from "../storage";
 import { Btn } from "../ui/Icon";
 
+const papers = [
+  ["Ivory", "#fff9ea", "#312e24"],
+  ["White", "#fffefd", "#242420"],
+  ["Parchment", "#f1ddbc", "#412d20"],
+  ["Sage", "#deeade", "#233d33"],
+  ["Mist", "#dae6ee", "#1b3346"],
+  ["Rose", "#f5e2dd", "#482f34"],
+];
+const faces = [
+  "Georgia,serif",
+  "system-ui,sans-serif",
+  "Palatino, 'Palatino Linotype', serif",
+];
+const spacing = [1.38, 1.55, 1.78];
 type DocumentSource = {
   chapters: string[];
   section: (index: number) => Promise<HTMLElement>;
@@ -45,18 +62,36 @@ export function Reader({
       ratio: 0,
       pagination: undefined as Pagination | undefined,
       size: 100,
+      paper: 0,
+      face: 0,
+      spacing: 1,
       dark: document.documentElement.classList.contains("dark"),
     }),
   );
   const [size, zoom] = useState(saved.size),
     [dark, shade] = useState(saved.dark);
+  const [style, settings] = useState(false);
+  const [paper, tint] = useState(saved.paper);
+  const [face, font] = useState(saved.face);
+  const [space, lines] = useState(saved.spacing);
+  const [, background, color] = papers[paper] ?? papers[0];
+  const faceStyle = { fontFamily: faces[face], lineHeight: spacing[space] };
+  const surface = dark
+    ? { background: "#1c2724", color: "#f6ead1" }
+    : { background, color };
   const [index, jump] = useState(saved.index),
     [doc, set] = useState<DocumentSource>();
   const [error, fail] = useState(""),
     [loading, wait] = useState(true);
   const [opened, open] = useState(false);
   const [pages, paginate] = useState({ page: 0, total: 1 });
-  const touch = useRef<{ x: number; y: number } | null>(null),
+  const fold = useRef<ReturnType<typeof leaf>>(undefined);
+  function cancel() {
+    fold.current?.finish(false);
+    fold.current = undefined;
+    touch.current = null;
+  }
+  const touch = useRef<{ x: number; y: number; time: number } | null>(null),
     fromEnd = useRef(false);
   const count = doc?.chapters.length || 0;
   const pagination = usePagination(
@@ -65,13 +100,14 @@ export function Reader({
     content,
     size,
     saved,
+    face + "-" + space,
   );
   const location = pageNumber(pagination, index, pages.page / pages.total);
   useEffect(() => {
-    if (!opened || error || spot) return;
+    if (!opened || error || spot || style) return;
     reading(bookId);
     return () => reading("");
-  }, [bookId, opened, error, spot]);
+  }, [bookId, opened, error, spot, style]);
   useEffect(() => {
     if (!loading && !pdf && content.current)
       paint(
@@ -205,43 +241,18 @@ export function Reader({
     const page = Math.min(total - 1, Math.round(saved.ratio * total));
     el.scrollLeft = page * el.clientWidth;
     paginate({ page, total });
-  }, [size, pdf, saved]);
+  }, [size, pdf, saved, face, space]);
   function turn(dir: number) {
     const el = content.current;
     if (!el || !doc || loading) return;
     const target = pages.page + dir;
     const change = target < 0 || target >= pages.total;
     if (change && (index + dir < 0 || index + dir >= count)) return;
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const sheet = el.cloneNode(true) as HTMLElement;
-      const first = el.firstElementChild;
-      if (first instanceof HTMLCanvasElement)
-        (sheet.firstElementChild as HTMLCanvasElement)
-          .getContext("2d")
-          ?.drawImage(first, 0, 0);
-      sheet.classList.add("bp-fold");
-      sheet.setAttribute("aria-hidden", "true");
-      el.after(sheet);
-      sheet.scrollLeft = el.scrollLeft;
-      sheet.scrollTop = el.scrollTop;
-      sheet.style.transformOrigin = dir > 0 ? "left center" : "right center";
-      const motion = sheet.animate(
-        [
-          { transform: "rotateY(0deg)", filter: "brightness(1)" },
-          {
-            transform: "rotateY(" + -dir * 58 + "deg)",
-            filter: "brightness(.85)",
-            offset: 0.6,
-          },
-          {
-            transform: "rotateY(" + -dir * 100 + "deg)",
-            filter: "brightness(.73)",
-          },
-        ],
-        { duration: 440, easing: "ease-in-out" },
-      );
-      motion.onfinish = () => sheet.remove();
-    }
+    const active = fold.current;
+    if (active && active.dir !== dir) active.finish(false);
+    const sheet = active?.dir === dir ? active : leaf(el, dir);
+    sheet?.finish(true);
+    fold.current = undefined;
     if (change) {
       fromEnd.current = dir < 0 && !pdf;
       jump(index + dir);
@@ -263,12 +274,27 @@ export function Reader({
           if (e.key === "ArrowRight") turn(1);
         }}
         aria-label="Reader"
+        style={
+          {
+            "--paper-bg": surface.background,
+            "--ink": surface.color,
+            "--face": faceStyle.fontFamily,
+            "--leading": faceStyle.lineHeight,
+          } as React.CSSProperties
+        }
         className={"bp-reader" + (dark ? " bp-night" : "")}
         onCancel={close}
       >
         <header>
           <Btn title="Close reader" name="back" click={close} />
           <strong>{title}</strong>
+          <button
+            aria-label="Page appearance"
+            className="appearance"
+            onClick={() => settings(true)}
+          >
+            Aa
+          </button>
           <button
             className="bp-note"
             aria-label="Bookmarks & notes"
@@ -327,29 +353,50 @@ export function Reader({
         <div
           className="bp-paper"
           onTouchStart={(e) => {
-            touch.current =
-              e.touches.length === 1
-                ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
-                : null;
+            cancel();
+            const t = e.touches[0];
+            if (e.touches.length === 1 && !loading && !(pdf && size > 100))
+              touch.current = { x: t.clientX, y: t.clientY, time: e.timeStamp };
           }}
-          onTouchCancel={() => (touch.current = null)}
+          onTouchMove={(e) => {
+            const start = touch.current,
+              el = content.current;
+            if (!start || !el || e.touches.length !== 1 || selected.current)
+              return cancel();
+            const dx = e.touches[0].clientX - start.x,
+              dy = e.touches[0].clientY - start.y;
+            if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10)
+              return cancel();
+            if (Math.abs(dx) < 9) {
+              fold.current?.move(0);
+              return;
+            }
+            const dir = dx < 0 ? 1 : -1;
+            if (fold.current && fold.current.dir !== dir) {
+              fold.current.finish(false);
+              fold.current = undefined;
+            }
+            const target = pages.page + dir;
+            const across = target < 0 || target >= pages.total;
+            if (across && (index + dir < 0 || index + dir >= count)) return;
+            if (!fold.current)
+              fold.current = leaf(el, dir, across ? undefined : target);
+            fold.current?.move(Math.abs(dx) / el.clientWidth);
+          }}
+          onTouchCancel={cancel}
           onTouchEnd={(e) => {
             const start = touch.current;
+            if (!start || selected.current || e.touches.length) return cancel();
+            const dx = e.changedTouches[0].clientX - start.x,
+              dy = e.changedTouches[0].clientY - start.y;
+            const quick = e.timeStamp - start.time < 210;
+            if (
+              Math.abs(dx) < (quick ? 30 : 54) ||
+              Math.abs(dx) < Math.abs(dy) * 1.35
+            )
+              return cancel();
             touch.current = null;
-            if (
-              selected.current ||
-              !start ||
-              e.touches.length ||
-              (pdf && size > 100)
-            )
-              return;
-            const dx = e.changedTouches[0].clientX - start.x;
-            if (
-              Math.abs(dx) > 42 &&
-              Math.abs(dx) >
-                Math.abs(e.changedTouches[0].clientY - start.y) * 1.35
-            )
-              turn(dx < 0 ? 1 : -1);
+            turn(dx < 0 ? 1 : -1);
           }}
         >
           <div
@@ -423,6 +470,75 @@ export function Reader({
           />
         </footer>
       </dialog>
+      {style && (
+        <Modal title="Page appearance" close={() => settings(false)}>
+          <section className="paper-options">
+            <p className="paper-sample" style={{ ...surface, ...faceStyle }}>
+              Sunlight fell across the open book. A small paw rested on the
+              page.
+            </p>
+            <strong>Paper</strong>
+            <div>
+              {papers.map(([name, bg, ink], i) => (
+                <button
+                  key={name}
+                  aria-pressed={!dark && paper === i}
+                  style={{ background: bg, color: ink }}
+                  onClick={() => {
+                    shade(false);
+                    saved.dark = false;
+                    tint(i);
+                    saved.paper = i;
+                    remember(file, { ...saved, count });
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            {!pdf && (
+              <>
+                <strong>Typeface</strong>
+                <div>
+                  {["Classic", "Modern", "Palatino"].map((name, i) => (
+                    <button
+                      key={name}
+                      style={{ fontFamily: faces[i] }}
+                      aria-pressed={face === i}
+                      onClick={() => {
+                        font(i);
+                        saved.face = i;
+                        remember(file, { ...saved, count });
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                <strong>Line spacing</strong>
+                <div>
+                  {["Compact", "Regular", "Airy"].map((name, i) => (
+                    <button
+                      key={name}
+                      aria-pressed={space === i}
+                      onClick={() => {
+                        lines(i);
+                        saved.spacing = i;
+                        remember(file, { ...saved, count });
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            <button className="primary" onClick={() => settings(false)}>
+              Done
+            </button>
+          </section>
+        </Modal>
+      )}
       {spot && (
         <Journal
           file={file}

@@ -677,6 +677,124 @@ export const registry: Record<string, Spec> = {
     draw: globe,
     small: true,
   },
+  toadstool: {
+    title: "Firecap lamp",
+    minutes: 30,
+    category: "Lighting",
+    color: "#dc5743",
+    small: true,
+    w: 0.72,
+    d: 0.72,
+    h: 0.73,
+    draw: ({ tube, ball, haze }, c) => {
+      tube("#815537", 0, 0.045, 0, 0.245, 0.09, 0.27);
+      ball("#ffe8ba", 0, 0.265, 0, 0.135, 0.24, 0.135);
+      ball("#ffdf8b", 0, 0.435, 0, 0.313, 0.057, 0.313);
+      ball(c, 0, 0.527, 0, 0.357, 0.19, 0.357);
+      for (let i = 0; i < 7; i++) {
+        const t = (i * Math.PI * 2) / 7;
+        ball(
+          "#fff1cc",
+          0.263 * Math.cos(t),
+          0.651,
+          0.263 * Math.sin(t),
+          0.048,
+          0.018,
+          0.048,
+        );
+      }
+      ball("#fff1cc", 0, 0.715, 0, 0.065, 0.014, 0.065);
+      haze("#ffc755", 0, 0.285, 0.16, 0.69, 0.5, 0.45, true);
+    },
+  },
+  orrery: {
+    title: "Pocket planetarium",
+    minutes: 120,
+    category: "Decor",
+    color: "#276087",
+    small: true,
+    w: 1.04,
+    d: 1.04,
+    h: 1,
+    draw: ({ tube, ball, hoop }, c) => {
+      tube(c, 0, 0.065, 0, 0.246, 0.13, 0.309);
+      tube(gold, 0, 0.14, 0, 0.259, 0.027);
+      tube(gold, 0, 0.34, 0, 0.027, 0.4);
+      ball("#ffae47", 0, 0.55, 0, 0.149);
+      for (let i = 0; i < 3; i++) {
+        const r = 0.234 + i * 0.105,
+          a = [0.24, 0.91, 1.42][i];
+        hoop(gold, 0, 0.55, 0, r, 0.012, a);
+        ball(
+          [c, "#dc6047", "#7abaaf"][i],
+          i === 1 ? -r : r,
+          0.55,
+          0,
+          0.057 + i * 0.007,
+        );
+      }
+    },
+  },
+  trophy: {
+    title: "Reader’s cup",
+    minutes: 300,
+    category: "Decor",
+    color: "#275648",
+    small: true,
+    w: 0.86,
+    d: 0.55,
+    h: 0.94,
+    draw: ({ box, tube, hoop, ball }, c) => {
+      box(c, 0, 0.1, 0, 0.52, 0.2, 0.48, 0.036);
+      box(gold, 0, 0.106, 0.242, 0.3, 0.096, 0.025, 0.01);
+      tube(gold, 0, 0.235, 0, 0.13, 0.075, 0.22);
+      tube(gold, 0, 0.365, 0, 0.06, 0.22);
+      ball(gold, 0, 0.54, 0, 0.202, 0.166, 0.202);
+      tube(gold, 0, 0.731, 0, 0.274, 0.331, 0.201);
+      tube("#93552a", 0, 0.9, 0, 0.249, 0.013);
+      hoop(gold, 0, 0.902, 0, 0.265, 0.018, Math.PI / 2);
+      for (const side of [-1, 1])
+        hoop(gold, side * 0.27, 0.727, 0, 0.129, 0.026);
+      ball(c, 0, 0.71, 0.237, 0.075, 0.075, 0.018);
+    },
+  },
+  bonsai: {
+    title: "Cloud pine",
+    minutes: 600,
+    category: "Decor",
+    color: "#368269",
+    small: true,
+    w: 1.18,
+    d: 0.78,
+    h: 1.16,
+    draw: ({ box, ball, line }, c) => {
+      box("#29465b", 0, 0.11, 0, 0.75, 0.22, 0.5, 0.055);
+      box(gold, 0, 0.192, 0, 0.773, 0.029, 0.516, 0.012);
+      ball("#764d31", 0, 0.211, 0, 0.34, 0.057, 0.208);
+      line(
+        "#734834",
+        0.059,
+        [0, 0.22, 0],
+        [-0.11, 0.48, 0],
+        [0.09, 0.73, 0],
+        [0.02, 1, 0],
+      );
+      for (const side of [-1, 1]) {
+        const h = side === 1 ? 0.7 : 0.52;
+        line(
+          "#734834",
+          0.039,
+          [0, h - 0.12, 0],
+          [side * 0.17, h - 0.074, 0],
+          [side * 0.35, h, 0.046],
+        );
+        ball(c, side * 0.35, h + 0.085, 0.05, 0.23, 0.125, 0.206);
+        ball("#72a34e", side * 0.29, h + 0.15, 0.08, 0.165, 0.09, 0.169);
+      }
+      ball(c, 0, 0.989, 0, 0.32, 0.14, 0.244);
+      ball("#72a34e", -0.06, 1.065, 0, 0.208, 0.09, 0.204);
+    },
+  },
   lantern: {
     title: "Moon lantern",
     category: "Lighting",

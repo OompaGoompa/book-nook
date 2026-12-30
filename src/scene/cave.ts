@@ -1,5 +1,5 @@
 import { mount, initialRack, type Rack } from "./relics";
-import { AdditiveBlending } from "three";
+import { AdditiveBlending, FrontSide } from "three";
 import { type Shapes, shade, rng, landscape, texture } from "./shapes";
 const iron = "#28263a",
   brass = "#e2a45c",
@@ -263,8 +263,8 @@ export const cabinet =
           -0.51,
         );
     }
-    box(iron, 0, 2.196, -0.012, 1.12, 0.425, 1.036, 0.043);
-    box(iron, 0, 1.072, 0.321, 1.118, 0.193, 0.476, 0.038);
+    box(iron, 0, 2.196, -0.012, 1.15, 0.425, 1.036, 0.043);
+    box(iron, 0, 1.072, 0.321, 1.146, 0.193, 0.476, 0.038);
     box(neon, 0, 1.045, 0.56, 1.069, 0.024, 0.01);
     tube(steel, -0.283, 1.226, 0.442, 0.027, 0.178);
     ball("#fe5743", -0.283, 1.33, 0.442, 0.081);
@@ -291,7 +291,7 @@ export const cabinet =
       g.fillStyle = neon;
       g.fillText(nova ? "NOVA" : "RUNE", 192, 93, 337);
     });
-    panel(marquee, 0, 2.194, 0.514, 1.012, 0.319);
+    const sign = panel(marquee, 0, 2.194, 0.523, 1.012, 0.319);
     const display = texture(320, 272, (g) => {
       const grad = g.createLinearGradient(0, 0, 0, 265);
       grad.addColorStop(0, "#111435");
@@ -350,7 +350,14 @@ export const cabinet =
       g.fillStyle = "#11132e44";
       for (let y = 0; y < 272; y += 6) g.fillRect(0, y, 320, 2);
     });
-    panel(display, 0, 1.612, 0.189, 0.881, 0.725);
+    const screen = panel(display, 0, 1.612, 0.202, 0.881, 0.725);
+    // Solid cabinet faces belong in the opaque pass. Otherwise sorting
+    // against the translucent bloom changes with the camera angle.
+    for (const face of [sign, screen]) {
+      face.material.transparent = false;
+      face.material.depthWrite = true;
+      face.material.side = FrontSide;
+    }
     const bloom = texture(64, 64, (g) => {
       const glow = g.createRadialGradient(32, 32, 0, 32, 32, 32);
       glow.addColorStop(0, neon + "96");

@@ -30,6 +30,29 @@
 .reward-box > p {
   font-size: 14px;
 }
+.medal-case summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 650;
+  padding: 12px 0;
+}
+.reward-box progress {
+  accent-color: #d29647;
+  height: 8px;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.reward-box .gift div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reward-box .gift button {
+  flex: none;
+  max-width: 36%;
+}
+.reward-box .gift span {
+  text-shadow: 0 1px 4px #2e2924;
+}
 .medals {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

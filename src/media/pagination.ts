@@ -30,6 +30,7 @@ export function usePagination(
   content: RefObject<HTMLDivElement | null>,
   size: number,
   saved: { pagination?: Pagination },
+  appearance = "",
 ) {
   const [pages, set] = useState<Pagination>();
   useEffect(() => {
@@ -79,7 +80,13 @@ export function usePagination(
     function refresh() {
       const token = ++generation;
       clearTimeout(timer);
-      const layout = [el!.clientWidth, el!.clientHeight, size, count].join(":");
+      const layout = [
+        el!.clientWidth,
+        el!.clientHeight,
+        size,
+        count,
+        appearance,
+      ].join(":");
       if (
         saved.pagination?.layout === layout &&
         saved.pagination.sizes.length === count
@@ -99,6 +106,6 @@ export function usePagination(
       resize.disconnect();
       clearTimeout(timer);
     };
-  }, [doc, content, size, file, saved]);
+  }, [doc, content, size, file, saved, appearance]);
   return pages;
 }

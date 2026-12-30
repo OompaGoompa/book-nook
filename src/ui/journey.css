@@ -168,36 +168,16 @@ main:has(.bp-mini) .j-wrap {
 .j-streak svg {
   color: #ffc46d;
 }
-.j-timer {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 11px 13px;
+.j-tip {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 14px 5px;
 }
-.j-timer button:first-child {
-  flex: 1;
-  min-width: 0;
-  justify-content: start;
-  text-align: left;
-  padding: 0;
-  gap: 10px;
-}
-.j-timer button:first-child svg {
-  background: #f2dfc6;
-  color: #a35132;
-  width: 42px;
-  height: 42px;
-  padding: 10px;
-  border-radius: 15px;
-  flex-shrink: 0;
-}
-.j-timer span,
 .j-row span {
   min-width: 0;
   flex: 1;
   display: block;
 }
-.j-timer strong,
 .j-row span,
 .j-row small,
 .j-finished small {
@@ -206,7 +186,6 @@ main:has(.bp-mini) .j-wrap {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.j-timer .j-pill,
 .j-rewards button {
   background: #30584a;
   color: white;
@@ -518,9 +497,6 @@ main:has(.bp-mini) .j-wrap {
   }
   .j-card {
     padding: 12px;
-  }
-  .j-timer {
-    padding: 10px;
   }
   .j-hero-info {
     padding-left: 15px;

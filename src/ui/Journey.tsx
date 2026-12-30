@@ -11,6 +11,7 @@ import {
   totals,
   type Activity,
 } from "../sessions";
+import { registry } from "../scene/models";
 import { finishTime } from "../tracking";
 import { resume } from "../media/files";
 import { progress } from "../media/Journal";
@@ -464,27 +465,27 @@ export function Journey({
                 closest pet. Choose Read alone in the chair to take a break from
                 rewards.
               </p>
-              {[
-                [15, "Moon lantern"],
-                [60, "Golden hourglass"],
-              ].map(([n, name]) => (
-                <div key={n}>
-                  <Icon name={n === 15 ? "moon" : "spark"} />
-                  <span>
-                    {name}
-                    <small>
-                      {time >= Number(n) * 60
-                        ? "Unlocked in Edit → Objects"
-                        : duration(Number(n) * 60 - time) + " to unlock"}
-                    </small>
-                  </span>
-                  {time >= Number(n) * 60 && (
-                    <button className="j-pill" onClick={decorate}>
-                      Decorate
-                    </button>
-                  )}
-                </div>
-              ))}
+              {Object.values(registry)
+                .filter((o) => o.minutes)
+                .sort((a, b) => a.minutes! - b.minutes!)
+                .map(({ minutes: n, title: name }) => (
+                  <div key={n}>
+                    <Icon name={n === 15 ? "moon" : "spark"} />
+                    <span>
+                      {name}
+                      <small>
+                        {time >= Number(n) * 60
+                          ? "Unlocked in Edit → Objects"
+                          : duration(Number(n) * 60 - time) + " to unlock"}
+                      </small>
+                    </span>
+                    {time >= Number(n) * 60 && (
+                      <button className="j-pill" onClick={decorate}>
+                        Decorate
+                      </button>
+                    )}
+                  </div>
+                ))}
             </div>
             <p className="j-note">
               Listening counts actual play time, including at faster speeds.

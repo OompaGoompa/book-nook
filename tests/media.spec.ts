@@ -187,6 +187,11 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
   await button(p, "Read EPUB").tap();
   await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
   await expect(p.locator(".bp-prose script")).toHaveCount(0);
+  await button(p, "Page appearance").tap();
+  await button(p, "Sage").tap();
+  await button(p, "Airy").tap();
+  await shot(p, "paper");
+  await button(p, "Done").tap();
   await shot(p, "read");
   const c = await p.context().newCDPSession(p);
   for (const x of [318, 272, 184, 53])
@@ -207,6 +212,10 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
   await p.locator(".library .book").first().click();
   await button(p, "Read EPUB").tap();
   await expect(p.getByText(/Page 2 of/)).toBeVisible();
+  await expect(p.locator(".bp-reader")).toHaveCSS(
+    "background-color",
+    "rgb(222, 234, 222)",
+  );
   await p.getByLabel("Section", { exact: true }).fill("2");
   await p.keyboard.press("Enter");
   await expect(p.locator(".bp-prose h1")).toHaveText("Daybreak");

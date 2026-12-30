@@ -1,6 +1,7 @@
 import { useState } from "react";
 import previewImages from "./preview-images.json";
 import "./editor.css";
+import { FloorPlan } from "./FloorPlan";
 import { sum, history } from "../sessions";
 import { registry } from "../scene/models";
 import { Catalog, groups, variants, type Imported } from "./Catalog";
@@ -272,7 +273,11 @@ export function Editor({
           panel === "Move" ? (
             <div className="move-pane">
               <div className="move-caption">
-                <span>Drag in the room or nudge</span>
+                {spec(i).wall ? (
+                  <span>Drag on the wall</span>
+                ) : (
+                  <FloorPlan room={r} item={i} snap={snap} toggle={toggle} />
+                )}
                 <label>
                   Snap
                   <input type="checkbox" checked={snap} onChange={toggle} />

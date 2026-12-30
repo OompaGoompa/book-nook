@@ -218,6 +218,8 @@ export function Player({
           <label>
             Sleep timer
             <select
+              aria-label="Sleep timer"
+              disabled={!s.duration}
               value={s.deadline ? "active" : "0"}
               onChange={(e) => {
                 const v = +e.target.value;

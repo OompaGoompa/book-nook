@@ -1,3 +1,4 @@
+import { history, sum } from "../sessions";
 import { useState } from "react";
 import type { Library, Room } from "../model";
 import { claim, redeem, gifts, ledger } from "../rewards";
@@ -19,7 +20,8 @@ export function Rewards({ data, close }: { data: Library; close: () => void }) {
       edit(next);
     } else {
       const theme: Partial<Room> =
-        id === "celestial"
+        gifts.find((g) => g.id === id)?.theme ??
+        (id === "celestial"
           ? {
               wall: "#324654",
               paper: "Stars",
@@ -37,15 +39,27 @@ export function Rewards({ data, close }: { data: Library; close: () => void }) {
               light: "Evening",
               scenery: "Alpine",
               weather: "Snow",
-            };
+            });
       edit({ ...room, ...theme, daylight: false });
     }
     close();
   }
+  const rows = history(data),
+    totals = sum(rows),
+    days = new Set(rows.map((r) => r.day)).size;
   const badges = [
     ["Bookworm", l.minutes >= 30, "30 minutes"],
     ["Puzzle ace", l.wins >= 5, "5 wins"],
     ["Collector", l.owned.length >= 3, "3 rewards"],
+    ["First leaf", totals.read >= 300, "5 min reading"],
+    ["All ears", totals.listen >= 300, "5 min audio"],
+    ["Two worlds", totals.read >= 600 && totals.listen >= 600, "10 min each"],
+    ["Regular", days >= 7, "7 active days"],
+    ["Resident", days >= 30, "30 active days"],
+    ["Champion", l.wins >= 25, "25 wins"],
+    ["Curator", l.owned.length >= 8, "8 rewards"],
+    ["Deep dive", l.minutes >= 300, "5 hours"],
+    ["Legend", l.minutes >= 1500, "25 hours"],
   ] as const;
   return (
     <Modal title="Room rewards" close={close}>
@@ -84,25 +98,57 @@ export function Rewards({ data, close }: { data: Library; close: () => void }) {
           Earn 1 coin per minute and 3 for each new puzzle or arcade level you
           clear. Play offline, with no purchases.
         </p>
-        <div className="medals">
-          {badges.map(([title, earned, goal]) => (
-            <div key={title} data-won={earned}>
-              <span>{earned ? "★" : "☆"}</span>
-              {title}
-              <small>{earned ? "Earned" : goal}</small>
-            </div>
-          ))}
-        </div>
-        <h3>Collection</h3>
+        <details className="medal-case">
+          <summary>
+            Achievements · {badges.filter(([, won]) => won).length} /{" "}
+            {badges.length}
+          </summary>
+          <div className="medals">
+            {badges.map(([title, earned, goal]) => (
+              <div key={title} data-won={earned}>
+                <span>{earned ? "★" : "☆"}</span>
+                {title}
+                <small>{earned ? "Earned" : goal}</small>
+              </div>
+            ))}
+          </div>
+        </details>
+        <h3>
+          Collection · {l.owned.length} / {gifts.length}
+        </h3>
+        <progress
+          aria-label="Rewards collected"
+          max={gifts.length}
+          value={l.owned.length}
+        />
         {status && <p role="status">{status}</p>}
         {gifts.map((g) => {
           const got = l.owned.includes(g.id);
           return (
             <div className="gift" key={g.id}>
-              <span aria-hidden="true">{g.symbol}</span>
+              <span
+                aria-hidden="true"
+                style={
+                  g.theme
+                    ? {
+                        background:
+                          "linear-gradient(145deg," +
+                          g.theme.wall +
+                          " 50%," +
+                          g.theme.curtains +
+                          " 50%)",
+                      }
+                    : undefined
+                }
+              >
+                {g.symbol}
+              </span>
               <div>
                 <b>{g.title}</b>
                 <small>{g.hint}</small>
+                {!got && l.coins < g.cost && (
+                  <small>{g.cost - l.coins} coins to go</small>
+                )}
               </div>
               {got ? (
                 ["scarf", "comet"].includes(g.id) ? (

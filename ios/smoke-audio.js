@@ -21,16 +21,24 @@
     await tap('.bp-files button.primary')
     const bridge=window.webkit.messageHandlers.bookNook
     const media=async(op,n)=>JSON.parse(await bridge.postMessage({command:"media",value:JSON.stringify({op,n})}))
-    const started=Date.now()
-    await media("sleep", Date.now()/1000+9)
     await tap('[aria-label="Play audio"]:not(:disabled)')
     await wait("playing MP3", () => position() >= 1)
+    // Use the production picker and onChange handler. Only the test option is shorter.
+    const sleep=await wait('select[aria-label="Sleep timer"]:not(:disabled)')
+    const started=Date.now()
+    sleep.add(new Option("9 seconds", "0.15"))
+    sleep.value="0.15"
+    sleep.dispatchEvent(new Event("change",{bubbles:true}))
+    const armed=await media("status")
+    if(!armed.deadline)throw Error("Sleep was not armed: "+JSON.stringify(armed))
     await tap('[aria-label="Forward 15 seconds"]')
     await wait("seek", () => position() >= 15)
     const tracks = await wait('select[aria-label="Track"]')
     tracks.value = "1"
     tracks.dispatchEvent(new Event("change", { bubbles:true }))
     await wait("second MP3", () => tracks.value === "1" && position() >= 1 && position() < 15)
+    const changed=await media("status")
+    if(changed.playing&&!changed.deadline)throw Error("Sleep lost on change: "+JSON.stringify(changed))
     await wait("sleep stops MP3 after track change", async()=>{const s=await media("status");return !s.playing&&!s.deadline})
     await wait('[aria-label="Play audio"]:not(:disabled)')
     if(Date.now()-started<8500)throw Error("premature sleep")

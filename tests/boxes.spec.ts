@@ -68,6 +68,20 @@ test("place a box, find it and move all volumes without horizontal sheet scroll"
   await p.touchscreen.tap(170, 370);
   await expect(p.locator(".book-turn")).toBeVisible();
   await check(".detail");
+  await p.setViewportSize({ width: 320, height: 690 });
+  await p
+    .locator(".detail h2")
+    .evaluate(
+      (h) =>
+        (h.textContent =
+          "A Dance with Dragons: A Song of Ice and Fire, Book Five"),
+    );
+  await shot("toolbar");
+  const close = (await p.locator(".detail [aria-label=Close]").boundingBox())!,
+    next = (await p.getByLabel("Next book", { exact: true }).boundingBox())!;
+  expect(next.x + next.width + 4).toBeLessThanOrEqual(close.x);
+  await check(".detail");
+  await p.setViewportSize({ width: 375, height: 812 });
   await p
     .locator(".detail")
     .evaluate((el) => el.scrollTo(200, el.scrollHeight));

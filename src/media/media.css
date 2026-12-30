@@ -325,25 +325,6 @@ dialog.bp-reader :is(.bp-prose, .bp-measure) article {
   display: block;
   margin: auto;
 }
-.bp-fold {
-  pointer-events: none;
-  box-shadow: 5px 0 22px #2e180646;
-  backface-visibility: hidden;
-  z-index: 2;
-}
-.bp-fold:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    #31150026,
-    transparent 16%,
-    #fff3 74%,
-    #31150028 100%
-  );
-}
 @media (max-height: 490px) {
   .bp-mini {
     bottom: auto;

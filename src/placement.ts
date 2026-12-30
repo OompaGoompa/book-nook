@@ -15,7 +15,7 @@ export const spec = (i: Item) =>
   };
 const height = (i: Item) =>
   i.scale * (onShelf(i.kind) ? i.height + 0.013 : spec(i).h);
-function dims(i: Item) {
+export function dims(i: Item) {
   const w = onShelf(i.kind) ? i.width + 0.15 : spec(i).w,
     d = spec(i).d;
   const c = Math.abs(Math.cos((i.angle * Math.PI) / 180)),
@@ -24,6 +24,54 @@ function dims(i: Item) {
 }
 const clamp = (v: number, min: number, max: number) =>
   Math.max(min, Math.min(max, v));
+// Test edge/center matches first. A blocked alignment must never make a
+// nearby free spot unreachable. The same solver drives the plan and 3D drag.
+export function align(room: Room, item: Item, snap: boolean) {
+  const solve = (i: Item) => place(room, i, false);
+  if (!snap || spec(item).wall)
+    return { next: place(room, item, snap), guides: [] as number[][] };
+  const half = dims(item);
+  const axes = (["x", "z"] as const).map((axis, j) => {
+    const candidates = [{ value: 0, line: 0 }];
+    const edge = j ? 3 : 4;
+    for (const side of [-1, 1])
+      candidates.push({ value: side * (edge - half[j]), line: side * edge });
+    for (const o of room.items) {
+      if (o.id === item.id || o.parent === item.id || spec(o).wall) continue;
+      const d = dims(o)[j];
+      candidates.push({ value: o[axis], line: o[axis] });
+      for (const side of [-1, 1]) {
+        const line = o[axis] + side * d;
+        for (const sign of [-1, 1])
+          candidates.push({ value: line + sign * half[j], line });
+      }
+    }
+    const distance = (v: number) => Math.abs(v - item[axis]);
+    const hit = candidates
+      .filter((c) => distance(c.value) < 0.105)
+      .sort((a, b) => distance(a.value) - distance(b.value))[0];
+    return { hit, grid: Math.round(item[axis] * 8) / 8 };
+  });
+  const [x, z] = axes;
+  for (const [a, b] of [
+    [x.hit?.value ?? x.grid, z.hit?.value ?? z.grid],
+    [x.hit?.value ?? item.x, item.z],
+    [item.x, z.hit?.value ?? item.z],
+    [item.x, item.z],
+  ]) {
+    const next = solve({ ...item, x: a, z: b });
+    if (!next) continue;
+    const result = next.items.find((o) => o.id === item.id)!;
+    const guides: number[][] = [];
+    for (const [j, value] of [result.x, result.z].entries()) {
+      const h = axes[j].hit;
+      if (h && Math.abs(value - h.value) < 0.001) guides.push([j, h.line]);
+    }
+    return { next, guides };
+  }
+  return { next: undefined, guides: [] as number[][] };
+}
+
 export function place(
   room: Room,
   item: Item,
