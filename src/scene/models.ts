@@ -12,6 +12,7 @@ import {
   type Shapes,
 } from "./shapes";
 import { pets, type Species } from "../companions";
+import { extras, television } from "./furnishings";
 import { flames } from "./Embers";
 import { drawPet } from "./companion";
 import type { Item } from "../model";
@@ -483,6 +484,7 @@ interface Spec {
   minutes?: number;
 }
 export const registry: Record<string, Spec> = {
+  ...extras,
   ...Object.fromEntries(
     ["Bookcase", "Crowned bookcase", "Open ledge shelf"].map((title, i) => [
       ["shelf", "arch", "ladder"][i],
@@ -955,8 +957,12 @@ export function model(i: Item) {
   else if (i.kind === "armory") armory(b, i.color, i.rack);
   else if (i.kind === "arcade" || i.kind === "nova")
     cabinet(i.kind === "nova", i.favoriteGame)(b, i.color);
-  else spec.draw(b, i.color);
-  if (i.kind === "lamp") {
+  else if (i.kind === "tv") television(b, i.color, i.channel);
+  else
+    spec.draw(b, i.kind === "lamp" && i.off ? shade(i.color, 0.52) : i.color);
+  if (i.off && ["fire", "lamp", "candle"].includes(i.kind))
+    for (const part of b.group.children) part.visible = false;
+  if (i.kind === "lamp" && !i.off) {
     const shadeMesh = new T.Mesh(
       new T.CylinderGeometry(0.329, 0.581, 0.59, 48, 1, true),
       new T.MeshBasicMaterial({

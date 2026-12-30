@@ -9,7 +9,7 @@ export function shell(
   curtains = "#fff2d6",
   scenery = "Evergreen",
 ) {
-  const { box, tube, line, panel, haze, ball, finish } = builder("wood"),
+  const { box, tube, panel, haze, ball, finish, group } = builder("wood"),
     rand = rng();
   const wood =
     floor === "Walnut" ? "#925a41" : floor === "Birch" ? "#e6bc8f" : "#d49359";
@@ -223,11 +223,12 @@ export function shell(
   box(wood, -3.78, 1.409, z, 0.56, 0.11, 3.42, 0.03);
   tube(trim, -3.56, 4.66, z, 0.031, 3.98, 0.031, 0, Math.PI / 2);
   for (const s of [-1, 1]) {
+    const drape = builder("cloth");
     ball(trim, -3.56, 4.66, z + s * 2, 0.083);
     for (let j = 0; j < 6; j++) {
       const x = -3.56 - 0.076 * Math.cos(j * 2.6),
         a = z + s * (1.14 + j * 0.129);
-      line(
+      drape.line(
         j % 2 ? shade(curtains, 0.87) : curtains,
         0.099,
         [x, 4.64, a],
@@ -237,6 +238,9 @@ export function shell(
         [x, 0.43 + 0.053 * Math.sin(j), z + s * (1.26 + j * 0.119)],
       );
     }
+    const fabric = drape.finish();
+    fabric.name = "drape";
+    group.add(fabric);
     box("#c48743", -3.56, 2.04, z + s * 1.755, 0.362, 0.12, 0.56, 0.05);
   }
   if (light !== "Night") {

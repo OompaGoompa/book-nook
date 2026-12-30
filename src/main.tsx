@@ -24,6 +24,10 @@ import { Search } from "./ui/Search";
 import { Journey, BookTime } from "./ui/Journey";
 import { dayKey } from "./sessions";
 import { current } from "./storage";
+import { outing, perch, type Outing } from "./roam";
+import { place } from "./placement";
+import { piece } from "./sample";
+import { Rewards } from "./ui/Rewards";
 import { Games, playable } from "./ui/Games";
 import { Preferences } from "./ui/Preferences";
 import { matches } from "./filters";
@@ -175,6 +179,25 @@ function Workspace({ data: d }: { data: Library }) {
   const capture = useRef<(() => string) | null>(null);
   const preview = useRef<((id: string, candidate?: Room) => void) | null>(null);
   const [visit, meet] = useState<Visit>();
+  const [trip, sendPet] = useState<Outing>();
+  const [happy, cheerPets] = useState(false);
+  const wins = useRef(d.rewards?.wins ?? 0);
+  const pending = useRef(false);
+  useEffect(() => {
+    if ((d.rewards?.wins ?? 0) > wins.current || celebrate)
+      pending.current = true;
+    wins.current = d.rewards?.wins ?? 0;
+    if (!modal && tab === "Room" && pending.current) {
+      pending.current = false;
+      cheerPets(true);
+    }
+  }, [d.rewards?.wins, celebrate, modal, tab]);
+  useEffect(() => {
+    if (happy) {
+      const timer = setTimeout(() => cheerPets(false), 2900);
+      return () => clearTimeout(timer);
+    }
+  }, [happy]);
   const pet = room.items.find((i) => i.id === visit?.id);
   const [hunt, play] = useState(false);
   const lastPick = useRef<string | undefined>(undefined);
@@ -478,6 +501,95 @@ function Workspace({ data: d }: { data: Library }) {
     select(id);
     show("details");
   };
+  const paused = !!(
+    room.still ||
+    d.low ||
+    editing ||
+    viewing ||
+    pause ||
+    readingFile ||
+    wide ||
+    tab !== "Room" ||
+    modal ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  function callPet(target?: Item) {
+    show("");
+    const residents = room.items.filter((o) => isPet(o) && !o.parent);
+    if (!residents.length)
+      return notify("Place a pet on the floor in Edit first.");
+    if (
+      room.still ||
+      d.low ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return notify("Pet walks need room motion and regular graphics.");
+    const priority = (o: Item) => (o.kind === "petbed" ? 0 : isPet(o) ? 1 : 2);
+    const targets = target
+      ? [target]
+      : room.items
+          .filter((o) => perch(o.kind) || isPet(o))
+          .sort((a, b) => priority(a) - priority(b));
+    for (const friend of residents)
+      for (const dest of targets) {
+        const plan = outing(room, friend, dest);
+        if (plan) {
+          sendPet(plan);
+          return;
+        }
+      }
+    notify("Leave a clear path to a bed, seat or second pet.");
+  }
+  useEffect(() => {
+    if (paused) {
+      sendPet(undefined);
+      return;
+    }
+    let n = 0;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      const residents = room.items.filter((o) => isPet(o) && !o.parent);
+      if (!residents.length) return;
+      const friend = residents[n % residents.length];
+      const choices = room.items.filter(
+        (o) =>
+          o !== friend &&
+          (perch(o.kind) || ["bowl", "toy"].includes(o.kind) || isPet(o)),
+      );
+      if (!choices.length) return;
+      const preferred =
+        friend.nature === "Sleepy"
+          ? "petbed"
+          : friend.nature === "Playful"
+            ? "toy"
+            : "bowl";
+      choices.sort(
+        (a, b) => Number(b.kind === preferred) - Number(a.kind === preferred),
+      );
+      const offset = Math.floor(n++ / residents.length);
+      for (let k = 0; k < choices.length; k++) {
+        const plan = outing(
+          room,
+          friend,
+          choices[(offset + k) % choices.length],
+        );
+        if (plan) {
+          sendPet(plan);
+          break;
+        }
+      }
+    }, 24000);
+    return () => clearInterval(timer);
+  }, [paused, room.items]);
+  useEffect(() => {
+    if (trip) {
+      const stop = setTimeout(
+        () => sendPet(undefined),
+        Math.max(2000, trip.distance * 1400) + 5700,
+      );
+      return () => clearTimeout(stop);
+    }
+  }, [trip]);
   const sequence = active && viewing ? inCase : onDisplay;
   const cursor = sequence.findIndex((s) => s.book.id === selected);
   const reading = modal === "details" && tab === "Room" && cursor >= 0;
@@ -535,6 +647,9 @@ function Workspace({ data: d }: { data: Library }) {
           <div className={modal === "play" ? "canvas playing" : "canvas"}>
             <Scene
               seat={seat}
+              library={books}
+              outing={paused ? undefined : trip}
+              happy={happy && !paused}
               obscured={!!readingFile || wide || modal === "play"}
               resting={!!readingFile || !!audioBook}
               capture={capture}
@@ -565,6 +680,42 @@ function Workspace({ data: d }: { data: Library }) {
                 chosen,
               }}
               pick={(i) => {
+                if (!editing && ["petbed", "bowl", "toy"].includes(i.kind)) {
+                  callPet(i);
+                  return;
+                }
+                if (!editing && i.kind === "stand") {
+                  const picked =
+                    books.find((b) => b.id === i.displayBook) ??
+                    books.find((b) => b.status === "Reading") ??
+                    books[0];
+                  if (picked) open(picked.id);
+                  else show("entry");
+                  return;
+                }
+                if (
+                  !editing &&
+                  ["lamp", "fire", "candle", "tv"].includes(i.kind)
+                ) {
+                  const next =
+                    i.kind === "tv"
+                      ? { ...i, channel: ((i.channel ?? 1) + 1) % 4 }
+                      : { ...i, off: !i.off };
+                  edit({
+                    ...room,
+                    items: room.items.map((o) => (o.id === i.id ? next : o)),
+                  });
+                  if (i.kind === "tv")
+                    notify(
+                      [
+                        "TV off",
+                        "Sunrise coast",
+                        "Dusk peaks",
+                        "Northern lights",
+                      ][next.channel!],
+                    );
+                  return;
+                }
                 const game = playable(i)
                   ? i
                   : room.items.find(
@@ -583,20 +734,7 @@ function Workspace({ data: d }: { data: Library }) {
                   greet(i.id);
                   return;
                 }
-                if (screen.full || (!editing && i.kind === "lamp")) {
-                  if (i.kind === "lamp")
-                    edit({
-                      ...room,
-                      daylight: false,
-                      light:
-                        dusk.light === "Night"
-                          ? "Morning"
-                          : dusk.light === "Morning"
-                            ? "Evening"
-                            : "Night",
-                    });
-                  return;
-                }
+                if (screen.full) return;
                 close();
                 pick(i.id);
                 toggle(true);
@@ -866,6 +1004,7 @@ function Workspace({ data: d }: { data: Library }) {
         <Activities
           room={room}
           visit={greet}
+          roam={() => callPet()}
           close={close}
           help={() => show("help")}
           hunt={() => {
@@ -879,6 +1018,7 @@ function Workspace({ data: d }: { data: Library }) {
         />
       )}
       <Preferences {...{ modal, close, d, notify }} />
+      {modal === "rewards" && <Rewards data={d} close={close} />}
       {(modal === "games" || modal === "play") && (
         <Games
           room={room}
@@ -1034,6 +1174,34 @@ function Workspace({ data: d }: { data: Library }) {
             {"★".repeat(b.rating)} {b.favorite ? "♥" : ""}
           </p>
           <BookTime book={b} data={d} />
+          <button
+            className="soft w-full my-2"
+            onClick={() => {
+              const prior = room.items.find((o) => o.kind === "stand");
+              const stand = {
+                ...(prior ?? piece("stand", 0, 1.5, "#875032")),
+                displayBook: b.id,
+              };
+              const next = prior
+                ? {
+                    ...room,
+                    items: room.items.map((o) =>
+                      o.id === stand.id ? stand : o,
+                    ),
+                  }
+                : place(room, stand, true, true);
+              if (!next?.items.find((o) => o.id === stand.id)?.parent && !prior)
+                return notify("Make space on a table or desk in Edit first.");
+              edit(next!);
+              close();
+              leaveShelf();
+              setTab("Room");
+              notify("Book displayed. Tap its cover to reopen.");
+            }}
+          >
+            <Icon name="books" size={17} />
+            Display on table
+          </button>
           {b.status !== "Read" && (
             <button
               className="soft w-full my-2"

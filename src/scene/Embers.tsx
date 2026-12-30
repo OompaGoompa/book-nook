@@ -55,17 +55,24 @@ export function Breeze({
   const { scene, invalidate } = useThree();
   useEffect(() => {
     if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const leaves: T.Object3D[] = [],
+    const fabric: T.Object3D[] = [],
+      leaves: T.Object3D[] = [],
       fires: T.ShaderMaterial[] = [];
     scene.traverse((o) => {
+      if (o.name === "drape") fabric.push(o);
       if (o.name === "leaves") leaves.push(o);
       if (o.name === "flame")
         fires.push((o as T.Mesh).material as T.ShaderMaterial);
     });
-    if (!leaves.length && !fires.length) return;
+    if (!leaves.length && !fires.length && !fabric.length) return;
     const draw = () => {
       if (document.hidden || document.querySelector("dialog[open]")) return;
       const t = performance.now() / 1000;
+      fabric.forEach((o, i) => {
+        o.position.x =
+          (room.weather === "Storm" ? 0.077 : 0.036) * Math.sin(t * 1.52 + i);
+        o.position.z = 0.019 * Math.sin(t * 1.21 + i);
+      });
       leaves.forEach((o, i) => {
         o.rotation.z =
           0.026 * Math.sin(t * 0.94 + i) + 0.013 * Math.cos(2 * t + i);
@@ -74,11 +81,12 @@ export function Breeze({
       fires.forEach((m, i) => (m.uniforms.time.value = t + i));
       invalidate();
     };
-    const id = setInterval(draw, seated ? 110 : 400);
+    const id = setInterval(draw, seated ? 100 : 155);
     return () => {
       clearInterval(id);
+      fabric.forEach((o) => o.position.set(0, 0, 0));
       leaves.forEach((o) => o.rotation.set(0, 0, 0));
     };
-  }, [room.items, scene, invalidate, still, seated]);
+  }, [room, scene, invalidate, still, seated]);
   return null;
 }

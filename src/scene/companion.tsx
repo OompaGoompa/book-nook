@@ -2,6 +2,7 @@ import * as T from "three";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { builder, shade, type Shapes } from "./shapes";
+import { perch, position, type Outing } from "../roam";
 import { place } from "../placement";
 import type { Item, Room } from "../model";
 import { isPet, type Species, type Visit } from "../companions";
@@ -203,6 +204,21 @@ export function drawPet(
     );
     tail.ball(cream, 0.17, 0.323, 0.045, 0.077, 0.093, 0.076);
   }
+  if (wearable === "Scarf") {
+    b.ball("#26658b", -0.158, 0.321, 0.157, 0.309, 0.105, 0.257);
+    for (let j = 0; j < 3; j++)
+      b.box(
+        j === 1 ? "#f8be56" : "#215071",
+        -0.054,
+        0.306 - j * 0.068,
+        0.412,
+        0.136,
+        0.072,
+        0.049,
+        0.012,
+        -0.18,
+      );
+  }
   if (wearable === "Bow") {
     for (const d of [-1, 1])
       ball(
@@ -269,6 +285,8 @@ function path(room: Room, item: Item) {
 }
 export function Companion({
   object,
+  trip,
+  happy,
   visit,
   item,
   room,
@@ -276,6 +294,8 @@ export function Companion({
   resting,
 }: {
   object: T.Group;
+  trip?: Outing;
+  happy?: boolean;
   item: Item;
   room: Room;
   active: boolean;
@@ -301,13 +321,22 @@ export function Companion({
   const [idle, choose] = useState<Visit["reaction"]>();
   const walk = useRef({ dx: 0, dz: 0 });
   const action =
-    visit?.reaction ?? (resting ? "Nap" : active ? idle : undefined);
+    visit?.reaction ??
+    (happy
+      ? "Dance"
+      : trip
+        ? "Wake"
+        : resting
+          ? "Nap"
+          : active
+            ? idle
+            : undefined);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   useLayoutEffect(() => {
     choose(undefined);
     walk.current = { dx: 0, dz: 0 };
     object.position.set(0, 0, 0);
-    if (reduced || !active || resting) return;
+    if (reduced || !active || resting || trip || happy) return;
     const residents = room.items.filter((o) => isPet(o) && !o.parent);
     const rank = residents.findIndex((o) => o.id === item.id);
     const habits: Visit["reaction"][] =
@@ -337,35 +366,65 @@ export function Companion({
       choose(mode);
     }, 18000);
     return () => clearInterval(timer);
-  }, [object, active, room, item, resting, reduced]);
+  }, [object, active, room, item, resting, reduced, trip, happy]);
+  const departure = useRef(0);
+  useLayoutEffect(() => {
+    departure.current = performance.now();
+  }, [trip]);
   useLayoutEffect(() => {
     elapsed.current = action ? 0 : 5;
     invalidate();
-  }, [visit, object, invalidate, action]);
+  }, [visit, object, invalidate, action, trip, happy]);
   useFrame((_, dt) => {
-    const duration =
-      action === "Wake" && !visit
+    const journey = trip ? Math.max(1, trip.distance * 0.7) : 0;
+    const duration = trip
+      ? journey * 2 + 5
+      : action === "Wake" && !visit
         ? 4.8
         : action === "Play" || action === "Dance"
           ? 2.9
           : 1.85;
     const t = (elapsed.current = Math.min(
       duration,
-      elapsed.current + Math.min(dt, 0.065),
+      trip
+        ? (performance.now() - departure.current) / 1000
+        : elapsed.current + Math.min(dt, 0.065),
     ));
     const u = t / duration,
       wave = Math.sin(u * Math.PI),
       power = reduced ? 0 : wave;
-    const sleep = action === "Nap";
+    const visiting = trip && t >= journey && t <= duration - journey;
+    const sleep = action === "Nap" || !!(visiting && perch(trip.kind));
+    const play =
+      visiting &&
+      (trip.kind === "toy" ||
+        room.items.some((o) => o.id === trip.target && isPet(o)));
+    const snack = visiting && trip.kind === "bowl";
     const stroll =
       action === "Wake" && !visit && !reduced ? Math.sin(u * Math.PI) ** 2 : 0;
-    const step = Math.sin(14 * t) * stroll;
+    const step = Math.sin(14 * t) * (trip ? (visiting ? 0 : wave) : stroll);
     object.position.set(
       (stroll * walk.current.dx) / item.scale,
       Math.abs(step) * 0.034,
       (stroll * walk.current.dz) / item.scale,
     );
-    const beat = action === "Dance" ? Math.sin(14 * t) * power : 0;
+    object.rotation.y = 0;
+    if (trip) {
+      const pct = Math.min(1, Math.min(t, duration - t) / journey);
+      const pt = position(trip, pct),
+        a = (item.angle * Math.PI) / 180,
+        dx = pt.x - item.x,
+        dz = pt.z - item.z;
+      object.position.set(
+        (dx * Math.cos(a) - dz * Math.sin(a)) / item.scale,
+        pt.y / item.scale + Math.abs(step) * 0.042,
+        (dz * Math.cos(a) + dx * Math.sin(a)) / item.scale,
+      );
+      const at = room.items.find((o) => o.id === trip.target);
+      if (at && (snack || play))
+        object.rotation.y = Math.atan2(at.x - pt.x, at.z - pt.z) - a;
+    }
+    const beat = action === "Dance" || play ? Math.sin(14 * t) * power : 0;
     const high = action === "High five" ? Math.min(1, power * 1.6) : 0;
     rig.paw.rotation.x = -1.84 * high - 0.83 * Math.max(0, beat);
     rig.paw.rotation.z = 0.31 * high * Math.sin(t * 13);
@@ -382,7 +441,7 @@ export function Companion({
     rig.head.rotation.set(
       sleep
         ? 0.23
-        : action === "Treat"
+        : action === "Treat" || snack
           ? power * (0.2 + 0.16 * Math.sin(24 * t))
           : -0.1 * power,
       0.13 + 0.76 * tracking,

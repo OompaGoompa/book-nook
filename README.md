@@ -1,4 +1,4 @@
-<img src="public/icon512.png" width="100" alt="An orange cat peeking over a red book">
+<img src="public/icon512.png" width="100" alt="A midnight blue cat reading an open book by moonlight">
 
 # Books & Paws
 
@@ -10,7 +10,17 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.3.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.4.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+
+## Living rooms
+
+Tap a chair to sit facing the bookshelf. Drag to look around, pinch to zoom, or tap **Recenter chair** to return to the shelf. **Read alone** clears the lap blanket and pet.
+
+<img src="docs/screenshots/chair.png" width="225" alt="Reading with Maple in a sunlit room"> <img src="docs/screenshots/cave-chair.png" width="225" alt="The view from the leather chair in the Man Cave"> <img src="docs/screenshots/rewards.png" width="225" alt="Room rewards and daily challenge">
+
+- Try **Pets → Cozy time** or place a bed, yarn ball or treat bowl under **Edit → Objects → Pet care**. Tap the item in the room. Pets need floor space and motion enabled to visit.
+- Open a book and tap **Display on table**. Tap the cover to reopen it. Choose **Storm** under **More → Atmosphere**. Tap a TV to change the scene or power it down.
+- Open **More → Room rewards**. Earn one coin per minute of reading or listening, three per new game level, and five for completing and collecting the daily challenge. Coins stay in the local library and have no cash value. Apply themes and place the Firefly lamp here, equip the scarf in Pets, or choose the Comet blade at the weapons wall.
 
 ### Read or listen to your own files
 
@@ -46,7 +56,7 @@ Open **Atmosphere** for new window scenery, or tap your pet’s name during a vi
 
 <img src="docs/screenshots/journey.png" alt="A sleeping cat above the daily goal, saved paper session and per-book reading history" width="225">
 
-<img src="docs/screenshots/chair.png" alt="Maple curled up on a green blanket in the reading chair" width="225"> <img src="docs/screenshots/bindings.png" alt="A close view of foil bands and titles on the shelf" width="225">
+<img src="docs/screenshots/bindings.png" alt="A close view of foil bands and titles on the shelf" width="225">
 
 ### Browsing on a phone
 

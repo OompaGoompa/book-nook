@@ -3,7 +3,16 @@ import { useThree } from "@react-three/fiber";
 import * as T from "three";
 
 // The particles sit between the landscape and the window frame, behind the curtains.
-export function Weather({ snow, still }: { snow: boolean; still: boolean }) {
+export function Weather({
+  snow,
+  still,
+  storm = false,
+}: {
+  snow: boolean;
+  still: boolean;
+  storm?: boolean;
+}) {
+  const flash = useRef<T.PointLight>(null);
   const ref = useRef<T.InstancedMesh>(null!);
   const invalidate = useThree((s) => s.invalidate);
   useLayoutEffect(() => {
@@ -12,6 +21,11 @@ export function Weather({ snow, still }: { snow: boolean; still: boolean }) {
     const draw = () => {
       if (document.hidden) return;
       const t = performance.now() / 1000;
+      if (flash.current)
+        flash.current.intensity =
+          still || matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? 0
+            : 11 * Math.pow(Math.max(0, Math.cos(t * 0.52)), 38);
       for (let i = 0; i < cloud.count; i++) {
         const phase = (i * 0.61803399) % 1;
         const y =
@@ -32,9 +46,18 @@ export function Weather({ snow, still }: { snow: boolean; still: boolean }) {
     if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(draw, snow ? 110 : 65);
     return () => clearInterval(interval);
-  }, [snow, still, invalidate]);
+  }, [snow, still, storm, invalidate]);
   return (
     <group>
+      {storm && (
+        <pointLight
+          ref={flash}
+          position={[-3.24, 3.4, 0.36]}
+          intensity={0}
+          distance={8}
+          color="#c5deff"
+        />
+      )}
       <mesh
         position={[-3.953, 2.97, 0.19]}
         rotation-y={Math.PI / 2}
@@ -44,13 +67,13 @@ export function Weather({ snow, still }: { snow: boolean; still: boolean }) {
         <meshBasicMaterial
           color={snow ? "#bacfea" : "#47637b"}
           transparent
-          opacity={0.36}
+          opacity={storm ? 0.58 : 0.36}
           depthWrite={false}
         />
       </mesh>
       <instancedMesh
         ref={ref}
-        args={[undefined, undefined, 88]}
+        args={[undefined, undefined, storm ? 166 : 88]}
         frustumCulled={false}
         raycast={() => {}}
       >

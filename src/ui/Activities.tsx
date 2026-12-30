@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Item, Room } from "../model";
 import { isPet, pets, type Visit, type Reaction } from "../companions";
 import { PetFace } from "./PetFace";
-import { edit } from "../storage";
+import { edit, current } from "../storage";
 import { Icon, Btn, type Glyph } from "./Icon";
 import { Modal } from "./Entry";
 
@@ -45,6 +45,7 @@ type Pet = Item & { kind: keyof typeof pets };
 export const petTitle = (p: Pet) => p.petName || pets[p.kind].name;
 export function Activities({
   room,
+  roam,
   visit,
   close,
   hunt,
@@ -55,6 +56,7 @@ export function Activities({
 }: {
   room: Room;
   visit: (id: string) => void;
+  roam: () => void;
   close: () => void;
   hunt: () => void;
   pick: () => void;
@@ -84,6 +86,18 @@ export function Activities({
           <button onClick={decorate}>
             <Icon name="paw" />
             Add a pet in Edit room
+          </button>
+        )}
+        {companions.length > 0 && (
+          <button aria-label="Cozy time" onClick={roam}>
+            <span className="activity-icon">
+              <Icon name="heart" />
+            </span>
+            <span>
+              Cozy time
+              <small>Visit a seat, pet bed or friend in the room</small>
+            </span>
+            <Icon name="arrow" size={17} />
           </button>
         )}
         <button onClick={hunt}>
@@ -209,6 +223,10 @@ export function PetPanel({
             }}
           >
             <option value="None">No accessory</option>
+            {(current().rewards?.owned.includes("scarf") ||
+              pet.wearable === "Scarf") && (
+              <option value="Scarf">Mariner scarf</option>
+            )}
             <option disabled={score < 3}>Bow</option>
             <option disabled={score < 10}>Crown</option>
           </select>

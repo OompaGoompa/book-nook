@@ -160,6 +160,7 @@ export function Options({
           </>
         )}
         <div className="option-list">
+          {row("spark", "Room rewards", () => show("rewards"))}
           {row("stats", "Statistics", () => show("stats"))}
           {row("settings", "Settings", () => show("settings"))}
           {row("help", "Using your library", () => show("help"))}

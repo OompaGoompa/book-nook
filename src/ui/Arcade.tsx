@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { type Item } from "../model";
+import { earnWin } from "../rewards";
 import { Pad } from "./Pad";
 import { activeRoom, current, edit, save } from "../storage";
 import { directions, steer, startRound, rebound, crawl } from "../arcade";
@@ -140,6 +141,7 @@ function Pairs({ nova, score, cheer, level, advance }: Props) {
     [moves, count] = useState(0);
   const faces = nova ? stars : runes;
   const won = pairs.length === total;
+  useWin(won, 0, level);
   useEffect(() => {
     if (open.length !== 2) return;
     const timer = setTimeout(() => flip([]), 750);
@@ -217,6 +219,15 @@ function Pairs({ nova, score, cheer, level, advance }: Props) {
     </>
   );
 }
+function useWin(won: boolean, game: number, level: number) {
+  useEffect(() => {
+    if (won) {
+      const d = current(),
+        next = earnWin(d, "arcade-" + game, level);
+      if (next !== d) save(next);
+    }
+  }, [won, game, level]);
+}
 function Action({
   game,
   nova,
@@ -228,6 +239,7 @@ function Action({
   const [s, set] = useState(() => startRound(level));
   const [running, run] = useState(false),
     [started, begin] = useState(false);
+  useWin(s.won, game, level);
   const drag = useRef([0, 0]);
   const snake = game === 1,
     brick = game === 2;

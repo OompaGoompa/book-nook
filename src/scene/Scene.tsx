@@ -9,7 +9,7 @@ import { parseModel } from "./custom";
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react";
 import * as T from "three";
 import type { OrbitControls as Controls } from "three/examples/jsm/controls/OrbitControls.js";
-import { type Item, type Room, onShelf } from "../model";
+import { type Book, type Item, type Room, onShelf } from "../model";
 import { anchoredPan } from "./gesture";
 import { world, type Slot } from "../layout";
 import { shell } from "./room";
@@ -23,13 +23,16 @@ import { Chair } from "./Chair";
 import { Weather } from "./Weather";
 import { Companion } from "./companion";
 import { isPet, type Visit } from "../companions";
-import { Books, Lift } from "./Books";
+import { Books, Lift, paint } from "./Books";
 import { fitCase, gesturePage, type ShelfView } from "../shelfView";
 export type View = { action: "home" | "in" | "out" };
 const shelfZoomLimit = 6.5;
 const visitAngle = 0.14;
 export interface SceneProps {
   seat?: Seat;
+  library: Book[];
+  outing?: import("../roam").Outing;
+  happy?: boolean;
   obscured?: boolean;
   capture: React.RefObject<(() => string) | null>;
   snap: boolean;
@@ -78,6 +81,28 @@ function Custom({ source }: { source: string }) {
   }, [source]);
   return obj ? <Model object={obj} /> : null;
 }
+function TableCover({ book }: { book: Book }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const ref = useRef<T.MeshBasicMaterial>(null!);
+  useLayoutEffect(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 408;
+    canvas.height = 600;
+    const map = new T.CanvasTexture(canvas);
+    map.colorSpace = T.SRGBColorSpace;
+    paint(canvas.getContext("2d")!, book, 0, 0, 408, 600, map, invalidate);
+    ref.current.map = map;
+    ref.current.needsUpdate = true;
+    invalidate();
+    return () => map.dispose();
+  }, [book, invalidate]);
+  return (
+    <mesh position={[0, 0.408, 0.036]} rotation-x={-0.14}>
+      <planeGeometry args={[0.436, 0.642]} />
+      <meshBasicMaterial ref={ref} />
+    </mesh>
+  );
+}
 function Things({
   item,
   slots,
@@ -90,6 +115,12 @@ function Things({
   down: (e: ThreeEvent<PointerEvent>, i: Item, s?: Slot) => void;
 }) {
   const obj = useMemo(() => model(item), [item]);
+  const book =
+    item.kind === "stand"
+      ? (props.library.find((b) => b.id === item.displayBook) ??
+        props.library.find((b) => b.status === "Reading") ??
+        props.library[0])
+      : undefined;
   const marked =
     props.watching &&
     !props.selected &&
@@ -109,11 +140,14 @@ function Things({
       onPointerDown={(e) => down(e, item)}
     >
       {item.model ? <Custom source={item.model} /> : <Model object={obj} />}
+      {book && <TableCover book={book} />}
       {isPet(item) && (
         <Companion
           object={obj}
           item={item}
           room={props.room}
+          trip={props.outing?.pet === item.id ? props.outing : undefined}
+          happy={props.happy || props.outing?.target === item.id}
           active={
             !props.editing &&
             !props.low &&
@@ -940,7 +974,7 @@ function Inside(props: SceneProps) {
         }
       />
       {room.items
-        .filter((i) => i.kind === "fire")
+        .filter((i) => i.kind === "fire" && !i.off)
         .slice(0, 2)
         .map((f) => (
           <pointLight
@@ -967,9 +1001,12 @@ function Inside(props: SceneProps) {
       {!display &&
         !friend &&
         !selected &&
-        (room.weather === "Rain" || room.weather === "Snow") && (
+        (room.weather === "Rain" ||
+          room.weather === "Snow" ||
+          room.weather === "Storm") && (
           <Weather
             snow={room.weather === "Snow"}
+            storm={room.weather === "Storm"}
             still={low || !!room.still || !!props.obscured || editing}
           />
         )}
@@ -995,7 +1032,7 @@ function Inside(props: SceneProps) {
         </mesh>
       )}
       {room.items
-        .filter((o) => o.kind === "lamp")
+        .filter((o) => o.kind === "lamp" && !o.off)
         .map((o) => (
           <pointLight
             key={o.id}

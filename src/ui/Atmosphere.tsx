@@ -103,7 +103,7 @@ export function Atmosphere({ room, close }: { room: Room; close: () => void }) {
               edit({ ...room, weather: e.target.value as Room["weather"] })
             }
           >
-            {["Clear", "Rain", "Snow", "Changing"].map((n) => (
+            {["Clear", "Rain", "Snow", "Storm", "Changing"].map((n) => (
               <option key={n}>{n}</option>
             ))}
           </select>

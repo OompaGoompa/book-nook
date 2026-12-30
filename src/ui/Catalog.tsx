@@ -4,6 +4,7 @@ import { spec } from "../placement";
 import { fromFile } from "../scene/custom";
 import { registry } from "../scene/models";
 import { Icon } from "./Icon";
+import { current as library } from "../storage";
 import previews from "./preview-images.json";
 import "./catalog.css";
 
@@ -20,6 +21,7 @@ export function variants(i: Item, earned: number) {
   const kinds = entries
     .filter(
       ([kind, s]) =>
+        (kind !== "firefly" || library()?.rewards?.owned.includes("lantern")) &&
         s.category === base.category &&
         earned >= (s.minutes ?? 0) &&
         !!s.wall === !!base.wall &&
@@ -80,7 +82,12 @@ export function Catalog({
       },
     })),
     ...builtins
-      .filter(([, s]) => earned >= (s.minutes ?? 0))
+      .filter(
+        ([kind, s]) =>
+          (kind !== "firefly" ||
+            library()?.rewards?.owned.includes("lantern")) &&
+          earned >= (s.minutes ?? 0),
+      )
       .map(([kind, s]) => ({ kind, ...s })),
   ];
   const words = query.trim().toLowerCase().split(/\s+/);

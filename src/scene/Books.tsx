@@ -29,7 +29,7 @@ function binding(
   g.fillStyle = sheen;
   g.fillRect(x, y, w, h);
 }
-function paint(
+export function paint(
   g: CanvasRenderingContext2D,
   b: Book,
   x: number,

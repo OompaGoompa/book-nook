@@ -1,15 +1,15 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as T from "three";
-import type { Room, Item } from "../model";
+import { onShelf, type Room, type Item } from "../model";
 import type { Seat } from "../sanctuary";
-import { builder, clean, shade } from "./shapes";
+import { builder, clean } from "./shapes";
 import { model } from "./models";
 import { Companion } from "./companion";
 import { isPet } from "../companions";
 
 // The overview is a cutaway. Close its open sides only while seated.
-function interior(wall: string, color: string, stone: boolean) {
+function interior(wall: string, stone: boolean) {
   const b = builder("wood");
   b.box(wall, 4.12, 2.5, 0, 0.24, 5, 6.52);
   b.box(wall, 0, 2.5, 3.16, 8.4, 5, 0.24);
@@ -25,20 +25,7 @@ function interior(wall: string, color: string, stone: boolean) {
     b.box("#a6683c", 3.94, 0.62, k * 0.74, 0.061, 1.1, 0.06);
   }
   const blanket = builder("cloth");
-  blanket.box(shade(color, 0.8), 0, -0.163, 0.16, 1.44, 0.31, 1.06, 0.145);
-  for (const side of [-1, 1]) {
-    blanket.box(color, side * 0.7, -0.03, 0.05, 0.212, 0.46, 1.18, 0.1);
-    blanket.box(
-      shade(color, 1.12),
-      side * 0.7,
-      0.17,
-      0.05,
-      0.231,
-      0.1,
-      1.15,
-      0.048,
-    );
-  }
+  // Only the lap throw belongs in the foreground. No separate chair in front of the eye.
   const wool = stone ? "#34335c" : "#376357",
     wheat = "#e6b970";
   blanket.box(wool, 0, -0.046, 0.08, 1.21, 0.09, 0.78, 0.043);
@@ -89,13 +76,26 @@ export function Chair({
   const { size, invalidate } = useThree();
   const eye = useMemo(() => new T.PerspectiveCamera(78, 1, 0.022, 30), []);
   const { walls, lap } = useMemo(
-    () => interior(room.wall, item.color, room.paper === "Stone"),
-    [room.wall, item.color, room.paper],
+    () => interior(room.wall, room.paper === "Stone"),
+    [room.wall, room.paper],
   );
   const pet = room.items.find((i) => i.id === seat.pet && isPet(i));
   const friend = useMemo(() => (pet ? model(pet) : null), [pet]);
-  const facing = Math.atan2(item.x + 1.9, item.z + 1.1);
-  const h = T.MathUtils.clamp(item.scale * 1.92, 1.48, 2.62);
+  const shelf = room.items.find((o) => onShelf(o.kind));
+  // Sit forward on the cushion. Aim at the case, including in rotated layouts.
+  const angle = (item.angle * Math.PI) / 180;
+  const x = T.MathUtils.clamp(
+    item.x + Math.sin(angle) * 0.31 * item.scale,
+    -3.32,
+    3.32,
+  );
+  const z = T.MathUtils.clamp(
+    item.z + Math.cos(angle) * 0.46 * item.scale,
+    -2.32,
+    2.32,
+  );
+  const facing = Math.atan2(x - (shelf?.x ?? 0), z - (shelf?.z ?? 0));
+  const h = T.MathUtils.clamp(item.scale * 0.64 + 1.06, 1.42, 2.14);
   const yaw = useRef(0),
     pitch = useRef(0);
   const still =
@@ -147,14 +147,14 @@ export function Chair({
   useFrame(({ gl, scene }, dt) => {
     const aspect = size.width / size.height;
     const fov = T.MathUtils.clamp(88 / Math.sqrt(aspect * 1.95), 54, 94);
-    eye.position.set(item.x, h, item.z);
+    eye.position.set(x, h, z);
     eye.aspect = aspect;
     eye.fov = fov;
     const factor = still ? 1 : 1 - Math.exp(-Math.min(dt, 0.08) * 21);
     yaw.current += factor * (seat.gaze.x - yaw.current);
     pitch.current += factor * (seat.gaze.y - pitch.current);
     eye.zoom += (seat.gaze.zoom - eye.zoom) * factor;
-    eye.rotation.set(-0.05 + pitch.current, facing + yaw.current, 0, "YXZ");
+    eye.rotation.set(-0.055 + pitch.current, facing + yaw.current, 0, "YXZ");
     eye.updateProjectionMatrix();
     if (body.current)
       body.current.scale.y = still
@@ -172,14 +172,16 @@ export function Chair({
   return (
     <>
       <primitive object={walls} />
-      <group position={[item.x, h, item.z]} rotation-y={facing}>
-        <group position={[0, -0.635, -1.08]}>
-          <primitive object={lap} />
+      <group position={[x, h, z]} rotation-y={facing}>
+        <group position={[0, -0.555, -0.876]} scale={0.78}>
+          {friend && (
+            <primitive object={lap} position-z={0.28} scale-z={1.42} />
+          )}
           {friend && pet && (
-            <group ref={body}>
+            <group ref={body} rotation-x={-0.22}>
               <group
-                scale={0.464}
-                position={[0, 0.012, -0.035]}
+                scale={0.47}
+                position={[0.04, 0.012, 0.005]}
                 rotation-y={0.12}
               >
                 <primitive object={friend} />

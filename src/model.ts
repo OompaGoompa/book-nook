@@ -84,9 +84,12 @@ const item = z.object({
   material: str,
   parent: str.optional(),
   petName: str.max(32).optional(),
+  displayBook: str.optional(),
+  channel: z.number().int().min(0).max(3).optional(),
+  off: z.boolean().optional(),
   nature: z.enum(["Curious", "Sleepy", "Playful"]).optional(),
   affection: z.number().int().nonnegative().optional(),
-  wearable: z.enum(["Bow", "Crown", "None"]).optional(),
+  wearable: z.enum(["Bow", "Crown", "None", "Scarf"]).optional(),
   model: str.optional(),
   modelTitle: str.optional(),
   modelCategory: str.optional(),
@@ -95,7 +98,7 @@ const item = z.object({
     .array(
       z
         .object({
-          design: z.number().int().min(0).max(8),
+          design: z.number().int().min(0).max(9),
           finish: z.number().int().min(0).max(3),
         })
         .nullable(),
@@ -115,7 +118,7 @@ const room = z.object({
   scenery: z
     .enum(["Evergreen", "Cherry blossom", "Autumn", "Alpine"])
     .optional(),
-  weather: z.enum(["Clear", "Rain", "Snow", "Changing"]).optional(),
+  weather: z.enum(["Clear", "Rain", "Snow", "Storm", "Changing"]).optional(),
   daylight: z.boolean().optional(),
   still: z.boolean().optional(),
   light: z.enum(["Morning", "Evening", "Night"]),
@@ -156,6 +159,15 @@ const mark = z.object({
 });
 export type Mark = z.infer<typeof mark>;
 const library = z.object({
+  rewards: z
+    .object({
+      owned: z.array(str),
+      claims: z.array(str),
+      wins: z.number().int().nonnegative(),
+      clears: z.record(str, z.number().int().nonnegative()),
+      lastWin: str,
+    })
+    .optional(),
   puzzleMode: z.record(z.string(), z.number().int().min(0).max(4)).optional(),
   arcadeLevels: z
     .record(z.string(), z.number().int().min(0).max(9999999))

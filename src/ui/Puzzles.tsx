@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Water } from "./Water";
+import { earnWin } from "../rewards";
 import { current, save } from "../storage";
 import {
   modes,
@@ -71,7 +72,10 @@ function Board({
     if (!record) return;
     pending.current = null;
     const d = current();
-    save({ ...d, puzzles: { ...d.puzzles, [key]: record } });
+    const next = solved(mode, record.level, record.board)
+      ? earnWin(d, "puzzle-" + mode, record.level)
+      : d;
+    save({ ...next, puzzles: { ...d.puzzles, [key]: record } });
   }
   const { level, board } = state,
     win = solved(mode, level, board);

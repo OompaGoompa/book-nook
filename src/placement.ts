@@ -33,13 +33,13 @@ export function place(
   const i = { ...item },
     prior = room.items.find((o) => o.id === i.id);
   // Find room on an existing table before trying free floor space.
-  if (auto && !prior && i.kind === "puzzle") {
+  if (auto && !prior && ["puzzle", "stand", "firefly"].includes(i.kind)) {
     for (const base of room.items.filter(
       (o) => o.kind === "table" || o.kind === "desk",
     )) {
       for (const scale of [i.scale, i.scale * 0.8])
         for (const dx of [0, -0.28, 0.28])
-          for (const dz of [0, -0.26, 0.26]) {
+          for (const dz of [0, -0.26, 0.26, -0.41, 0.41]) {
             const next = place(
               room,
               { ...i, scale, x: base.x + dx, z: base.z + dz },
@@ -63,7 +63,12 @@ export function place(
   if (type.wall) {
     i.angle = 0;
     i.z = -2.877;
-    i.y = clamp(i.y || 2.1, 0.15, 5 - height(i));
+    const y = i.y || 2.1;
+    i.y = clamp(
+      snap && prior && item.y !== prior.y ? Math.round(y * 8) / 8 : y,
+      0.15,
+      5 - height(i),
+    );
   }
   function attempt(x: number, z: number) {
     const grid = (v: number) =>

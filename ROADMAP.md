@@ -6,7 +6,16 @@
 - [ ] Add a falling-star catcher and a block puzzle with illustrated game previews.
 - [ ] Give Postcards interlocking jigsaw shapes, room scenes and a choice of difficulty. The current game uses square picture tiles.
 - [ ] Add more tabletop boards, colorblind-friendly paint recipes and optional hints. Keep all activities available in every room.
-- [ ] Let pets wander over to the table and react in the room as well as celebrating on the game screen.
+- [ ] Offer a choice of focal shelf for rooms with several cases and a saved viewing angle per chair.
+- [ ] Add longer pet routes around several pieces of furniture and paired pet animations.
+- [ ] Add user-created themes and optional furniture sets that can be previewed before applying.
+
+## 2.4.0 · Living rooms
+
+- [x] Face the shelves from the seated view, clear foreground obstructions, and update the app icon.
+- [x] Give pets furniture visits, play and snack stops, and in-room celebrations.
+- [x] Add a storm, moving curtains, interactive lighting and TV scenes. Show a selected book on a table.
+- [x] Reward reading, listening and game progress with local coins, daily bonuses, badges, two themes and collectible items.
 
 ## 2.3.0 · Game night
 

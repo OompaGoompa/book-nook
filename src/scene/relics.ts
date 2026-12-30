@@ -17,8 +17,9 @@ export const designs = [
   "Dusk revolver",
   "Star blaster",
   "Brass coach",
+  "Comet blade",
 ];
-export const minutes = [0, 0, 0, 0, 15, 60, 0, 0, 0];
+export const minutes = [0, 0, 0, 0, 15, 60, 0, 0, 0, 0];
 export const finishes = [
   ["Amber", "#ffa439", "#f2b453", "#9e4121", "#adc6d9"],
   ["Orchid", "#ef8df9", "#d7c9fb", "#723f84", "#bbbde5"],
@@ -174,6 +175,49 @@ export function mount(
     gem(-0.263, 0.034, 0.09);
     for (const x of [-1.142, -1.008, -0.874])
       block(trim, x, -0.008, 0.047, 0.047, 0.145, Math.PI / 4);
+    return;
+  }
+  if (design === 9) {
+    wrap(-0.99, 0.56);
+    cut(
+      "#76bde4",
+      [-0.68, 0.061, 0.81, 0.174, 1.36, 0.056, 0.87, -0.12, -0.66, -0.086],
+    );
+    cut(
+      "#c8ffff",
+      [-0.64, 0.025, 1.35, 0.055, 0.86, -0.12, -0.65, -0.085],
+      0.083,
+    );
+    for (const s of [-1, 1]) {
+      cut(
+        trim,
+        [
+          -0.73,
+          0,
+          -0.87,
+          0.22 * s,
+          -0.54,
+          0.176 * s,
+          -0.294,
+          0.216 * s,
+          -0.48,
+          0.046 * s,
+        ],
+        0.102,
+      );
+    }
+    for (let j = 0; j < 6; j++)
+      block(
+        j % 2 ? jewel : grip,
+        -0.32 + j * 0.204,
+        0.023,
+        0.064,
+        0.064,
+        0.099,
+        Math.PI / 4,
+      );
+    gem(-0.64, 0, 0.124);
+    gem(-1.31, 0, 0.078);
     return;
   }
   if (design === 0) {

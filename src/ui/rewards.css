@@ -1,0 +1,87 @@
+.reward-box .vault {
+  background: radial-gradient(ellipse at 15% 20%, #295667, #10253b 85%);
+  border-radius: 21px;
+  display: flex;
+  gap: 17px;
+  color: #fff1d5;
+  padding: 17px;
+  align-items: center;
+}
+.vault > div:first-child {
+  text-align: center;
+  color: #ffd48b;
+  min-width: 60px;
+}
+.vault strong {
+  display: block;
+  font: bold 32px Georgia;
+}
+.vault p {
+  font-size: 13px;
+  margin: 4px 0 10px;
+}
+.vault button {
+  color: #273336;
+  background: #ffdc98;
+  padding: 9px 13px;
+  border-radius: 16px;
+  min-height: 44px;
+}
+.reward-box > p {
+  font-size: 14px;
+}
+.medals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.medals > div {
+  font-size: 13px;
+  background: #97764416;
+  border-radius: 15px;
+  text-align: center;
+  padding: 9px 0;
+  font-weight: 600;
+}
+.medals span {
+  display: block;
+  font-size: 24px;
+  color: #b78438;
+}
+.medals [data-won="true"] {
+  background: #ecb84d33;
+}
+.reward-box h3 {
+  font: bold 22px Georgia;
+}
+.gift {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 0;
+  border-bottom: 1px solid #87734840;
+}
+.gift span {
+  color: #ffe3a5;
+  background: #204354;
+  border-radius: 14px;
+  font: 23px Georgia;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 46px;
+  flex: none;
+}
+.gift div {
+  flex: 1;
+}
+.gift small {
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.gift button {
+  min-height: 44px;
+  padding: 8px;
+  font-size: 14px;
+}

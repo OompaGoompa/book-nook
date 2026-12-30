@@ -262,18 +262,20 @@ export function Collection({ item }: { item: Item }) {
         ))}
       </div>
       <div className="case-picks">
-        {designs.map((title, k) => (
-          <button
-            className="soft"
-            key={title}
-            aria-pressed={piece?.design === k}
-            disabled={earned < minutes[k]}
-            onClick={() => equip({ design: k, finish: piece?.finish ?? 0 })}
-          >
-            {title}
-            {earned < minutes[k] && <span>{minutes[k]} min</span>}
-          </button>
-        ))}
+        {designs.map((title, k) =>
+          k === 9 && !current().rewards?.owned.includes("comet") ? null : (
+            <button
+              className="soft"
+              key={title}
+              aria-pressed={piece?.design === k}
+              disabled={earned < minutes[k]}
+              onClick={() => equip({ design: k, finish: piece?.finish ?? 0 })}
+            >
+              {title}
+              {earned < minutes[k] && <span>{minutes[k]} min</span>}
+            </button>
+          ),
+        )}
       </div>
       {earned < 60 && (
         <p className="text-sm">

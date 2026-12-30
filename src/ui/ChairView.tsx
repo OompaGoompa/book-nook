@@ -90,8 +90,8 @@ export function ChairView({
     aim.zoom = 1;
   }
   const gesture = (x: number, y: number) => {
-    aim.x = clamp(aim.x + x, -Math.PI, Math.PI);
-    aim.y = clamp(aim.y + y, -0.63, 0.66);
+    aim.x = clamp(aim.x + x, -1.24, 1.24);
+    aim.y = clamp(aim.y + y, -0.39, 0.53);
     window.dispatchEvent(new Event("bp-look"));
   };
   return (
@@ -143,7 +143,7 @@ export function ChairView({
                 1.9,
               );
             window.dispatchEvent(new Event("bp-look"));
-          } else gesture((dx * 0.0036) / aim.zoom, (dy * 0.003) / aim.zoom);
+          } else gesture((dx * 0.0029) / aim.zoom, (dy * 0.0025) / aim.zoom);
           pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }}
         onPointerCancel={(e) => pointer.current.delete(e.pointerId)}
