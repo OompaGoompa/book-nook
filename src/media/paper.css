@@ -21,33 +21,31 @@ dialog.bp-reader header button.appearance {
     justify-content: space-between;
   }
 }
-.bp-reader .turn-sheet {
+.bp-reader .turn-sheet,
+.bp-reader .turn-front,
+.bp-reader .turn-under,
+.bp-reader .turn-curl {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.bp-reader .turn-sheet {
   z-index: 2;
-  backface-visibility: hidden;
-  will-change: transform;
+  contain: strict;
+}
+.bp-reader .turn-front,
+.bp-reader .turn-under {
+  background: var(--paper-bg);
 }
 .bp-reader .turn-copy {
   visibility: visible;
-  box-shadow: 0 6px 20px #2b150636;
 }
 .bp-reader .turn-copy.bp-pdf {
   margin: 0;
 }
-.turn-sheet::after {
-  content: "";
-  position: absolute;
-  inset: 0 12px;
-  background: linear-gradient(
-    var(--direction),
-    #20090526,
-    #fff3 6%,
-    transparent 18%,
-    transparent 84%,
-    #30190419
-  );
+.bp-reader .turn-curl {
+  width: 100%;
+  height: 100%;
 }
 dialog.bp-reader :is(.bp-prose, .bp-measure) article {
   line-height: var(--leading, 1.55);
@@ -87,4 +85,51 @@ dialog.bp-reader:not(.bp-night) .bp-pdf canvas {
 }
 dialog.bp-reader.bp-night .bp-pdf canvas {
   filter: invert(0.91) hue-rotate(180deg);
+}
+/* Controls float above a fixed text area. Revealing them must never change
+   the number of lines on a page or move the reader's saved place. */
+dialog.bp-reader[open] :is(header, footer)[hidden] {
+  display: none;
+}
+dialog.bp-reader[open] :is(header, footer) {
+  position: absolute;
+  z-index: 4;
+  inset-inline: 0;
+  padding-inline: max(12px, var(--safe-x));
+  padding-block: 6px;
+  background: var(--paper-bg);
+  box-shadow: 0 0 18px #22180820;
+}
+dialog.bp-reader[open] header {
+  top: 0;
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+dialog.bp-reader[open] footer {
+  bottom: calc(max(2px, env(safe-area-inset-bottom) - 12px) + 44px);
+}
+dialog.bp-reader[open] {
+  padding-bottom: max(2px, env(safe-area-inset-bottom) - 12px);
+}
+dialog.bp-reader[open] .bp-paper,
+dialog.bp-reader[open]:has(.bp-pdf) .bp-paper {
+  margin: 6px auto 0;
+}
+dialog.bp-reader[open] button.reader-folio {
+  flex: none;
+  align-self: center;
+  touch-action: manipulation;
+  min-height: 44px;
+  min-width: 70px;
+  padding: 0 16px;
+  background: none;
+  color: inherit;
+  border: 0;
+}
+dialog.bp-reader[open] .reader-folio small {
+  margin: 0;
+  opacity: 0.72;
+  font:
+    500 14px/20px system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
 }

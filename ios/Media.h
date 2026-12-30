@@ -25,6 +25,41 @@ static NSURL *mediaURL(NSString *key) {
     NSString *name = [prefs() objectForKey:filePref(key)];
     return name ? [documents() URLByAppendingPathComponent:name] : nil;
 }
+// Keep the PDF and its folio separate so the native curl never flips the
+// controls. The navigation bar floats over the sheet without resizing it.
+@interface PageNavigation : UINavigationController
+@end
+@implementation PageNavigation
+- (BOOL)prefersStatusBarHidden { return YES; }
+- (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
+@end
+
+@interface PageReader : UIViewController
+@property(nonatomic,strong) PDFView *page;
+@property(nonatomic,strong) UILabel *folio;
+- (void)toggleTools;
+@end
+@implementation PageReader
+- (void)toggleTools {
+    UINavigationController *nav=self.navigationController;
+    [nav setNavigationBarHidden:!nav.navigationBarHidden animated:!UIAccessibilityIsReduceMotionEnabled()];
+}
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    UIEdgeInsets safe=self.view.safeAreaInsets;
+    double w=self.view.bounds.size.width,h=self.view.bounds.size.height;
+    double bottom=safe.bottom>12?safe.bottom-12:0;
+    double top=safe.top;
+    if(!self.navigationController.navigationBarHidden) {
+        top=self.navigationController.view.safeAreaInsets.top;
+    }
+    double height=h-top-bottom-40;
+    if(height<=0 || w<=safe.left+safe.right)return;
+    self.page.frame=(CGRect){{safe.left,top},{w-safe.left-safe.right,height}};
+    self.folio.frame=(CGRect){{0,h-bottom-40},{w,40}};
+}
+@end
+
 @interface NookMedia : NSObject <UIDocumentPickerDelegate>
 @property(nonatomic,copy) MediaReply pickerReply, pdfReply;
 @property(nonatomic,strong) NSFileHandle *output;
@@ -41,7 +76,7 @@ static NSURL *mediaURL(NSString *key) {
 @property(nonatomic,strong) NSTimer *sleepTimer;
 @property(nonatomic,strong) NSTimer *timer;
 @property(nonatomic,strong) PDFView *pdf;
-@property(nonatomic,strong) UIViewController *reader;
+@property(nonatomic,strong) PageReader *reader;
 @property(nonatomic,copy) NSString *pdfKey, *readingKey;
 @property(nonatomic,strong) NSTimer *pageTimer;
 @property(nonatomic) double lastListen, lastPosition, lastRead, lastTouch;
@@ -86,6 +121,7 @@ static NSURL *mediaURL(NSString *key) {
     NSUInteger page=[self.pdf.document indexForPage:self.pdf.currentPage];
     if(page>=self.pdf.document.pageCount)return;
     [prefs() setObject:@(page) forKey:self.pdfKey];
+    self.reader.folio.text=@(page+1).stringValue;
     self.reader.title=[[@(page+1).stringValue stringByAppendingString:@" / "] stringByAppendingString:@(self.pdf.document.pageCount).stringValue];
 }
 - (void)turnPDF:(UISwipeGestureRecognizer *)swipe {
@@ -400,8 +436,18 @@ static NSURL *mediaURL(NSString *key) {
         self.pdfKey=[@"page-" stringByAppendingString:key];
         NSUInteger index=[(d[@"index"]?:[prefs() objectForKey:self.pdfKey]) integerValue];
         self.pdfReply=reply;
-        self.reader=[[UIViewController alloc] init];
-        self.pdf=[[PDFView alloc] init];self.pdf.document=doc; self.pdf.displayMode=0; self.reader.view=self.pdf;
+        self.reader=[[PageReader alloc] init];
+        self.pdf=[[PDFView alloc] init];self.pdf.document=doc; self.pdf.displayMode=0; self.reader.page=self.pdf;
+        self.reader.view.backgroundColor=self.pdf.backgroundColor;
+        self.reader.folio=[[UILabel alloc] init];
+        self.reader.folio.textAlignment=1;
+        self.reader.folio.userInteractionEnabled=YES;
+        for(UIView *view in @[self.pdf,self.reader.folio]){
+            [self.reader.view addSubview:view];
+            UITapGestureRecognizer *tap=[[UITapGestureRecognizer alloc] initWithTarget:self.reader action:@selector(toggleTools)];
+            tap.cancelsTouchesInView=NO;
+            [view addGestureRecognizer:tap];
+        }
         for(NSUInteger direction=1;direction<=2;direction++){
             UISwipeGestureRecognizer *swipe=[[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(turnPDF:)];
             swipe.direction=direction;
@@ -409,7 +455,8 @@ static NSURL *mediaURL(NSString *key) {
         }
         self.reader.navigationItem.leftBarButtonItems=@[[[UIBarButtonItem alloc] initWithTitle:@"Go to" style:0 target:self action:@selector(jumpPDF)],[[UIBarButtonItem alloc] initWithTitle:@"Notes" style:0 target:self action:@selector(pdfNotes)]];
         self.reader.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"Done" style:0 target:self action:@selector(finishPDF)];
-        UINavigationController *nav=[[UINavigationController alloc] initWithRootViewController:self.reader];
+        PageNavigation *nav=[[PageNavigation alloc] initWithRootViewController:self.reader];
+        nav.navigationBarHidden=YES;
         nav.modalPresentationStyle=0;
         [root presentViewController:nav animated:YES completion:^{
             self.lastRead=self.lastTouch=now();
@@ -418,6 +465,16 @@ static NSURL *mediaURL(NSString *key) {
             [self.pdf goToPage:[doc pageAtIndex:index<doc.pageCount?index:0]];
             [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(pageChanged:) name:PDFViewPageChangedNotification object:self.pdf];
             [self pageChanged:nil];
+#if defined(BP_AUDIO_TEST) && TARGET_OS_SIMULATOR
+            if ([[NSProcessInfo processInfo].environment[@"BP_AUDIO_TEST"] isEqualToString:@"pdf"]) {
+                BOOL initial=nav.navigationBarHidden && [self.reader.folio.text isEqualToString:@"2"] && self.pdf.bounds.size.height>0;
+                [self.reader toggleTools];
+                BOOL shown=!nav.navigationBarHidden;
+                [self.reader toggleTools];
+                NSString *result=initial && shown && nav.navigationBarHidden?@"passed full screen PDF, page 2, reveal and hide":@"failed PDF controls";
+                [result writeToURL:[documents() URLByAppendingPathComponent:@"pdf-log.txt"] atomically:YES encoding:4 error:0];
+            }
+#endif
         }];
         return;
     }

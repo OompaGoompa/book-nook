@@ -1,5 +1,10 @@
 # Books & Paws roadmap
 
+## 2.10.0 · Full-screen reading and matching jackets
+
+- [x] Use the cover palette and illustration on the spine in the room and up close, including stacked books.
+- [x] Keep just the page number visible when reading. Tap for tools. Let EPUB pages curl with a swipe and unwind in reverse, with reduced motion support.
+
 ## 2.9.1 · One book, multiple files
 
 - [x] Keep reading files and audio parts on one shelf entry. Offer a matching book on import, preserve individual reading positions and combine duplicate entries on confirmation.

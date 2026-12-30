@@ -86,6 +86,94 @@ test("cover lookup, book and placed object survive restore", async ({
   await click("Find An Atlas of Trees in room");
   await expect(p.locator("canvas")).toBeVisible();
 });
+test("uploaded jackets wrap upright and stacked spines on the phone shelf", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  const { click, exportFile } = actions(p);
+  await p.goto("/");
+  await loadDemo(p);
+  const { data } = await exportFile();
+  const jackets = await p.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 350;
+    c.height = 530;
+    const g = c.getContext("2d")!;
+    return [
+      ["#14142d", "#cca378", "The Moon Atlas"],
+      ["#058f94", "#faf091", "Tidal Gardens"],
+      ["#983552", "#ffce9c", "A Quiet Sun"],
+      ["#2a3924", "#d3edb0", "In The Pines"],
+      ["#edd098", "#70222b", "Amber Fields"],
+    ].map(([bg, fg, title]) => {
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 350, 530);
+      g.fillStyle = g.strokeStyle = fg;
+      g.lineWidth = 3;
+      g.strokeRect(12, 12, 326, 506);
+      g.font = "bold 36px Georgia";
+      g.textAlign = "center";
+      g.fillText(title, 175, 99, 292);
+      g.beginPath();
+      g.arc(175, 266, 91, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = bg;
+      g.beginPath();
+      g.arc(203, 243, 79, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = fg;
+      for (let k = 1; k < 35; k++)
+        g.fillRect(28 + ((k * 137) % 287), 120 + ((k * 91) % 267), 4, 4);
+      g.font = "24px Georgia";
+      g.fillText("Willow Vale", 175, 455);
+      return { title, cover: c.toDataURL() };
+    });
+  });
+  data.books = data.books.slice(0, 8).map((b: object, i: number) => ({
+    ...b,
+    ...jackets[i % 5],
+    color: "#ff0000",
+    pages: 480,
+    author: "Willow Vale",
+  }));
+  const room = data.rooms[0];
+  room.order = data.books.map((b: { id: string }, i: number) => ({
+    id: b.id,
+    shelf: "",
+    row: -1,
+    pose: i === 0 ? "Facing out" : i === 6 || i === 7 ? "Flat" : "Upright",
+  }));
+  p.on("dialog", (d) => d.accept());
+  await click("More");
+  await click("Settings");
+  await p.locator("input[type=file]").setInputFiles({
+    name: "wrap.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await expect(p.getByText("Library restored")).toBeVisible();
+  await p.reload();
+  await click("Browse shelf");
+  await click("As arranged");
+  await p.waitForTimeout(1700);
+  await p.screenshot({ path: "test-results/jackets.png" });
+  // A teal jacket and a red manual fallback. Only the uploaded cover can
+  // provide the large teal region on this spine.
+  const teal = () =>
+    p.locator(".canvas canvas").evaluate((canvas: HTMLCanvasElement) => {
+      const copy = document.createElement("canvas");
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      const g = copy.getContext("2d")!;
+      g.drawImage(canvas, 0, 0);
+      const data = g.getImageData(0, 0, copy.width, copy.height).data;
+      let count = 0;
+      for (let k = 0; k < data.length; k += 4)
+        if (Math.min(data[k + 1], data[k + 2]) - data[k] > 42) count++;
+      return count;
+    });
+  await expect.poll(teal).toBeGreaterThan(900);
+});
 test("phone manual entry, upload, filters, edit and undo", async ({
   browser,
 }) => {

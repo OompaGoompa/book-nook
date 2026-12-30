@@ -8,6 +8,13 @@ test.use({
 });
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true }).first();
+async function readerControls(p: Page) {
+  const buttonArea = p.locator(".reader-folio");
+  await expect(buttonArea).toBeVisible();
+  if ((await buttonArea.getAttribute("aria-expanded")) === "false")
+    await buttonArea.tap();
+  await expect(button(p, "Close reader")).toBeVisible();
+}
 async function start(p: Page) {
   await p.goto("/");
   await button(p, "Add book").tap();
@@ -155,11 +162,14 @@ test("one shelf entry holds EPUB, PDF and parts added later", async ({
   await input.setInputFiles([part(2), samplePdf(), await sample(), part(1)]);
   await expect(button(p, "Listen · 2 tracks")).toBeVisible();
   await p.getByRole("button", { name: /^Read PDF/ }).tap();
+  await readerControls(p);
   await tap("Next section");
   await expect(p.locator(".bp-page-count")).toHaveText("Page 2 of 2");
+  await readerControls(p);
   await tap("Close reader");
   await p.getByRole("button", { name: /^Read EPUB/ }).tap();
   await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
+  await readerControls(p);
   await tap("Close reader");
   await tap("Close");
   await tap("Add book");
@@ -183,6 +193,7 @@ test("one shelf entry holds EPUB, PDF and parts added later", async ({
   await shot(p, "one-book");
   await p.getByRole("button", { name: /^Read PDF/ }).tap();
   await expect(p.locator(".bp-page-count")).toHaveText("Page 2 of 2");
+  await readerControls(p);
   await tap("Close reader");
   await tap("Close");
   await tap("Add book");
@@ -203,8 +214,10 @@ test("PDF pages persist in the room and reader", async ({ page: p }) => {
   await button(p, "Read PDF").tap();
   const label = p.locator(".bp-page-count");
   await expect(label).toHaveText("Page 1 of 2");
+  await readerControls(p);
   await button(p, "Next section").tap();
   await expect(label).toHaveText("Page 2 of 2");
+  await readerControls(p);
   await button(p, "Close reader").tap();
   await p.reload();
   await expect(p.locator(".bp-continue")).toContainText("Page 2 / 2");
@@ -221,6 +234,7 @@ test("EPUB omits previews and counts qualified reading", async ({
     await button(p, "Read EPUB").tap();
     await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
     await p.clock.fastForward(ms);
+    await readerControls(p);
     await button(p, "Close reader").tap();
     await button(p, "Close").tap();
     await button(p, "Journey").tap();
@@ -244,6 +258,7 @@ test("Journey stops idle EPUB time and celebrates a completed book", async ({
   await button(p, "Read EPUB").tap();
   await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
   await p.clock.fastForward(7 * 60 * 1000);
+  await readerControls(p);
   await button(p, "Close reader").tap();
   await button(p, "Close").tap();
   await button(p, "Journey").tap();
@@ -259,6 +274,85 @@ test("Journey stops idle EPUB time and celebrates a completed book", async ({
   await expect(p.getByText("1 book finished")).toBeVisible();
   await shot(p, "finished-recap");
 });
+test("flexible EPUB turns reveal distinct pages and unwind backwards", async ({
+  page: p,
+}) => {
+  const input = await start(p);
+  await input.setInputFiles(await sample());
+  await button(p, "Read EPUB").tap();
+  await expect(p.locator(".bp-prose h1")).toBeVisible();
+  const page = p.locator(".bp-page-count");
+  const c = await p.context().newCDPSession(p);
+  const touch = (
+    type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
+    x?: number,
+  ) =>
+    c.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: x === undefined ? [] : [{ x, y: 575 }],
+    });
+  async function drag(x: number, end: number, name: string) {
+    await touch("touchStart", x);
+    await touch("touchMove", (x + end) / 2);
+    await touch("touchMove", end);
+    const fold = p.locator(".turn-sheet");
+    await expect(fold).toHaveCount(1);
+    await expect
+      .poll(() =>
+        p.evaluate(() =>
+          Math.abs(
+            document.querySelector(".bp-prose")!.scrollLeft -
+              document.querySelector(".turn-copy")!.scrollLeft,
+          ),
+        ),
+      )
+      .toBeGreaterThan(250);
+    await shot(p, name);
+    const rect = (await fold.boundingBox())!;
+    await expect(p.locator(".bp-reader header")).toBeHidden();
+    expect(rect.y).toBeGreaterThanOrEqual(0);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(
+      (await page.boundingBox())!.y,
+    );
+  }
+  const settled = async (n: number) => {
+    await expect(p.locator(".turn-sheet")).toHaveCount(0);
+    await expect(page).toHaveText(new RegExp("^Page " + n + " of "));
+  };
+  const prose = p.locator(".bp-prose");
+  const height = (await prose.boundingBox())!.height;
+  expect(height).toBeGreaterThan(755);
+  await expect(p.locator(".bp-reader footer")).toBeHidden();
+  await shot(p, "clean-page");
+  await prose.tap();
+  await expect(button(p, "Close reader")).toBeVisible();
+  await shot(p, "reader-tools");
+  expect((await prose.boundingBox())!.height).toBe(height);
+  await prose.tap();
+  await expect(button(p, "Close reader")).toBeHidden();
+  await drag(343, 183, "curl-forward");
+  await touch("touchEnd");
+  await settled(2);
+  await drag(43, 202, "curl-cancel");
+  await touch("touchCancel");
+  await settled(2);
+  await expect
+    .poll(() => p.locator(".bp-prose").evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(250);
+  await readerControls(p);
+  await button(p, "Night reading").tap();
+  await button(p, "Hide reader controls").tap();
+  await drag(43, 211, "curl-back");
+  await touch("touchEnd");
+  await settled(1);
+  await expect
+    .poll(() => p.locator(".bp-prose").evaluate((el) => el.scrollLeft))
+    .toBe(0);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await readerControls(p);
+  await button(p, "Next section").tap();
+  await settled(2);
+});
 test("EPUB pages turn and resume after reload", async ({ page: p }) => {
   const input = await start(p);
   await shot(p, "import");
@@ -268,6 +362,7 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
   await button(p, "Read EPUB").tap();
   await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
   await expect(p.locator(".bp-prose script")).toHaveCount(0);
+  await readerControls(p);
   await button(p, "Page appearance").tap();
   await button(p, "Sage").tap();
   await button(p, "Airy").tap();
@@ -287,6 +382,7 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
   await expect(p.getByText(/Page 2 of/)).toBeVisible();
   await expect(p.locator(".bp-page-count")).toHaveText(/^Page 2 of \d+$/);
   await shot(p, "turned");
+  await readerControls(p);
   await button(p, "Close reader").tap();
   await p.reload();
   await button(p, "Books").tap();
@@ -297,6 +393,7 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
     "background-color",
     "rgb(222, 234, 222)",
   );
+  await readerControls(p);
   await p.getByLabel("Section", { exact: true }).fill("2");
   await p.keyboard.press("Enter");
   await expect(p.locator(".bp-prose h1")).toHaveText("Daybreak");
@@ -312,6 +409,7 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
     .toBeGreaterThan(before);
   const end = await label.innerText();
   await shot(p, "epub-global");
+  await readerControls(p);
   await button(p, "Close reader").tap();
   await expect(p.locator(".detail .bp-progress")).toContainText(
     end.replace(" of ", " / "),
@@ -376,6 +474,7 @@ test("full media ZIP restores highlighted text, timed notes and room resume on a
   await p.getByLabel("Note", { exact: true }).fill("A lovely beginning");
   await button(p, "Save highlight").tap();
   await expect(p.locator(".bp-prose mark")).toHaveText("The night garden");
+  await readerControls(p);
   await button(p, "Close reader").tap();
   await button(p, "Listen").tap();
   await button(p, "Forward 15 seconds").tap();
@@ -413,6 +512,7 @@ test("full media ZIP restores highlighted text, timed notes and room resume on a
   await q.locator(".library .book").first().click();
   await button(q, "Read EPUB").tap();
   await expect(q.locator(".bp-prose mark")).toHaveText("The night garden");
+  await readerControls(q);
   await button(q, "Bookmarks & notes").tap();
   await expect(q.getByText("A lovely beginning")).toBeVisible();
   await shot(q, "restored-notes");
@@ -547,6 +647,7 @@ if (fixtures) {
       .setInputFiles(join(fixtures, "Field Guide.pdf"));
     await button(p, "Read PDF").tap();
     await expect(p.locator(".bp-prose canvas")).toBeVisible();
+    await readerControls(p);
     await p.getByLabel("Page", { exact: true }).fill("499");
     await p.keyboard.press("Enter");
     await expect(
@@ -580,6 +681,7 @@ test("dark mode follows the system and a manual choice survives reload", async (
   await expect(p.locator(".bp-reader")).toHaveClass(/bp-night/);
   await expect(p.locator(".bp-prose h1")).toBeVisible();
   await shot(p, "dark-page");
+  await readerControls(p);
   await button(p, "Close reader").tap();
   await button(p, "Listen").tap();
   await expect(button(p, "Play audio")).toBeEnabled();

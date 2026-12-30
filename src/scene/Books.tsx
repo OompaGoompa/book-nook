@@ -3,6 +3,7 @@ import { useLayoutEffect, useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { artwork } from "../art";
+import { bindingFor, type Jacket } from "../binding";
 import { type Slot, world } from "../layout";
 import type { Book } from "../model";
 import { clean, texture } from "./shapes";
@@ -30,20 +31,12 @@ function binding(
   g.fillStyle = sheen;
   g.fillRect(x, y, w, h);
 }
-export function paint(
-  g: CanvasRenderingContext2D,
+function loadCover(
   b: Book,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
   map: T.Texture,
   invalidate: () => void,
+  draw: (image: HTMLImageElement, jacket?: Jacket) => void,
 ) {
-  g.imageSmoothingQuality = "high";
-  const art = artwork(b, false, 0.24, h > 960 ? 3 : h > 480 ? 2 : 1);
-  g.drawImage(art, x, y, w, h);
-  art.width = art.height = 1;
   if (!b.cover) return;
   const image = new Image();
   const cancel = () => {
@@ -55,17 +48,37 @@ export function paint(
   image.onerror = () => map.removeEventListener("dispose", cancel);
   image.onload = () => {
     map.removeEventListener("dispose", cancel);
-    const ratio = Math.min(w / image.width, h / image.height),
-      iw = image.width * ratio,
-      ih = image.height * ratio;
-    g.fillStyle = b.color;
-    g.fillRect(x, y, w, h);
-    g.drawImage(image, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
-    binding(g, x, y, w, h);
+    draw(image, bindingFor(b, image));
     map.needsUpdate = true;
     invalidate();
   };
   image.src = b.cover;
+}
+export function paint(
+  g: CanvasRenderingContext2D,
+  b: Book,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  map: T.Texture,
+  invalidate: () => void,
+  wrap?: (jacket: Jacket) => void,
+) {
+  g.imageSmoothingQuality = "high";
+  const art = artwork(b, false, 0.24, h > 960 ? 3 : h > 480 ? 2 : 1);
+  g.drawImage(art, x, y, w, h);
+  art.width = art.height = 1;
+  loadCover(b, map, invalidate, (image, jacket) => {
+    if (jacket) wrap?.(jacket);
+    const ratio = Math.min(w / image.width, h / image.height),
+      iw = image.width * ratio,
+      ih = image.height * ratio;
+    g.fillStyle = jacket?.color ?? b.color;
+    g.fillRect(x, y, w, h);
+    g.drawImage(image, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+    binding(g, x, y, w, h);
+  });
 }
 const unit = new T.BoxGeometry();
 function batch(
@@ -88,15 +101,24 @@ function batch(
       y = Math.floor(i / n) * u * 4;
     g.fillStyle = b.color;
     g.fillRect(x, y, 4 * u, 4 * u);
-    paint(g, b, x + u, y, u * 2.75, u * 4, atlas, invalidate);
-    const spine = artwork(
-      b,
-      true,
-      pose === "Flat" ? size[1] / size[0] : size[0] / size[1],
-      u > 120 ? 2 : 1,
-    );
-    g.drawImage(spine, x, y, u * 0.87, u * 4);
-    spine.width = spine.height = 1;
+    const drawSpine = (jacket?: Jacket) => {
+      if (jacket) {
+        g.fillStyle = jacket.color;
+        g.fillRect(x, y, u, 4 * u);
+        g.fillRect(x + 3.75 * u, y, 0.07 * u, 4 * u);
+      }
+      const ratio =
+        pose === "Flat"
+          ? size[1] / size[0]
+          : pose === "Facing out"
+            ? size[2] / size[1]
+            : size[0] / size[1];
+      const spine = artwork(b, true, ratio, u > 120 ? 2 : 1, jacket);
+      g.drawImage(spine, x, y, u * 0.87, u * 4);
+      spine.width = spine.height = 1;
+    };
+    drawSpine();
+    paint(g, b, x + u, y, u * 2.75, u * 4, atlas, invalidate, drawSpine);
     const edge = x + u * 3.83;
     const paper = g.createLinearGradient(edge, y, edge, y + 4 * u);
     paper.addColorStop(0, "#aa734b");
@@ -251,6 +273,13 @@ function Details({
         map = new T.CanvasTexture(artwork(book, true, width / height, 2));
         map.colorSpace = T.SRGBColorSpace;
         map.anisotropy = 8;
+        const high = map.image as HTMLCanvasElement;
+        loadCover(book, map, invalidate, (_, jacket) => {
+          if (!jacket) return;
+          const spine = artwork(book, true, width / height, 2, jacket);
+          high.getContext("2d")!.drawImage(spine, 0, 0);
+          spine.width = spine.height = 1;
+        });
       }
       const material = new T.MeshStandardMaterial({
         map,

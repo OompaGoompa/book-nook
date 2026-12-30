@@ -313,7 +313,7 @@ function Workspace({ data: d }: { data: Library }) {
   useEffect(() => {
     if (!iphone) return;
     const mode =
-      screen.full && !modal
+      readingFile || (screen.full && !modal)
         ? "immersive"
         : tab !== "Room" || shelf || modal
           ? "system"
@@ -336,7 +336,7 @@ function Workspace({ data: d }: { data: Library }) {
       attributeFilter: ["class"],
     });
     return () => observer.disconnect();
-  }, [screen.full, modal, tab, !!shelf, sky.light]);
+  }, [screen.full, modal, tab, !!shelf, sky.light, readingFile]);
 
   const [lens, setLens] = useState<{ amount: number }>({ amount: 0 });
   function set(f: Filters) {
@@ -1585,12 +1585,6 @@ function Workspace({ data: d }: { data: Library }) {
       {readingFile?.ebook && (
         <Reader
           bookId={readingFile.id}
-          friend={
-            room.items
-              .filter((i) => !seat || seat.pet === i.id)
-              .filter(isPet)
-              .sort((a, b) => (b.affection ?? 0) - (a.affection ?? 0))[0]
-          }
           file={readingFile.ebook}
           title={readingFile.title}
           close={() => readFile(undefined)}

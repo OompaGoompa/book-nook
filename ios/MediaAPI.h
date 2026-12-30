@@ -180,7 +180,23 @@ extern NSString * const PDFViewPageChangedNotification;
 @property(nonatomic) NSInteger modalPresentationStyle;
 - (void)dismissViewControllerAnimated:(BOOL)flag completion:(void (^)(void))completion;
 @end
+typedef struct { double top,left,bottom,right; } UIEdgeInsets;
+@interface UITapGestureRecognizer : NSObject
+- (instancetype)initWithTarget:(id)target action:(SEL)action;
+@property(nonatomic) BOOL cancelsTouchesInView;
+@end
+@interface UIView (Reading)
+@property(readonly) UIEdgeInsets safeAreaInsets;
+@property(nonatomic) BOOL userInteractionEnabled;
+@end
+@class UINavigationController;
+@interface UIViewController (Reading)
+@property(readonly) UINavigationController *navigationController;
+- (void)viewDidLayoutSubviews;
+@end
 @interface UINavigationController : UIViewController
+@property(nonatomic,getter=isNavigationBarHidden) BOOL navigationBarHidden;
+- (void)setNavigationBarHidden:(BOOL)value animated:(BOOL)animated;
 - (instancetype)initWithRootViewController:(UIViewController *)root;
 @end
 @interface NSNumber (Display)

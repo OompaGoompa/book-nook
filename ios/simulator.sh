@@ -13,7 +13,7 @@ import plistlib
 from pathlib import Path
 role="UIWindowSceneSessionRoleApplication"
 scene=dict(UISceneConfigurationName="Books",UISceneDelegateClassName="NookScene",UISceneClassName="UIWindowScene")
-info=dict(CFBundleIdentifier="com.oompagoompa.booknook",CFBundleName="BookNook",CFBundleExecutable="BookNook",CFBundlePackageType="APPL",CFBundleShortVersionString="2.9.1",CFBundleVersion="24",MinimumOSVersion="17.4",CFBundleSupportedPlatforms=["iPhoneSimulator"],UIDeviceFamily=[1],UILaunchScreen={},UIBackgroundModes=["audio"],UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False,UISceneConfigurations={role:[scene]}))
+info=dict(CFBundleIdentifier="com.oompagoompa.booknook",CFBundleName="BookNook",CFBundleExecutable="BookNook",CFBundlePackageType="APPL",CFBundleShortVersionString="2.10.0",CFBundleVersion="25",MinimumOSVersion="17.4",CFBundleSupportedPlatforms=["iPhoneSimulator"],UIDeviceFamily=[1],UILaunchScreen={},UIBackgroundModes=["audio"],UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False,UISceneConfigurations={role:[scene]}))
 Path("ios/build/BookNook.app/Info.plist").write_bytes(plistlib.dumps(info))
 PY
 cat ios/smoke-audio.js >> "$app/Library/app.js"
@@ -55,5 +55,16 @@ for _ in {1..180}; do
   sleep 1
 done
 xcrun simctl io "$device" screenshot ios/build/launch-listen.png
+cat "$log"
+grep -q '^passed' "$log"
+
+SIMCTL_CHILD_BP_AUDIO_TEST=pdf xcrun simctl launch --terminate-running-process "$device" "$id"
+log="$folder/Documents/pdf-log.txt"
+for _ in {1..100}; do
+  if test -s "$log"; then break; fi
+  sleep 1
+done
+sleep 2
+xcrun simctl io "$device" screenshot ios/build/launch-pdf.png
 cat "$log"
 grep -q '^passed' "$log"

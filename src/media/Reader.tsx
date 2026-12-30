@@ -3,8 +3,7 @@ import { Modal } from "../ui/Entry";
 import { leaf } from "./leaf";
 import "./paper.css";
 import { reading } from "../tracking";
-import { PetFace } from "../ui/PetFace";
-import type { Attachment, Item } from "../model";
+import type { Attachment } from "../model";
 import { usePagination, pageNumber, type Pagination } from "./pagination";
 import { epub } from "./epub";
 import { ext, resume, remember, webBlob } from "./files";
@@ -36,12 +35,10 @@ export function Reader({
   bookId,
   file,
   title,
-  friend,
   close,
 }: {
   bookId: string;
   file: Attachment;
-  friend?: Item;
   title: string;
   close: () => void;
 }) {
@@ -70,6 +67,8 @@ export function Reader({
   );
   const [size, zoom] = useState(saved.size),
     [dark, shade] = useState(saved.dark);
+  const [controls, showControls] = useState(false);
+  const toggleControls = () => showControls((v) => !v);
   const [style, settings] = useState(false);
   const [paper, tint] = useState(saved.paper);
   const [face, font] = useState(saved.face);
@@ -120,6 +119,7 @@ export function Reader({
     const change = () => {
       if (content.current && !spot)
         selected.current = selection(content.current);
+      if (selected.current) showControls(true);
     };
     document.addEventListener("selectionchange", change);
     return () => document.removeEventListener("selectionchange", change);
@@ -247,10 +247,11 @@ export function Reader({
     if (!el || !doc || loading) return;
     const target = pages.page + dir;
     const change = target < 0 || target >= pages.total;
-    if (change && (index + dir < 0 || index + dir >= count)) return;
+    if (change && (index + dir < 0 || index + dir >= count)) return cancel();
     const active = fold.current;
     if (active && active.dir !== dir) active.finish(false);
-    const sheet = active?.dir === dir ? active : leaf(el, dir);
+    const sheet =
+      active?.dir === dir ? active : leaf(el, dir, change ? undefined : target);
     sheet?.finish(true);
     fold.current = undefined;
     if (change) {
@@ -263,6 +264,9 @@ export function Reader({
       remember(file, { ...saved, count });
     }
   }
+  const currentPage = pdf ? index + 1 : (location?.page ?? pages.page + 1);
+  const totalPages = pdf ? count : (location?.total ?? pages.total);
+  const visible = controls || !!error;
   const unit = pdf ? "Page" : "Section";
   return (
     <>
@@ -270,6 +274,10 @@ export function Reader({
         ref={dialog}
         onKeyDown={(e) => {
           if (e.target instanceof HTMLInputElement) return;
+          if (e.key === " " && e.target === dialog.current) {
+            e.preventDefault();
+            toggleControls();
+          }
           if (e.key === "ArrowLeft") turn(-1);
           if (e.key === "ArrowRight") turn(1);
         }}
@@ -285,7 +293,7 @@ export function Reader({
         className={"bp-reader" + (dark ? " bp-night" : "")}
         onCancel={close}
       >
-        <header>
+        <header hidden={!visible}>
           <Btn title="Close reader" name="back" click={close} />
           <strong>{title}</strong>
           <button
@@ -352,6 +360,10 @@ export function Reader({
         </header>
         <div
           className="bp-paper"
+          onClick={() => {
+            if (!selected.current && !window.getSelection()?.toString())
+              toggleControls();
+          }}
           onTouchStart={(e) => {
             cancel();
             const t = e.touches[0];
@@ -380,8 +392,18 @@ export function Reader({
             const across = target < 0 || target >= pages.total;
             if (across && (index + dir < 0 || index + dir >= count)) return;
             if (!fold.current)
-              fold.current = leaf(el, dir, across ? undefined : target);
-            fold.current?.move(Math.abs(dx) / el.clientWidth);
+              fold.current = leaf(
+                el,
+                dir,
+                across ? undefined : target,
+                across && doc && !pdf
+                  ? () => doc.section(index + dir)
+                  : undefined,
+              );
+            fold.current?.move(
+              Math.abs(dx) / el.clientWidth,
+              e.touches[0].clientY,
+            );
           }}
           onTouchCancel={cancel}
           onTouchEnd={(e) => {
@@ -389,6 +411,19 @@ export function Reader({
             if (!start || selected.current || e.touches.length) return cancel();
             const dx = e.changedTouches[0].clientX - start.x,
               dy = e.changedTouches[0].clientY - start.y;
+            // Mobile WebKit can suppress the synthesized click following a
+            // swipe. Handle a short, stationary tap directly, leaving long
+            // presses, text selection and pinch gestures to the browser.
+            if (
+              Math.hypot(dx, dy) < 9 &&
+              e.timeStamp - start.time < 350 &&
+              e.cancelable
+            ) {
+              e.preventDefault();
+              cancel();
+              toggleControls();
+              return;
+            }
             const quick = e.timeStamp - start.time < 210;
             if (
               Math.abs(dx) < (quick ? 30 : 54) ||
@@ -396,6 +431,7 @@ export function Reader({
             )
               return cancel();
             touch.current = null;
+            showControls(false);
             turn(dx < 0 ? 1 : -1);
           }}
         >
@@ -411,29 +447,44 @@ export function Reader({
           />
         </div>
         {(error || loading) && <p role="status">{error || "Opening…"}</p>}
-        {friend && (
-          <div
-            className="bp-dozing"
-            aria-hidden="true"
-            style={{ color: friend.color }}
-          >
-            <PetFace kind={friend.kind} color={friend.color} sleep />
-          </div>
-        )}
-        <small className="bp-page-count" aria-live="polite">
-          {!count || loading || error
-            ? " "
-            : pdf
-              ? "Page " + (index + 1) + " of " + count
-              : location
-                ? "Page " + location.page + " of " + location.total
-                : "Page " +
-                  (pages.page + 1) +
-                  " of " +
-                  pages.total +
-                  " in this section"}
-        </small>
-        <footer>
+        <button
+          type="button"
+          className="reader-folio"
+          aria-label={visible ? "Hide reader controls" : "Show reader controls"}
+          aria-expanded={visible}
+          aria-describedby="folio-label"
+          onTouchEnd={(e) => {
+            if (!e.cancelable || e.touches.length) return;
+            e.preventDefault();
+            const t = e.changedTouches[0],
+              rect = e.currentTarget.getBoundingClientRect();
+            if (
+              t.clientX >= rect.left &&
+              t.clientX <= rect.right &&
+              t.clientY >= rect.top &&
+              t.clientY <= rect.bottom
+            )
+              toggleControls();
+          }}
+          onClick={toggleControls}
+        >
+          <small id="folio-label" className="bp-page-count" aria-live="polite">
+            {!count || loading || error ? (
+              " "
+            ) : (
+              <>
+                <span className={visible ? "" : "sr-only"}>Page </span>
+                {currentPage}
+                <span className={visible ? "" : "sr-only"}>
+                  {" "}
+                  of {totalPages}
+                  {!pdf && !location ? " in this section" : ""}
+                </span>
+              </>
+            )}
+          </small>
+        </button>
+        <footer hidden={!visible}>
           <Btn
             title="Previous section"
             name="back"

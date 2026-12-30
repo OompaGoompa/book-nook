@@ -240,6 +240,10 @@ export function Preferences({
           decorations and keeps your books and bookcases. Use Undo to go back.
         </p>
         <p>
+          In the reader, tap the page or its number to bring back the controls.
+          Tap again to hide them. Swipe across the page to turn it.
+        </p>
+        <p>
           Start with your own books or load optional samples with fictional
           reading data in Settings. Export a backup before clearing browser data
           or moving devices.

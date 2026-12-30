@@ -6,7 +6,7 @@
 #endif
 #import "Media.h"
 
-// Keep the web view edge-to-edge. Only the in-room fullscreen button hides system controls.
+// Keep the web view edge-to-edge. The room and full-screen reader can hide system controls.
 @interface LibraryController : UIViewController
 @property(nonatomic) BOOL immersive;
 @property(nonatomic) UIStatusBarStyle barStyle;
@@ -123,6 +123,22 @@
     }
 #if defined(BP_AUDIO_TEST) && TARGET_OS_SIMULATOR
     NSString *test=[NSProcessInfo processInfo].environment[@"BP_AUDIO_TEST"];
+    if ([command isEqualToString:@"audioCheck"] && [test isEqualToString:@"pdf"]) {
+        reply(@"",nil);
+        NSURL *file=[documents() URLByAppendingPathComponent:@"Preview.pdf"];
+        UIGraphicsPDFRenderer *renderer=[[UIGraphicsPDFRenderer alloc] initWithBounds:CGRectMake(0,0,336,674) format:[[UIGraphicsPDFRendererFormat alloc] init]];
+        [renderer writePDFToURL:file withActions:^(UIGraphicsPDFRendererContext *context) {
+            for (NSString *text in @[@"Chapter one", @"The night garden"]) {
+                [context beginPage];
+                [text drawAtPoint:CGPointMake(20,30) withAttributes:@{NSFontAttributeName:[UIFont boldSystemFontOfSize:22]}];
+                [@"At dusk, a fox wandered through the garden. The shadows of tall trees stretched across the path." drawInRect:CGRectMake(20,76,296,500) withAttributes:@{NSFontAttributeName:[UIFont systemFontOfSize:17]}];
+            }
+        } error:nil];
+        [prefs() setObject:@"Preview.pdf" forKey:filePref(@"test-pdf")];
+        if(!self.media)self.media=[[NookMedia alloc] init];
+        [self.media handle:jsonString(@{@"op":@"pdf",@"key":@"test-pdf",@"index":@1}) root:self.window.rootViewController reply:^(id result, NSString *problem){}];
+        return;
+    }
     if ([command isEqualToString:@"audioCheck"]) {
         if(test && value.length)[value writeToURL:[documents() URLByAppendingPathComponent:@"test-log.txt"] atomically:YES encoding:4 error:0];
         reply(test?:@"",nil);return;
