@@ -27,7 +27,14 @@ test("Browse, search, place and reclassify room models on a phone", async ({
   await shot("items");
   await tap("Appliances");
   await expect(btn("Daisies")).toHaveCount(0);
-  await expect(p.locator(".item-cards img")).toHaveCount(4);
+  for (const name of [
+    "Table radio",
+    "Coffee maker",
+    "Record player",
+    "Fireplace",
+    "Television",
+  ])
+    await expect(btn(name).locator("img")).toHaveCount(1);
   await p.waitForTimeout(350);
   await shot("appliances");
   await tap("Coffee maker");
