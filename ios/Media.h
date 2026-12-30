@@ -442,7 +442,8 @@ static NSURL *mediaURL(NSString *key) {
         self.reader.folio=[[UILabel alloc] init];
         self.reader.folio.textAlignment=1;
         self.reader.folio.userInteractionEnabled=YES;
-        for(UIView *view in @[self.pdf,self.reader.folio]){
+        for(NSUInteger j=0;j<2;j++){
+            UIView *view=j?(UIView *)self.pdf:self.reader.folio;
             [self.reader.view addSubview:view];
             UITapGestureRecognizer *tap=[[UITapGestureRecognizer alloc] initWithTarget:self.reader action:@selector(toggleTools)];
             tap.cancelsTouchesInView=NO;

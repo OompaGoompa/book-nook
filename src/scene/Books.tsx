@@ -277,7 +277,11 @@ function Details({
         loadCover(book, map, invalidate, (_, jacket) => {
           if (!jacket) return;
           const spine = artwork(book, true, width / height, 2, jacket);
-          high.getContext("2d")!.drawImage(spine, 0, 0);
+          // artwork leaves its canvas scaled for typesetting. Copy pixel
+          // for pixel or a close-up only shows the top left quarter.
+          const ctx = high.getContext("2d")!;
+          ctx.resetTransform();
+          ctx.drawImage(spine, 0, 0);
           spine.width = spine.height = 1;
         });
       }

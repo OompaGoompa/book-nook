@@ -28,16 +28,18 @@ export function artwork(
     if (jacket) {
       // Continue the jacket's left edge around the hinge without stretching it.
       const { image, accent } = jacket;
-      const sw = Math.min(image.width, (image.height * width) / 480);
+      const sw = Math.min(
+        image.width * 0.08,
+        (image.height * width * 0.18) / 480,
+      );
+      const hinge = (sw * 480) / image.height;
       g.save();
       g.translate(width, 0);
       g.scale(-1, 1);
-      g.drawImage(image, 0, 0, sw, image.height, 0, 0, width, 480);
-      const veil = g.createLinearGradient(0, 0, width, 0);
+      g.drawImage(image, 0, 0, sw, image.height, 0, 0, hinge, 480);
+      const veil = g.createLinearGradient(0, 0, hinge, 0);
       veil.addColorStop(0, cloth + "22");
-      veil.addColorStop(0.18, cloth + "d6");
-      veil.addColorStop(0.82, cloth + "e8");
-      veil.addColorStop(1, cloth + "88");
+      veil.addColorStop(1, cloth);
       g.fillStyle = veil;
       g.fillRect(0, 0, width, 480);
       g.restore();
