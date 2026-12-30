@@ -32,6 +32,24 @@ export function place(
 ): Room | undefined {
   const i = { ...item },
     prior = room.items.find((o) => o.id === i.id);
+  // Find room on an existing table before trying free floor space.
+  if (auto && !prior && i.kind === "puzzle") {
+    for (const base of room.items.filter(
+      (o) => o.kind === "table" || o.kind === "desk",
+    )) {
+      for (const scale of [i.scale, i.scale * 0.8])
+        for (const dx of [0, -0.28, 0.28])
+          for (const dz of [0, -0.26, 0.26]) {
+            const next = place(
+              room,
+              { ...i, scale, x: base.x + dx, z: base.z + dz },
+              false,
+            );
+            if (next?.items.some((o) => o.id === i.id && o.parent === base.id))
+              return next;
+          }
+    }
+  }
   const others = room.items.filter((o) => o.id !== i.id && o.parent !== i.id);
   const [a, b] = dims(i),
     type = spec(i);
@@ -260,7 +278,7 @@ export function resetFurniture(room: Room) {
     }
     const untouched =
       parent && item.parent !== cases[0]?.id
-        ? { ...item, x: parent.x, y: height(parent), z: parent.z }
+        ? { ...item, y: height(parent) }
         : item;
     const probe = place(result, untouched, !!parent);
     const positioned =

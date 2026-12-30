@@ -63,7 +63,10 @@ test("reject overlaps and allow surface placement, remove dependent items", () =
   const r = newRoom(),
     table = r.items.find((i) => i.kind === "table")!;
   expect(place(r, { ...table, id: "other" })).toBeUndefined();
-  const next = place(r, piece("mug", table.x - 0.26, table.z), true)!;
+  const mug = piece("mug", table.x - 0.26, table.z);
+  expect(place(r, mug, true)).toBeUndefined();
+  const clear = { ...r, items: r.items.filter((o) => o.kind !== "puzzle") };
+  const next = place(clear, mug, true)!;
   expect(next.items.at(-1)?.parent).toBe(table.id);
   expect(remove(next, table).items.some((o) => o.parent === table.id)).toBe(
     false,

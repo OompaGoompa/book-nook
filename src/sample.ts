@@ -100,7 +100,7 @@ export function newRoom(
       piece("rug", -0.31, 0.664, "#ab4c37", 0, 1.18),
       piece("chair", 2.366, -1.16, "#d68427", -29, 1.12),
       table,
-      on("mug", table, 0.128, 0.69, "#fff0c8", 0.83),
+      on("mug", table, 0.3, 0.87 * table.scale, "#fff0c8", 0.73),
       piece("lamp", 3.341, -2.378, "#ffc564"),
       piece("plant", -3.24, -1.62, "#b86140", 0, 0.86),
       piece("plant", -3.02, 1.98, "#fff0cd", 0, 0.887),
@@ -110,6 +110,7 @@ export function newRoom(
       on("ivy", shelf, -1.736, 3.917, "#f2dfb2", 1),
       on("globe", shelf, 1.64, 3.917, "#327e7b", 0.733),
       on("candle", shelf, 1.09, 3.917, "#ffe9b0", 0.88),
+      on("puzzle", table, -0.15, 0.87 * table.scale, "#b85270", 1),
     ],
   };
 }

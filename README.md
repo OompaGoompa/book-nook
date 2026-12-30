@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.1.1). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.2.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -98,11 +98,20 @@ Choose **As arranged** for your original rows and stacks. Pinch to zoom, drag to
 
 Tap the current room’s name and choose **Man Cave**. You can enter a custom name first. Your books appear on a crowned bookcase in a new layout. The previous room stays in the same menu.
 
-Tap the leather chair to sit with a book or pet. Tap the Rune or Nova cabinet to match six pairs of symbols. Close the game to return to the room. The weapons wall is decorative.
+Tap the leather chair to sit with a book or pet. Tap a cabinet to play or the weapons wall to inspect the collection. All activities also appear under **More → Games & collections**.
 
 In **Edit → Objects**, find the cabinets in Games, the display in Walls and the chair in Seating. You can use them in any room. Choose **Edit → Room** for Stone walls, banner colors and Slate flooring. Reset furniture uses the room’s original furniture set while preserving your shelves and books.
 
 <img src="docs/screenshots/man-cave.png" width="225" alt="Moonlit stone library with two glowing arcade cabinets and a leather reading chair">
+
+### Interactive rooms
+
+- **Puzzle box**. New Reading Rooms have one beside the mug. In an existing room, use **More → Games & collections → Place puzzle box** or **Edit → Objects → Games**. It looks for a table or desk first, then an open spot. Move it in Edit and tap Done. Tap the box or its table to play. Draw noncrossing paths, mix paints, swap picture tiles or sort gems. Each box remembers its last game and four boards.
+- **Weapons wall**. Pick a slot and design, drag the 3D model to rotate, or use the flip and magnify buttons. Choose a finish. Drag between slots or tap the move arrows to swap. Store clears a slot and leaves the design available to equip again. Read or listen for a cumulative 15 and 60 minutes to unlock Moon spear and Sun king.
+- **Rune and Nova**. Match pairs, collect stars, break bricks or navigate a maze. Use swipes, the on-screen arrows or a keyboard. Drag to move the paddle. Set a cabinet favorite to change its screen. Score in one or two different games to unlock the Solar and Aurora finishes. Arcade rounds restart when closed. Best scores persist.
+- Tap a lamp to cycle morning, evening and night. Close a game with × or swipe down on its header. Library backups include puzzle progress, collections, favorite games and scores.
+
+<img src="docs/screenshots/puzzle.png" width="200" alt="Join matching symbols in Star trails"> <img src="docs/screenshots/paint.png" width="200" alt="Mixing paint in Paint studio"> <img src="docs/screenshots/case.png" width="200" alt="Inspecting a jade sword"> <img src="docs/screenshots/maze.png" width="200" alt="Maple celebrates a cleared Moon maze">
 
 ### Make the room yours
 

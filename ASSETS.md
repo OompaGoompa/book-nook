@@ -1,6 +1,8 @@
 # Asset inventory
 
-The Man Cave stonework, banners, framed silhouettes, leather chair, arcade cabinets, screen art and room screenshot are generated from original code in `src/scene/cave.ts` and the room renderer under MIT. The arcade uses text symbols from system fonts. No font or third-party game data is bundled.
+The Man Cave stonework, banners, display frames, leather chair, arcade cabinets, screen art and room screenshot are generated from original code in `src/scene/cave.ts` and the room renderer under MIT. The arcade uses text symbols from system fonts.
+
+The six collectible designs and four material palettes in `src/scene/relics.ts`, tabletop box in `src/scene/models.ts`, game graphics in `src/ui`, generated object thumbnails and activity screenshots are original code and renders under MIT. Postcards reuses the app’s original `public/mark.svg`. Puzzle layouts and arcade stages are original game data in `src/puzzles.ts` and `src/arcade.ts`. No font or third-party game data is bundled.
 
 Journey artwork, catalog thumbnails and the radio, coffee maker, record player, moon lantern and hourglass models are original code-generated assets under the project MIT license. See `src/ui/JourneyArt.tsx`, `src/scene/models.ts` and `scripts-catalog.mjs`. The preview JSON contains generated WebP images. Journey and catalog screenshots show the app with its own generated artwork.
 

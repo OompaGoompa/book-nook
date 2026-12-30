@@ -1,0 +1,383 @@
+.display-case {
+  position: relative;
+  text-align: center;
+  color: #ffebbc;
+  border: 1px solid #bd905d;
+  border-radius: 21px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0, #88614c4d, transparent 68%),
+    repeating-linear-gradient(90deg, #251e32 0, #261f33 24px, #1c1825 25px);
+}
+.display-case:before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 14px;
+  border: 1px solid #cb985545;
+  pointer-events: none;
+}
+.display-case h3 {
+  font: bold 23px Georgia;
+  padding-top: 17px;
+}
+.display-case canvas {
+  display: block;
+  width: 100%;
+  height: clamp(112px, 18dvh, 210px);
+  touch-action: none;
+  cursor: grab;
+}
+.display-case canvas:active {
+  cursor: grabbing;
+}
+.display-case p {
+  font-size: 13px;
+  margin: 2px 0 15px;
+}
+.playhouse .rack-slots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.playhouse .rack-slots button {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+}
+.rack-slots b {
+  font-size: 14px;
+}
+.case-picks,
+.case-finishes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 10px 0;
+}
+.case-picks button,
+.case-finishes button {
+  padding: 6px 3px;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 0;
+}
+.case-picks [aria-pressed="true"],
+.case-finishes [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #c68840;
+}
+.case-finishes {
+  grid-template-columns: repeat(4, 1fr);
+}
+.case-finishes i {
+  display: block;
+  width: 21px;
+  height: 21px;
+  box-shadow: inset 0 -3px 5px #57220c47;
+  border-radius: 50%;
+  margin-bottom: 4px;
+}
+.case-finishes button {
+  border-radius: 10px;
+}
+.playhouse .case-tools {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  padding-bottom: 10px;
+}
+.playhouse .case-tools button {
+  background: #ffffff15;
+  padding: 5px 13px;
+  font-size: 19px;
+}
+.playhouse .case-tools button[aria-pressed="true"] {
+  background: #eab970;
+  color: #251e32;
+}
+.playhouse .case-empty {
+  display: grid;
+  place-items: center;
+  height: 22dvh;
+}
+.playhouse .pixel-stage {
+  display: block;
+  margin: auto;
+  width: min(100%, 34dvh);
+  background-color: #0d1027;
+  border-radius: 9px;
+  background-image: radial-gradient(#8276b15c 0.9px, transparent 1px);
+  background-size: 11px 11px;
+  touch-action: none;
+}
+@media (max-height: 690px) {
+  .playhouse .play-tabs:not(.rack-slots) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .playhouse .play-tabs:not(.rack-slots) button {
+    padding: 4px;
+    font-size: 12px;
+  }
+  .playhouse .display-case h3 {
+    padding-top: 10px;
+  }
+  .playhouse .display-case p {
+    margin: 0 0 5px;
+  }
+  .playhouse .case-finishes {
+    margin: 5px 0;
+  }
+}
+.playhouse .action-game {
+  padding: 12px;
+}
+.playhouse .action-game p {
+  font: 14px/1.25 system-ui;
+  margin: 5px 0 10px;
+}
+.playhouse .action-game .rune-reset {
+  padding: 4px;
+}
+.playhouse .action-game .rune-reset[aria-label] {
+  font-size: 23px;
+}
+.playhouse .rune-board button {
+  height: clamp(48px, 8dvh, 70px);
+}
+.playhouse .rune-game p {
+  line-height: 1.4;
+}
+.arcade-skins summary {
+  cursor: pointer;
+  padding: 13px 0;
+  font-weight: bold;
+}
+.playhouse .rack-slots button {
+  touch-action: none;
+}
+.playhouse .rack-slots button[data-over="true"] {
+  box-shadow: inset 0 0 0 2px #d99340;
+}
+.pet-cheer {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: bold;
+}
+.pet-cheer svg {
+  width: 34px;
+  height: 34px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pet-cheer svg {
+    animation: pet-leap 0.4s alternate ease-in-out 4;
+  }
+  @keyframes pet-leap {
+    to {
+      transform: translateY(-6px) rotate(15deg);
+    }
+  }
+}
+.stage .canvas {
+  transition: transform 0.45s ease-out;
+}
+.stage .canvas.playing {
+  transform: scale(1.045);
+}
+.playhouse {
+  user-select: none;
+  -webkit-user-select: none;
+  animation: unbox 0.24s ease-out;
+}
+@keyframes unbox {
+  from {
+    opacity: 0.45;
+    transform: translateY(8px);
+  }
+}
+.playhouse button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.game-list {
+  display: grid;
+  gap: 9px;
+}
+.game-list button {
+  justify-content: space-between;
+}
+.game-list span {
+  font-size: 13px;
+}
+.play-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #92744a1a;
+  border-radius: 17px;
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.play-tabs button {
+  font-size: 14px;
+  padding: 6px;
+  line-height: 1.15;
+}
+.playhouse .play-tabs [aria-pressed="true"] {
+  background: #305c50;
+  color: white;
+  box-shadow: 0 2px 5px #1e201a29;
+}
+.dark .playhouse .play-tabs [aria-pressed="true"] {
+  background: #95d2b3;
+  color: #132922;
+}
+.play-caption,
+.play-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.play-caption b {
+  font: bold 22px Georgia;
+}
+.play-caption span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.play-actions {
+  margin-top: 12px;
+}
+.play-actions button {
+  flex: 1;
+  padding-inline: 7px;
+}
+.puzzle-stage > p {
+  min-height: 2.8em;
+  font-size: 14px;
+  margin: 4px 0 10px;
+}
+.playhouse :is(.trails, .paint-lab, .postcards, .gem-jars) {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: min(100%, 44dvh);
+  margin: auto;
+  background: radial-gradient(120% 100% at 50% 0, #473952, #192237);
+  border-radius: 20px;
+  display: grid;
+  color: #fff3de;
+  box-shadow: 0 3px 8px #1a10152b;
+  overflow: hidden;
+}
+.playhouse .trails {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  touch-action: none;
+}
+.trails svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+}
+.playhouse .trails button {
+  padding: 0;
+  min-height: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 0.5px #ffe8da21;
+  color: #fff9ecbd;
+  font-size: 22px;
+  touch-action: none;
+  position: relative;
+}
+.trails button span,
+.gem-jars span {
+  display: grid;
+  place-items: center;
+  width: 65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -4px 0 #2219273d,
+    inset 0 3px 2px #fff5,
+    0 3px 7px #18122478;
+  color: #2c233e;
+}
+.playhouse .paint-lab {
+  padding: 6%;
+  text-align: center;
+  align-content: space-evenly;
+  font-weight: bold;
+}
+.paint-lab > div,
+.paint-lab strong {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 5px;
+}
+.paint-lab span {
+  display: block;
+  font-size: 26px;
+}
+.paint-lab div span {
+  width: min(23vw, 12dvh, 107px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 7px 10px #4b142826,
+    0 0 0 5px #fff3;
+  margin-bottom: 12px;
+}
+.paint-lab button {
+  flex: 1;
+  padding: 4px;
+}
+.playhouse .postcards {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+}
+.playhouse .postcards button {
+  background-size: 300% 300%;
+  border-radius: 3px;
+  opacity: 1;
+  padding: 0;
+}
+.playhouse .postcards button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 5px #ffaf4f;
+}
+.playhouse .gem-jars {
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 4%;
+  align-items: center;
+  gap: 3%;
+}
+.playhouse .gem-jars button {
+  flex-direction: column-reverse;
+  justify-content: start;
+  gap: 4%;
+  padding: 6%;
+  height: 69%;
+  border: 2px solid #e4bffa5e;
+  background: #fff1;
+  opacity: 1;
+}
+.gem-jars span {
+  width: 100%;
+  border-radius: 32%;
+  font-size: 18px;
+  max-height: 22%;
+}
+.playhouse .gem-jars [aria-pressed="true"] {
+  transform: translateY(-12px);
+  border-color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  .playhouse,
+  .stage .canvas,
+  .stage .canvas.playing {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

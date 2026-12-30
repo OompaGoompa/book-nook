@@ -24,7 +24,7 @@ import { Search } from "./ui/Search";
 import { Journey, BookTime } from "./ui/Journey";
 import { dayKey } from "./sessions";
 import { current } from "./storage";
-import { Arcade } from "./ui/Arcade";
+import { Games, playable } from "./ui/Games";
 import { Preferences } from "./ui/Preferences";
 import { matches } from "./filters";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
@@ -98,6 +98,7 @@ function Workspace({ data: d }: { data: Library }) {
   }, [celebrate]);
   const [tab, setTab] = useState(recovery ? "Books" : "Room"),
     [modal, show] = useState(""),
+    [station, setStation] = useState(""),
     [selected, select] = useState<string>(),
     [editing, toggle] = useState(false),
     [chosen, pick] = useState<string>(),
@@ -531,10 +532,10 @@ function Workspace({ data: d }: { data: Library }) {
         }
       >
         {tab === "Room" && (
-          <div className="canvas">
+          <div className={modal === "play" ? "canvas playing" : "canvas"}>
             <Scene
               seat={seat}
-              obscured={!!readingFile || wide}
+              obscured={!!readingFile || wide || modal === "play"}
               resting={!!readingFile || !!audioBook}
               capture={capture}
               full={screen.full}
@@ -564,8 +565,14 @@ function Workspace({ data: d }: { data: Library }) {
                 chosen,
               }}
               pick={(i) => {
-                if (!editing && (i.kind === "arcade" || i.kind === "nova")) {
-                  show(i.kind);
+                const game = playable(i)
+                  ? i
+                  : room.items.find(
+                      (o) => o.parent === i.id && o.kind === "puzzle",
+                    );
+                if (!editing && game) {
+                  setStation(game.id);
+                  show("play");
                   return;
                 }
                 if (!editing && seating(i)) {
@@ -576,7 +583,7 @@ function Workspace({ data: d }: { data: Library }) {
                   greet(i.id);
                   return;
                 }
-                if (screen.full) {
+                if (screen.full || (!editing && i.kind === "lamp")) {
                   if (i.kind === "lamp")
                     edit({
                       ...room,
@@ -826,7 +833,7 @@ function Workspace({ data: d }: { data: Library }) {
             }}
             atmosphere={() => show("atmosphere")}
             playing={audioBook}
-            obscured={!!readingFile || wide}
+            obscured={!!readingFile || wide || modal === "play"}
             attach={(book, existing) => {
               if (existing)
                 save({
@@ -872,8 +879,16 @@ function Workspace({ data: d }: { data: Library }) {
         />
       )}
       <Preferences {...{ modal, close, d, notify }} />
-      {(modal === "arcade" || modal === "nova") && (
-        <Arcade nova={modal === "nova"} close={close} />
+      {(modal === "games" || modal === "play") && (
+        <Games
+          room={room}
+          station={modal === "play" ? station : ""}
+          open={(id) => {
+            setStation(id);
+            show("play");
+          }}
+          close={close}
+        />
       )}
       {modal === "atmosphere" && <Atmosphere room={room} close={close} />}
       {modal === "options" && (

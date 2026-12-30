@@ -879,6 +879,35 @@ export const registry: Record<string, Spec> = {
     color: "#a54b2c",
     draw: club,
   },
+  puzzle: {
+    title: "Puzzle box",
+    category: "Games",
+    keywords: "table puzzles mixing colours colors lines jigsaw sort",
+    small: true,
+    w: 0.56,
+    h: 0.155,
+    d: 0.44,
+    color: "#b85270",
+    draw: ({ box, ball }, c) => {
+      box("#743549", 0, 0.054, 0, 0.56, 0.106, 0.44, 0.022);
+      box("#ffcb6c", 0, 0.09, 0, 0.565, 0.024, 0.445, 0.01);
+      box(c, 0, 0.117, 0, 0.56, 0.044, 0.44, 0.015);
+      box("#ffdc8f", 0, 0.074, 0.224, 0.094, 0.079, 0.019, 0.008);
+      ball("#58ffe6", 0, 0.076, 0.239, 0.022);
+      const pieces = ["#fce399", "#88f7da", "#6d548e", "#ff9492"];
+      for (let k = 0; k < 12; k++)
+        box(
+          pieces[(k + Math.floor(k / 4)) % 4],
+          ((k % 4) - 1.5) * 0.121,
+          0.143,
+          (Math.floor(k / 4) - 1) * 0.118,
+          0.111,
+          0.024,
+          0.106,
+          0.009,
+        );
+    },
+  },
   arcade: {
     title: "Rune arcade",
     category: "Games",
@@ -923,6 +952,9 @@ export function model(i: Item) {
   if (!spec) return b.finish();
   if (Object.hasOwn(pets, i.kind))
     drawPet(b, i.color, i.kind as Species, i.wearable);
+  else if (i.kind === "armory") armory(b, i.color, i.rack);
+  else if (i.kind === "arcade" || i.kind === "nova")
+    cabinet(i.kind === "nova", i.favoriteGame)(b, i.color);
   else spec.draw(b, i.color);
   if (i.kind === "lamp") {
     const shadeMesh = new T.Mesh(

@@ -153,6 +153,7 @@ export function Options({
                 () => show("atmosphere"),
                 room.weather ?? "Clear",
               )}
+              {row("grid", "Games & collections", () => show("games"))}
               {sit && row("books", "Reading chair", sit)}
               {row("camera", "Screenshot", photo, low ? "HD" : "4K")}
             </div>

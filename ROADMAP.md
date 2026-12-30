@@ -1,25 +1,19 @@
 # Books & Paws roadmap
 
-## Ideas for the next update
+## Next ideas
 
-These are proposals for the next planning round. Let players mix and match activities in any room, from the original reading room to Man Cave.
+- [ ] Add a shelf of saved collectible finishes with custom names, collection notes and close-up lighting controls.
+- [ ] Add more maze maps, a falling-star catcher and a block puzzle with illustrated game previews.
+- [ ] Give Postcards interlocking jigsaw shapes, room scenes and a choice of difficulty. The current game uses square picture tiles.
+- [ ] Add more tabletop boards, colorblind-friendly paint recipes and optional hints. Keep all activities available in every room.
+- [ ] Let pets wander over to the table and react in the room as well as celebrating on the game screen.
 
-### Interactive 3D weapon case
+## 2.2.0 · Interactive rooms
 
-- [ ] Give the weapons wall the same browsing controls as a bookcase. Tap to center the case, add individual 3D collectibles such as swords, knives and antique firearms, then drag them between display slots.
-- [ ] Tap a piece to lift it out, rotate it, zoom in and see its name and collection notes. Return it to the same slot or put it in storage without losing it.
-- [ ] Preserve each case’s arrangement across room switches, reloads and backups. Keep existing wall displays intact when upgrading.
-
-### Arcade game collection
-
-- [ ] Let either cabinet open a menu of short games with illustrated previews. Keep the existing matching game and add a maze, a game where you catch falling stars and a block puzzle.
-- [ ] Let players choose a favorite game for each cabinet’s screen, save personal bests locally and switch games without leaving the arcade.
-
-### Tabletop puzzle collection
-
-- [ ] Let players set a puzzle box on a table or desk, tap it for a close view and swap games. Leave a puzzle halfway through and come back to the same board.
-- [ ] **Color mixing** — Add drops of paint to a palette to match a target swatch. Let players undo a drop, clear the palette and see how close the mix is.
-- [ ] **Connect the colors** — Drag paths through a grid to join matching pairs of colored dots without crossing another path. Allow players to redraw a line with one finger. Use matching symbols so color is optional.
+- [x] Set a game box on the reading table. Save progress separately for Star trails, Paint studio, Postcards and Gem sort.
+- [x] Replace wall silhouettes with six 3D collectible designs. Rotate, magnify, recolor, store and swap pieces. Unlock two through reading and listening.
+- [x] Play Pairs, Star snake, Brick burst and Moon maze on either cabinet. Remember a favorite per cabinet, save personal bests and unlock finishes.
+- [x] Open activities from More or directly from the room. Keep old layouts intact and include games in backups.
 
 ## 2.1.1 · Room editor
 

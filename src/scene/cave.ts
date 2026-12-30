@@ -1,3 +1,4 @@
+import { mount, initialRack, type Rack } from "./relics";
 import { AdditiveBlending } from "three";
 import { type Shapes, shade, rng, landscape, texture } from "./shapes";
 const iron = "#28263a",
@@ -152,7 +153,8 @@ export function stoneWalls(
   haze("#6993fe", -2.36, 0.018, 0.42, 3.3, 4.29, 0.33);
 }
 
-export function armory({ box, ball, panel, haze }: Shapes, c: string) {
+export function armory(b: Shapes, c: string, rack: Rack = initialRack) {
+  const { box, ball, haze } = b;
   box(iron, 0, 1.06, -0.038, 3.34, 2.12, 0.15, 0.06);
   for (let j = 0; j < 13; j++)
     box(
@@ -171,132 +173,14 @@ export function armory({ box, ball, panel, haze }: Shapes, c: string) {
     for (const y of [0.103, 1.06, 2.017])
       ball(brass, sign * 1.575, y, 0.113, 0.044, 0.044, 0.023);
   }
-  // Cut silhouettes on a felt backing keep the museum pieces readable from the room view.
-  const map = texture(1024, 576, (g) => {
-    const wash = g.createLinearGradient(0, 0, 0, 576);
-    wash.addColorStop(0, "#ffbb5f89");
-    wash.addColorStop(0.42, "#ff984b12");
-    wash.addColorStop(1, "#160e211e");
-    g.fillStyle = wash;
-    g.fillRect(0, 0, 1024, 576);
-    const cut = (color: string, ...points: number[]) => {
-      g.beginPath();
-      for (let k = 0; k < points.length; k += 2)
-        g.lineTo(points[k], points[k + 1]);
-      g.closePath();
-      g.fillStyle = color;
-      g.fill();
-    };
-    g.shadowBlur = 10;
-    g.shadowOffsetY = 8;
-    g.shadowColor = "#100915ed";
-    // Decorative long gun, silver dagger pair and a fantasy short sword.
-    cut(
-      "#1c192a",
-      64,
-      117,
-      206,
-      101,
-      274,
-      79,
-      928,
-      78,
-      928,
-      107,
-      715,
-      109,
-      681,
-      136,
-      427,
-      144,
-      350,
-      134,
-      265,
-      145,
-      87,
-      221,
-      63,
-      218,
-    );
-    cut(
-      "#cb7541",
-      71,
-      126,
-      212,
-      112,
-      265,
-      94,
-      335,
-      93,
-      314,
-      125,
-      243,
-      142,
-      81,
-      207,
-    );
-    cut("#da9155", 439, 106, 718, 106, 682, 134, 450, 134);
-    cut(steel, 302, 83, 930, 77, 930, 92, 429, 98, 416, 128, 317, 127);
-    cut(brass, 60, 118, 78, 117, 94, 216, 69, 224);
-    g.strokeStyle = rivet;
-    g.lineWidth = 7;
-    g.beginPath();
-    g.ellipse(371, 143, 34, 23, 0, 0, 7);
-    g.stroke();
-    for (const flip of [false, true]) {
-      g.save();
-      if (flip) {
-        g.translate(1024, 0);
-        g.scale(-1, 1);
-      }
-      cut(iron, 98, 274, 233, 274, 233, 314, 98, 314);
-      cut(steel, 244, 276, 473, 276, 391, 322, 244, 322);
-      cut("#f9f7ef", 245, 300, 409, 300, 473, 276, 392, 323, 245, 323);
-      g.fillStyle = brass;
-      g.fillRect(219, 247, 25, 92);
-      g.fillRect(91, 268, 20, 53);
-      for (let j = 0; j < 3; j++) g.fillRect(131 + j * 26, 281, 7, 25);
-      g.restore();
+  rack.forEach((piece, index) => {
+    const y = 1.6 - 0.54 * index;
+    for (const side of [-1, 1]) {
+      box(iron, side * 0.61, y, 0.1, 0.086, 0.26, 0.08, 0.012);
+      box(brass, side * 0.61, y - 0.072, 0.144, 0.086, 0.036, 0.119, 0.007);
     }
-    cut(steel, 347, 407, 858, 415, 965, 450, 858, 484, 347, 492);
-    cut("#778fa6", 344, 451, 965, 450, 858, 484, 344, 492);
-    cut(
-      "#ffe29d",
-      75,
-      451,
-      109,
-      420,
-      145,
-      435,
-      318,
-      435,
-      318,
-      466,
-      145,
-      466,
-      109,
-      482,
-    );
-    cut(
-      brass,
-      268,
-      370,
-      340,
-      385,
-      366,
-      443,
-      340,
-      519,
-      268,
-      535,
-      302,
-      493,
-      302,
-      410,
-    );
-    cut("#66efda", 299, 451, 328, 423, 358, 451, 328, 478);
+    if (piece) mount(b, piece, y, 0.156);
   });
-  panel(map, 0, 1.06, 0.114, 3.01, 1.73);
   box("#ffcf7e", 0, 1.97, 0.124, 2.91, 0.037, 0.062);
   haze("#ffa63d", 0, 1.92, 0.17, 3.32, 0.51, 0.46, true);
 }
@@ -346,9 +230,16 @@ export function club({ box, tube, ball, line }: Shapes, c: string) {
 }
 
 export const cabinet =
-  (nova: boolean) =>
+  (nova: boolean, game?: number) =>
   ({ box, ball, tube, panel, haze }: Shapes, c: string) => {
-    const neon = nova ? "#ff699e" : "#54f6de",
+    const neon =
+        c === "#eb8e27"
+          ? "#fff183"
+          : c === "#6246c0"
+            ? "#a3ff96"
+            : nova
+              ? "#ff699e"
+              : "#54f6de",
       accent = nova ? "#ffbc43" : "#73aaff";
     box(iron, 0, 0.061, 0, 1.083, 0.122, 1.048, 0.034);
     box(c, 0, 0.584, 0, 1.066, 1.034, 0.976, 0.039);
@@ -451,7 +342,11 @@ export const cabinet =
       g.fillStyle = "#fffad1";
       g.font = "bold 40px monospace";
       g.textAlign = "center";
-      g.fillText("PLAY", 160, 236);
+      g.fillText(
+        game === undefined ? "PLAY" : ["PAIRS", "SNAKE", "BRICK", "MAZE"][game],
+        160,
+        236,
+      );
       g.fillStyle = "#11132e44";
       for (let y = 0; y < 272; y += 6) g.fillRect(0, y, 320, 2);
     });

@@ -90,6 +90,18 @@ const item = z.object({
   model: str.optional(),
   modelTitle: str.optional(),
   modelCategory: str.optional(),
+  favoriteGame: z.number().int().min(0).max(3).optional(),
+  rack: z
+    .array(
+      z
+        .object({
+          design: z.number().int().min(0).max(5),
+          finish: z.number().int().min(0).max(3),
+        })
+        .nullable(),
+    )
+    .length(3)
+    .optional(),
 });
 export type Item = z.infer<typeof item>;
 const room = z.object({
@@ -144,6 +156,17 @@ const mark = z.object({
 });
 export type Mark = z.infer<typeof mark>;
 const library = z.object({
+  puzzleMode: z.record(z.string(), z.number().int().min(0).max(3)).optional(),
+  puzzles: z
+    .record(
+      z.string(),
+      z.object({
+        level: z.number().int().min(0).max(9999999),
+        board: z.array(z.array(z.number().int().min(0).max(24)).max(25)).max(6),
+      }),
+    )
+    .optional(),
+  scores: z.record(z.string(), z.number().int().nonnegative()).optional(),
   activity: z
     .array(
       z.object({
