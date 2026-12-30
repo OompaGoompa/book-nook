@@ -51,3 +51,27 @@ test("chair opens on tap, looks around, invites a pet and restores the room", as
   await expect(p.getByRole("heading", { name: "Armchair" })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("compact chair keeps the companion and timer accessible after resize", async ({
+  page: p,
+}) => {
+  const tap = (name: string) =>
+    p.getByRole("button", { name, exact: true }).first().tap();
+  await p.setViewportSize({ width: 320, height: 568 });
+  await p.goto("/");
+  await tap("More");
+  await tap("Reading chair");
+  await expect(p.getByLabel("Choose companion")).toBeVisible();
+  await p.waitForTimeout(1500);
+  await p.screenshot({ path: "test-results/compact-chair.png" });
+  await p.touchscreen.tap(160, 343);
+  await expect(p.getByRole("status")).toContainText("snuggled closer");
+  await tap("Start reading timer");
+  await p.setViewportSize({ width: 667, height: 375 });
+  await tap("Recenter chair");
+  await p.waitForTimeout(1200);
+  await p.screenshot({ path: "test-results/wide-chair.png" });
+  await tap("Pause reading timer");
+  await tap("Leave chair");
+  await expect(p.locator("nav")).toBeVisible();
+});

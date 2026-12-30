@@ -144,9 +144,16 @@ export function Chair({
         : undefined,
     [seat.reaction, pet],
   );
+  const aspect = size.width / size.height;
+  const fov = T.MathUtils.clamp(88 / Math.sqrt(aspect * 1.95), 54, 94);
+  // Keep the pet above the timer and tray at neutral gaze. In landscape the
+  // controls share a line. Account for the narrower vertical field of view too.
+  const controls = size.height <= 530 ? 108 : 180;
+  const clearance = T.MathUtils.clamp(0.5 - controls / size.height, 0.16, 0.29);
+  const lens = Math.tan(T.MathUtils.degToRad(fov / 2)) / 1.05;
+  const lapDrop = 0.555 * lens * (clearance / 0.29);
+  const petSize = 0.47 * lens * Math.min(1, 0.6 + clearance * 1.5);
   useFrame(({ gl, scene }, dt) => {
-    const aspect = size.width / size.height;
-    const fov = T.MathUtils.clamp(88 / Math.sqrt(aspect * 1.95), 54, 94);
     eye.position.set(x, h, z);
     eye.aspect = aspect;
     eye.fov = fov;
@@ -173,14 +180,14 @@ export function Chair({
     <>
       <primitive object={walls} />
       <group position={[x, h, z]} rotation-y={facing}>
-        <group position={[0, -0.555, -0.876]} scale={0.78}>
+        <group position={[0, -lapDrop, -0.876]} scale={0.78}>
           {friend && (
             <primitive object={lap} position-z={0.28} scale-z={1.42} />
           )}
           {friend && pet && (
             <group ref={body} rotation-x={-0.22}>
               <group
-                scale={0.47}
+                scale={petSize}
                 position={[0.04, 0.012, 0.005]}
                 rotation-y={0.12}
               >
