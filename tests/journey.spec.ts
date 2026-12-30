@@ -32,6 +32,10 @@ test("Journey saves automatic reading history and unlocks room rewards", async (
     ),
   ).toBe(true);
   await shot("journey");
+  const viewport = (await p.locator(".journey").boundingBox())!;
+  expect(viewport.y + viewport.height).toBeLessThan(
+    (await dock.boundingBox())!.y,
+  );
   await tap("Set daily goal");
   await p.getByLabel("Minutes per day").fill("20");
   await tap("Save goal");
@@ -82,6 +86,8 @@ test("Journey saves automatic reading history and unlocks room rewards", async (
       .evaluate((el) => el.scrollWidth <= el.clientWidth),
   ).toBe(true);
   await p.setViewportSize({ width: 390, height: 844 });
+  await p.locator(".j-rewards").scrollIntoViewIfNeeded();
+  await shot("milestones");
   await tap("Edit room");
   await tap("Moon lantern");
   await expect(p.getByRole("heading", { name: "Moon lantern" })).toBeVisible();

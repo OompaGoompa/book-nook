@@ -16,7 +16,7 @@ React renders the navigation, editor and dialogs. Tailwind utilities and src/sty
 
 **Close-ups.** [Books.tsx](../src/scene/Books.tsx) batches an entire shelf into one indexed mesh. The lifted book temporarily has degenerate triangles. Restoring the indices reuses the same atlas and hit-test offsets. A second pass prioritizes visible faces near the center of the screen with up to 4.1 million extra texels per case. It uploads at most two new faces per frame and disposes the previous textures as the user pans away.
 
-**Reading chair.** [Chair.tsx](../src/scene/Chair.tsx) takes over rendering with a perspective camera while seated. [ChairView.tsx](../src/ui/ChairView.tsx) handles gestures, the book tray and session timer. Only completed minutes, goals and earned hearts persist. The chair camera does not change the saved room. The optional fields in schema 2 leave earlier libraries valid.
+**Reading chair.** [Chair.tsx](../src/scene/Chair.tsx) takes over rendering with a perspective camera while seated. [ChairView.tsx](../src/ui/ChairView.tsx) handles gestures and the book tray. Reading and listening sessions are automatic. The chair camera does not change the saved room. The optional fields in schema 2 leave earlier libraries valid.
 
 **Shelf storage.** In version 2, an order entry can carry an optional `stored` bookcase ID. Automatic placement skips these entries. The optional `skip` list prevents overflow and automatic placements from filling a cleared case. Explicitly moving a book creates a fresh placement. Book records and other rooms are untouched.
 
@@ -64,7 +64,7 @@ Add a string key to filterKeys in src/model.ts. Choose a neutral empty value and
 
 ## Journey
 
-`src/tracking.ts` coordinates the paper timer, reader activity, web audio and native receipts. `src/sessions.ts` splits elapsed seconds at local midnight and aggregates by title and date. The version 2 library keeps optional activity rows and a receipt ID alongside legacy unassigned minute totals. Old libraries need no destructive rewrite. The UI derives all periods, goals and rewards from the same rows.
+`src/tracking.ts` coordinates reader activity, web audio and native receipts. Both the client session gate and native Time.h hold the first 20 active seconds in memory. They release the interval once on qualification and discard shorter previews. `src/sessions.ts` splits elapsed seconds at local midnight and aggregates by title and date. The version 2 library keeps optional activity rows and a receipt ID alongside legacy unassigned minute totals. Old libraries need no destructive rewrite. The UI derives all periods, goals and rewards from the same rows.
 
 On iPhone, `ios/Time.h` samples real AVPlayer movement and PDF activity, sealing pending time under an ID until the web client confirms that its library save completed. A retry with the same ID is safe. The receipt queue is device-local. Backups include credited activity.
 
@@ -73,6 +73,10 @@ On iPhone, `ios/Time.h` samples real AVPlayer movement and PDF activity, sealing
 **Import.** [ImportFiles.tsx](../src/media/ImportFiles.tsx) accepts one reading copy plus any number of audio tracks for one book. [files.ts](../src/media/files.ts) keeps a small reference per attachment in the version 2 record. Older books can omit these fields. The browser stores Blob objects separately in IndexedDB. On iOS, the native picker requests copies and assigns random keys. Only keys registered locally can be resolved by the native host. Never accept a path from a backup.
 
 **Reader.** [epub.ts](../src/media/epub.ts) requests ZIP ranges on demand and reconstructs a restricted set of text and image elements. It ignores scripts, remote URLs, embedded styles and publisher code. The 16 MiB limit is per decompressed entry. [Reader.tsx](../src/media/Reader.tsx) paginates one section at a time and remembers the section and relative page on the device. The web PDF reader uses a PDF.js range transport and renders one page per canvas. The iPhone app uses PDFKit.
+
+**Placement.** Both 3D dragging and the SVG floor plan use `align` in `src/placement.ts`. Snap candidates use rotated bounds and are validated by the same collision checks as manual moves. The floor plan keeps a local draft until confirmation, so all intermediate moves form one history entry.
+
+**Reader.** The EPUB reader stores the paper index, font and line spacing with the attachment position. The typography is part of the pagination cache key. The turning sheet is inert and is removed after the gesture settles. Native PDFKit retains its own layout.
 
 **Audio.** [Player.tsx](../src/media/Player.tsx) stays mounted when minimized or hidden. [audio.ts](../src/media/audio.ts) controls a single web audio element or sends native requests through the host bridge. [Media.h](../ios/Media.h) owns the iPhone file picker, PDF view, audio queue, audio session, system commands, timer and checkpoints. AVPlayer resolves local tracks asynchronously and reports readiness through the existing status bridge. Only Play requests an audio session and remote commands. Track replacement detaches item observers and cancels the old timer. A suspended web view does not drive native playback. The compact JSON export contains metadata, references and the journal. The full ZIP also stores media and current positions. [backup.ts](../src/media/backup.ts) uses uncompressed ZIP entries, checks signatures and sizes and stages copies under fresh file keys. The native bridge writes bounded chunks and exposes the completed ZIP through the share sheet. Failed restores discard staged copies. The previous library is replaced only after the new files and positions are ready.
 

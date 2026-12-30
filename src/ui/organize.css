@@ -1,3 +1,41 @@
+/* Keep scrollable content above the floating dock and player. */
+main:has(.dock) {
+  --reserved: calc(var(--edge) + 84px);
+}
+main:has(.dock):has(.bp-mini, .bp-peek) {
+  --reserved: calc(var(--edge) + 154px);
+}
+main:has(.dock) .stage:has(.journey) {
+  background: #f8f3e9;
+}
+.dark main:has(.dock) .stage:has(.journey) {
+  background: #14211f;
+}
+main:has(.dock) .stage.browsing::after {
+  display: none;
+}
+main:has(.dock) .stage :is(.journey, .library) {
+  bottom: var(--reserved);
+  scroll-padding-bottom: 10px;
+}
+main:has(.dock) .stage :is(.j-wrap, .library) {
+  padding-bottom: 18px;
+}
+main:has(.browsing, .journey) .bp-mini {
+  top: auto;
+  bottom: calc(var(--edge) + 86px);
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  main:has(.dock):has(.bp-mini, .bp-peek) {
+    --reserved: calc(var(--edge) + 138px);
+  }
+  main:has(.browsing, .journey) :is(.bp-mini, .bp-peek) {
+    bottom: calc(var(--edge) + 70px);
+  }
+  main:has(.dock) .stage.browsing .library {
+    top: 145px;
+  }
+}
 /* Sheets scroll on one axis. Leave gestures on the reader, puzzles and
    room canvas alone. */
 :is(

@@ -1,5 +1,7 @@
 # Asset inventory
 
+The Firecap lamp, Pocket planetarium, Reader’s cup and Cloud pine are original MIT models in `src/scene/models.ts`. Their WebP previews were rendered locally with `scripts-catalog.mjs`. The floor-plan drawing, page shading and reward swatches are generated with SVG and CSS. Their source and the accompanying in-app screenshots are MIT licensed.
+
 The collector slipcases, four cloth finishes, foil title plaques and volume numbering in `src/scene/Slipcases.tsx` and `src/boxes.ts` are generated in code under the project MIT license. The labels use system fonts.
 
 The Man Cave stonework, banners, display frames, leather chair, arcade cabinets, screen art and room screenshot are generated from original code in `src/scene/cave.ts` and the room renderer under MIT. The arcade uses text symbols from system fonts.

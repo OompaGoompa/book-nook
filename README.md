@@ -24,7 +24,7 @@ In **Pets**, choose **Find a playmate** to put a second pet on the floor. Pick a
 
 Tap a chair to sit facing the bookshelf. Drag to look around, pinch to zoom, or tap **Recenter chair** to return to the shelf. **Read alone** clears the lap blanket and pet.
 
-<img src="docs/screenshots/chair.png" width="225" alt="Reading with Maple in a sunlit room"> <img src="docs/screenshots/cave-chair.png" width="225" alt="The view from the leather chair in the Man Cave"> <img src="docs/screenshots/rewards.png" width="225" alt="Room rewards and daily challenge">
+<img src="docs/screenshots/chair.png" width="225" alt="Reading with Maple in a sunlit room"> <img src="docs/screenshots/cave-chair.png" width="225" alt="The view from the leather chair in the Man Cave"> <img src="docs/screenshots/rewards.png" width="225" alt="Room rewards and reading achievements">
 
 - Try **Pets → Cozy time** or place a bed, yarn ball or treat bowl under **Edit → Objects → Pet care**. Tap the item in the room. Pets need floor space and motion enabled to visit.
 - Open a book and tap **Display on table**. Tap the cover to reopen it. Choose **Storm** under **More → Atmosphere**. Tap a TV to change the scene or power it down.
@@ -67,16 +67,25 @@ Tap an armchair or sofa, or open **••• → Reading chair**. Drag to look a
 
 Open **Atmosphere** for new window scenery, or tap your pet’s name during a visit to pick a personality.
 
+### Make it yours
+
+- Open **Edit → Select in room** to choose an object even when it is hidden behind another. **Move → Floor plan** shows the room from above. Tap a clear space or drag the piece, turn it and choose **Place here**. The placement counts as one undo step. A red outline indicates a collision. Turn Snap on for center and edge guides. Switch it off for fine nudges.
+- Tap **Aa** in an EPUB for six paper shades, three typefaces and three line spacings. Drag a page and pull back to cancel. A quick flick or either footer arrow turns a page. Each book remembers its settings, including in media ZIP backups. Native iPhone PDFs use PDFKit’s fixed pages.
+- The sleep picker becomes available when the recording is ready. Choose a duration to stop at the displayed time, including across track changes. Choose Off to cancel.
+- Look in **Journey** for six reading milestones from 15 minutes to 10 hours. **More → Room rewards** tracks 12 achievements and 13 coin rewards, including eight new room themes.
+
+<img src="docs/screenshots/plan.png" alt="Top-down furniture placement" width="225"> <img src="docs/screenshots/paper.png" alt="Paper, type and spacing options" width="225"> <img src="docs/screenshots/milestones.png" alt="Reading collectibles and progress" width="225">
+
 ### Track reading and listening
 
 **Journey** shows your daily goal, streak, calendar and totals by book. Pick a day, compare periods or open the year recap. Earlier chair sessions keep their original totals. They have no book attribution.
 
 - Open an EPUB or PDF to start. Hiding the reader stops credit. After three minutes without interaction, turn a page or interact to resume.
 - Press Play to log listening. Pauses and skipped audio earn no time. A minute at double speed counts as one minute. On iPhone the native player records playback while the web view sleeps and syncs when you return.
-- Tap **Start** in Journey for a paper book. Choose a title or leave it unassigned. The timer counts visible time. Reading or playing a file takes over from the paper timer.
+- Tracking starts automatically after 20 seconds of active reading or listening. Short previews are discarded. When you reach the threshold your first 20 seconds count too. Existing manual-session history stays in your library.
 - Earn a pet heart every five minutes with a companion. Find **Moon lantern** under Lighting after 15 total minutes and **Golden hourglass** under Decor after 60.
 
-<img src="docs/screenshots/journey.png" alt="A sleeping cat above the daily goal, saved paper session and per-book reading history" width="225">
+<img src="docs/screenshots/journey.png" alt="A sleeping cat above the daily goal, automatic sessions and per-book reading history" width="225">
 
 <img src="docs/screenshots/bindings.png" alt="A close view of foil bands and titles on the shelf" width="225">
 

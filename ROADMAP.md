@@ -1,6 +1,16 @@
 # Books & Paws roadmap
 
+## 2.9.0 · Reading and room polish
+
+- [x] Make sleep independent of track changes. Remove the manual timer and ignore reading and listening previews shorter than 20 seconds.
+- [x] Add a floor plan, alignment guides and collision feedback. Separate close and page navigation controls. Give arcade displays opaque surfaces.
+- [x] Add paper choices, typography, swipe previews, eight more reward themes, four new reading collectibles and nine more achievements.
+
 ## Next ideas
+
+- [ ] Test sleep across lock, phone calls, headphone changes and automatic track transitions on a signed iPhone.
+- [ ] Offer paper tint for fixed-page PDFs in the native iPhone reader.
+- [ ] Add names, zoom and multi-selection to the floor plan.
 
 - [ ] Add framed photos and custom wallpaper, seasonal scenery and a preview before applying a room theme.
 - [ ] Prototype an open book in the seated view with readable pages and gesture controls.

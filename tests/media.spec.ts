@@ -154,6 +154,30 @@ test("PDF pages persist in the room and reader", async ({ page: p }) => {
   await p.locator(".bp-continue").tap();
   await expect(label).toHaveText("Page 2 of 2");
 });
+test("EPUB omits previews and counts qualified reading", async ({
+  page: p,
+}) => {
+  await p.clock.install();
+  const picker = await start(p);
+  await picker.setInputFiles(await sample());
+  const read = async (ms: number) => {
+    await button(p, "Read EPUB").tap();
+    await expect(p.locator(".bp-prose h1")).toContainText("The night garden");
+    await p.clock.fastForward(ms);
+    await button(p, "Close reader").tap();
+    await button(p, "Close").tap();
+    await button(p, "Journey").tap();
+    return Number(
+      await p.getByLabel("Tracked time").getAttribute("data-seconds"),
+    );
+  };
+  expect(await read(5000)).toBe(0);
+  await button(p, "Books").tap();
+  await p.locator(".library .book").first().click();
+  const time = await read(21000);
+  expect(time).toBeGreaterThanOrEqual(21);
+  expect(time).toBeLessThan(30);
+});
 test("Journey stops idle EPUB time and celebrates a completed book", async ({
   page: p,
 }) => {

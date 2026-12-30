@@ -374,8 +374,39 @@ main:has(.bp-mini) .j-wrap {
   margin-top: 12px;
   font-weight: 600;
 }
-.j-rewards > div > svg {
-  color: #c08235;
+.j-rewards .milestone {
+  flex: none;
+  object-fit: contain;
+}
+.j-rewards > div > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.j-rewards progress,
+.reward-box progress {
+  appearance: none;
+  display: block;
+  background: #8d734825;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 6px;
+  height: 6px;
+}
+.j-rewards progress::-webkit-progress-bar,
+.reward-box progress::-webkit-progress-bar {
+  background: transparent;
+}
+.j-rewards progress::-webkit-progress-value,
+.reward-box progress::-webkit-progress-value {
+  background: linear-gradient(to right, #b8733e, #e1b052);
+  border-radius: 8px;
+}
+.j-rewards button {
+  flex: none;
+  font-size: 13px;
 }
 .j-rewards button {
   margin-left: auto;

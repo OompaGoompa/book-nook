@@ -50,6 +50,15 @@
   flex: none;
   max-width: 36%;
 }
+.reward-box .gift button:disabled {
+  opacity: 1;
+  background: #9874431e;
+  color: inherit;
+}
+.reward-box .vault button:disabled {
+  opacity: 1;
+  background: #e5ca92;
+}
 .reward-box .gift span {
   text-shadow: 0 1px 4px #2e2924;
 }

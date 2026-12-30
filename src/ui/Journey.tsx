@@ -11,6 +11,7 @@ import {
   totals,
   type Activity,
 } from "../sessions";
+import previews from "./preview-images.json";
 import { registry } from "../scene/models";
 import { finishTime } from "../tracking";
 import { resume } from "../media/files";
@@ -459,18 +460,24 @@ export function Journey({
               }}
             />
             <div className="j-card j-rewards">
-              <h2>Reading companions</h2>
+              <h2>Reading rewards</h2>
               <p>
                 Every five minutes earns a heart for your chair companion or
                 closest pet. Choose Read alone in the chair to take a break from
                 rewards.
               </p>
-              {Object.values(registry)
-                .filter((o) => o.minutes)
-                .sort((a, b) => a.minutes! - b.minutes!)
-                .map(({ minutes: n, title: name }) => (
+              {Object.entries(registry)
+                .filter(([, o]) => o.minutes)
+                .sort(([, a], [, b]) => a.minutes! - b.minutes!)
+                .map(([kind, { minutes: n, title: name }]) => (
                   <div key={n}>
-                    <Icon name={n === 15 ? "moon" : "spark"} />
+                    <img
+                      className="milestone"
+                      width="50"
+                      height="40"
+                      alt=""
+                      src={(previews as Record<string, string>)[kind]}
+                    />
                     <span>
                       {name}
                       <small>
@@ -478,6 +485,13 @@ export function Journey({
                           ? "Unlocked in Edit → Objects"
                           : duration(Number(n) * 60 - time) + " to unlock"}
                       </small>
+                      {time < Number(n) * 60 && (
+                        <progress
+                          aria-label={name + " progress"}
+                          value={time}
+                          max={Number(n) * 60}
+                        />
+                      )}
                     </span>
                     {time >= Number(n) * 60 && (
                       <button className="j-pill" onClick={decorate}>

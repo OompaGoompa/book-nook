@@ -4,12 +4,17 @@ on:
     branches: [main]
     paths: ["ios/*.m", "ios/*.h", "ios/*.sh", "ios/smoke-audio.js", "ios/web.mjs", "src/media/**", "src/main.tsx", ".github/workflows/iphone.yml"]
   workflow_dispatch:
+    inputs:
+      intel:
+        type: boolean
+        description: Test an Intel simulator as a compatibility check
+        default: false
 permissions:
   contents: read
 jobs:
   launch:
-    # Device target stays arm64. An Intel simulator also exercises the bridge on x86_64.
-    runs-on: macos-15-intel
+    # Match the device CPU by default. Manual runs may also check the x86_64 bridge.
+    runs-on: ${{ inputs.intel && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6

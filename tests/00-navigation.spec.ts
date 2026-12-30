@@ -34,6 +34,9 @@ test("phone dock keeps room uncluttered and provides sheets for tools", async ({
   await tap("Close");
   await tap("Books");
   await shot("newbooks");
+  const dock = (await p.locator("nav.dock").boundingBox())!,
+    library = (await p.locator(".library").boundingBox())!;
+  expect(library.y + library.height).toBeLessThan(dock.y);
   await p.getByRole("searchbox").fill("Secret Garden");
   await tap("Room");
   await expect(btn("Clear filters")).toBeVisible();
