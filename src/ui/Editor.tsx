@@ -135,8 +135,10 @@ export function Editor({
   }
   function sort(key: string) {
     if (!i || !key) return;
-    const slots = arrange(r, books);
-    const list = r.order.filter((p) => slots.get(p.id)?.shelf.id === i.id);
+    const slots = arrange(r, books, data?.collections);
+    const list = r.order.filter(
+      (p) => !slots.get(p.id)?.box && slots.get(p.id)?.shelf.id === i.id,
+    );
     function value(b: Book) {
       return key === "Rating"
         ? String(5 - b.rating)
@@ -155,7 +157,7 @@ export function Editor({
     edit({
       ...r,
       order: r.order.map((p) =>
-        slots.get(p.id)?.shelf.id === i.id
+        !slots.get(p.id)?.box && slots.get(p.id)?.shelf.id === i.id
           ? { ...list[j++], shelf: "", row: -1 }
           : p,
       ),

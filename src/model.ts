@@ -110,7 +110,16 @@ const item = z.object({
     .optional(),
 });
 export type Item = z.infer<typeof item>;
+export const finishes = ["Forest", "Bordeaux", "Midnight", "Honey"] as const;
+const slipcase = z.object({
+  id: str.min(1),
+  finish: z.enum(finishes),
+  shelf: str,
+  row: z.number().int(),
+});
+export type Slipcase = z.infer<typeof slipcase>;
 const room = z.object({
+  boxes: slipcase.array().optional(),
   id: str,
   name: str,
   wall: str,
@@ -255,6 +264,11 @@ export function migrate(raw: unknown): Library {
   if (!ids(data.rooms).has(data.active)) throw Error("Room missing");
   for (const room of data.rooms) {
     ids(room.items);
+    ids(room.boxes ?? []);
+    if (
+      room.boxes?.some((box) => !data.collections?.some((g) => g.id === box.id))
+    )
+      throw Error("Unknown boxed collection");
     if (
       room.items.some(
         (o) =>

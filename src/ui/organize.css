@@ -1,0 +1,256 @@
+/* Sheets scroll on one axis. Leave gestures on the reader, puzzles and
+   room canvas alone. */
+:is(
+  dialog:not(.bp-reader),
+  .detail.card,
+  .editor.card,
+  .editor-body,
+  .library,
+  .journey
+) {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  scrollbar-width: none;
+}
+:is(
+  .detail.card,
+  .library,
+  .journey,
+  dialog:not(.bp-reader):not(:has(canvas, [class*="game"], [class*="puzzle"]))
+) {
+  touch-action: pan-y pinch-zoom;
+}
+:is(dialog, .detail, .editor, .library, .journey)::-webkit-scrollbar,
+:is(dialog, .detail, .editor, .library, .journey) *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+:is(dialog, .detail, .editor, .library, .journey) * {
+  scrollbar-width: none;
+}
+.detail.card {
+  overflow-y: auto;
+}
+.detail.card
+  :is(
+    .bp-attach,
+    .bp-attach span,
+    .bp-files,
+    .fields,
+    .row,
+    header,
+    h2,
+    select,
+    button,
+    .bp-progress
+  ),
+dialog:not(.bp-reader) :is(article, fieldset, select, .sheet-head, h2) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.detail.card .bp-attach small {
+  white-space: normal;
+  display: block;
+}
+.detail.card :is(.bp-attach, .bp-files button) svg {
+  flex-shrink: 0;
+}
+.detail.card .fields select {
+  width: 100%;
+  font-size: 16px;
+}
+.detail.card:has(.book-turn) .book-turn {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 100%;
+  margin: 0 0 6px;
+  padding: 0 4px;
+}
+.detail.card:has(.book-turn) .book-turn span {
+  display: inline;
+  font-size: 14px;
+}
+.detail.card:has(.book-turn) :is(header, header + p) {
+  padding-right: 0;
+}
+.detail.card header button {
+  position: static;
+  flex: none;
+  min-width: 44px;
+}
+.detail.card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.detail.card h2 {
+  text-align: left;
+}
+.editor .item-groups {
+  flex-wrap: wrap;
+  overflow: visible;
+  mask-image: none;
+  padding: 0;
+}
+.editor .item-tools {
+  align-items: flex-start;
+}
+.editor .item-groups button {
+  min-height: 38px;
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.organize-book {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0;
+  width: 100%;
+}
+.organize-book .group-entry,
+.organize-book .move-trigger {
+  background: #8b957122;
+  border-radius: 15px;
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.organize-book .group-entry {
+  flex: 1;
+}
+.organize-book .move-trigger {
+  flex: none;
+}
+.move-sheet strong {
+  display: block;
+  font: bold 20px Georgia;
+  overflow-wrap: anywhere;
+}
+.move-sheet p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 8px 0 15px;
+}
+.move-sheet select,
+.sets select {
+  margin: 6px 0 14px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.row-picker {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 15px;
+}
+.row-picker button {
+  min-width: 0;
+  width: 100%;
+  min-height: 49px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  background: #8b95711f;
+  font-size: 14px;
+  border: 2px solid transparent;
+  padding: 6px 12px;
+  border-radius: 14px;
+}
+.row-picker button[aria-pressed="true"] {
+  border-color: #be713f;
+  background: #db8a4724;
+}
+.row-picker span {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  overflow: hidden;
+  gap: 2px;
+  padding: 0 3px;
+  border-bottom: 3px solid #a7794d;
+  height: 27px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.row-picker i {
+  width: 8px;
+  min-width: 3px;
+  height: 21px;
+  border-radius: 2px 2px 0 0;
+  box-shadow: inset 1px 0 #fff4;
+}
+.row-picker i:nth-child(3n) {
+  height: 17px;
+}
+.row-picker i:nth-child(4n) {
+  height: 23px;
+}
+.move-sheet,
+.box-settings {
+  padding-bottom: max(8px, var(--safe-b));
+}
+.box-settings {
+  background: #94846b17;
+  border-radius: 15px;
+  padding: 6px 13px;
+  overflow-wrap: anywhere;
+}
+.box-settings label {
+  text-transform: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  margin: 1px 0;
+}
+.box-settings input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+}
+.box-finishes {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.box-finishes button {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+}
+.box-finishes button span {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #96896d50;
+}
+.box-finishes button[aria-pressed="true"] span {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.box-finishes small {
+  margin-left: auto;
+}
+.set-links .box-link {
+  white-space: nowrap;
+  flex: none;
+  font-weight: 650;
+  padding: 6px 9px;
+}
+.set-links button:first-child {
+  margin-right: auto;
+}
+@media (max-width: 390px) {
+  .organize-book .group-entry svg:last-child {
+    display: none;
+  }
+}

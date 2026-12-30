@@ -312,7 +312,10 @@ function Inside(props: SceneProps) {
     const item = display!.item;
     const z = fit * T.MathUtils.clamp(factor, 1, shelfZoomLimit);
     const dx = Math.max(0, ((item.width + 0.22) * z - size.width + 22) / 2);
-    const dy = Math.max(0, ((item.height + 0.04) * z - size.height + 188) / 2);
+    const dy = Math.max(
+      0,
+      ((item.height + 0.04) * z - size.height + (compact ? 266 : 188)) / 2,
+    );
     pan.current.clamp(new T.Vector2(-dx, -dy), new T.Vector2(dx, dy));
     const aim = new T.Vector3(
       pan.current.x / z,
@@ -371,12 +374,20 @@ function Inside(props: SceneProps) {
       const found =
         mode?.focus && display.list.find((s) => s.book.id === mode.focus);
       if (found && !mode?.covers) {
-        const z = fit * 2.65;
+        const span = found.box;
+        const factor = span
+          ? T.MathUtils.clamp(
+              (size.width - 42) / (fit * (span.width + 0.08)),
+              1,
+              4.6,
+            )
+          : 2.65;
+        const z = fit * factor;
         pan.current.set(
-          found.position[0] * z,
+          (span ? span.left + span.width / 2 : found.position[0]) * z,
           (found.position[1] - display.item.height / 2) * z,
         );
-        dest = frame(2.65);
+        dest = frame(factor);
       } else dest = frame();
     }
     if (
@@ -426,7 +437,11 @@ function Inside(props: SceneProps) {
     }
     invalidate();
   }, [view]);
+  // Mounting a shelf from Books must preserve its requested focus.
+  const previousLens = useRef(props.lens);
   useEffect(() => {
+    if (previousLens.current === props.lens) return;
+    previousLens.current = props.lens;
     if (!physical) return;
     const delta = props.lens.amount;
     const old = target.current?.zoom ?? camera.zoom;

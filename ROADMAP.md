@@ -15,6 +15,13 @@
 - [ ] Add longer pet routes around several pieces of furniture and paired pet animations.
 - [ ] Add user-created themes and optional furniture sets that can be previewed before applying.
 
+## 2.8.0 · Boxed editions
+
+- Display series and collector sets in cloth slipcases with gold titles and volume numbers.
+- Include a series in a set in one step and keep the saved volume order on the shelf.
+- Move an individual book or an entire box using a row preview. Find the result in close-up.
+- Keep menus within the screen and scroll vertically with hidden scrollbars.
+
 ## 2.7.0 · Collections
 
 - Arrange series in reading order, open the next volume and build collector sets across series.

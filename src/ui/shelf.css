@@ -248,8 +248,8 @@
   .detail.card:has(.book-turn) header + p {
     padding-right: 86px;
   }
-  .detail.card:has(.book-turn) > button.soft {
-    margin-right: 95px;
+  .detail.card:has(.book-turn) > button.soft:not(.w-full) {
+    max-width: calc(100% - 95px);
   }
   .detail .row button {
     min-width: 48px;

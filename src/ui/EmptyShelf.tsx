@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { useState } from "react";
 import { arrange, emptyCase, restoreCase } from "../layout";
 import type { Room, Book, Item } from "../model";
-import { edit } from "../storage";
+import { edit, useStore } from "../storage";
 import { Modal } from "./Entry";
 import { Icon } from "./Icon";
 
@@ -19,13 +19,14 @@ export function EmptyShelf({
 }) {
   const [confirm, show] = useState(false);
   const id = shelf.id;
-  const count = [...arrange(room, books).values()].filter(
+  const groups = useStore((s) => s.data?.collections);
+  const count = [...arrange(room, books, groups).values()].filter(
     (s) => s.shelf.id === id,
   ).length;
   const top = room.items.filter((i) => i.parent === id).length;
   const stored = room.order.filter((p) => p.stored === id).length;
   function restore() {
-    const next = restoreCase(room, books, id);
+    const next = restoreCase(room, books, id, groups);
     const back = stored - next.order.filter((p) => p.stored === id).length;
     if (back) edit(next);
     notify(
@@ -63,7 +64,7 @@ export function EmptyShelf({
               onSubmit={(e) => {
                 e.preventDefault();
                 const remove = new FormData(e.currentTarget).has("top");
-                edit(emptyCase(room, books, id, remove));
+                edit(emptyCase(room, books, id, remove, groups));
                 show(false);
                 notify("Bookshelf emptied. Undo is available in Edit room.");
               }}

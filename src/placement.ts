@@ -176,6 +176,9 @@ export function remove(room: Room, i: Item): Room {
     ...room,
     friendships: room.friendships?.filter((f) => f.a !== i.id && f.b !== i.id),
     items: room.items.filter((o) => o.id !== i.id && o.parent !== i.id),
+    boxes: room.boxes?.map((b) =>
+      b.shelf === i.id ? { ...b, shelf: "", row: -1 } : b,
+    ),
     order: room.order.map((p) =>
       p.shelf === i.id || p.stored === i.id
         ? { ...p, shelf: "", row: -1, stored: undefined }

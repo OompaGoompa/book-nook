@@ -1,6 +1,6 @@
 # Books & Paws on iPhone
 
-The build writes **Books-and-Paws-2.7.0-Unsigned.ipa** to the project root. Git excludes generated IPA files. This is an ARM64 iPhone application for iOS 17.4 or later. It needs an Apple signature and provisioning for your device before it can run. A signing and sideloading tool such as [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) can handle this with your own account. Keep the bundle ID and signing account consistent for updates.
+The build writes **Books-and-Paws-2.8.0-Unsigned.ipa** to the project root. Git excludes generated IPA files. This is an ARM64 iPhone application for iOS 17.4 or later. It needs an Apple signature and provisioning for your device before it can run. A signing and sideloading tool such as [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) can handle this with your own account. Keep the bundle ID and signing account consistent for updates.
 
 The application embeds the complete local UI and 3D renderer in a UIKit scene using WKWebView. It launches from the installed bundle without a server. Online catalog and cover lookups need internet access. The iPhone host writes a versioned JSON library to the app container's Documents directory and uses the iOS share sheet for PNG screenshots and JSON exports. User-selected photos and Files imports use WebKit's system picker.
 

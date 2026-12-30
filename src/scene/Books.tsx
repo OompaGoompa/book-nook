@@ -6,6 +6,7 @@ import { artwork } from "../art";
 import { type Slot, world } from "../layout";
 import type { Book } from "../model";
 import { clean, texture } from "./shapes";
+import { Slipcases } from "./Slipcases";
 
 function binding(
   g: CanvasRenderingContext2D,
@@ -353,19 +354,24 @@ export function Books({
     ],
     [list, matched],
   );
-  return groups.map((group, i) =>
-    group.length ? (
-      <Batch
-        key={i}
-        list={group}
-        dim={!!i}
-        lifted={lifted}
-        detail={detail}
-        matched={matched}
-        low={low}
-        down={down}
-      />
-    ) : null,
+  return (
+    <>
+      <Slipcases list={list} matched={matched} down={down} />
+      {groups.map((group, i) =>
+        group.length ? (
+          <Batch
+            key={i}
+            list={group}
+            dim={!!i}
+            lifted={lifted}
+            detail={detail}
+            matched={matched}
+            low={low}
+            down={down}
+          />
+        ) : null,
+      )}
+    </>
   );
 }
 export function Lift({

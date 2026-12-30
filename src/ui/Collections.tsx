@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { type Book, type Library, type Collection, id } from "../model";
-import { current, save, useStore } from "../storage";
+import { finishes, type Slipcase, onShelf } from "../model";
+import { cloth, conflicting, placeBox } from "../boxes";
+import { activeRoom, current, save, useStore } from "../storage";
 import { readingOrder, putCollection, deleteCollection } from "../collections";
 import { Cover, Modal } from "./Entry";
 import { Icon, Btn } from "./Icon";
@@ -13,6 +15,7 @@ export function Collections({
   close,
   browse,
   deleted,
+  locate,
 }: {
   data: Library;
   book?: Book;
@@ -20,6 +23,7 @@ export function Collections({
   close: () => void;
   browse: (id: string) => void;
   deleted: (id: string) => void;
+  locate: (id: string) => void;
 }) {
   const [draft, edit] = useState<Collection>();
   const [query, search] = useState("");
@@ -27,6 +31,15 @@ export function Collections({
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
   const groups = data.collections ?? [];
+  const room = activeRoom(data);
+  const [box, display] = useState<Slipcase>();
+  const [replace, allow] = useState(false);
+  const defaultBox = (g: Collection): Slipcase => ({
+    id: g.id,
+    finish: g.kind === "Series" ? "Forest" : "Bordeaux",
+    shelf: "",
+    row: -1,
+  });
   const map = useMemo(
     () => new Map(data.books.map((b) => [b.id, b])),
     [data.books],
@@ -40,6 +53,14 @@ export function Collections({
       edit(undefined);
       return;
     }
+    const existing = room.boxes?.find((b) => b.id === g.id);
+    allow(false);
+    display(
+      existing ??
+        (!groups.includes(g) && room.items.some((i) => onShelf(i.kind))
+          ? defaultBox(g)
+          : undefined),
+    );
     edit(
       book && !g.members.includes(book.id)
         ? { ...g, members: [...g.members, book.id] }
@@ -55,11 +76,24 @@ export function Collections({
     const before = current();
     fail("");
     try {
+      const active = conflicting(groups, room, g);
+      const useBox = box && (!active.length || replace) ? box : undefined;
+      if (
+        !remove &&
+        useBox &&
+        active.length &&
+        !confirm(
+          "Unbox " +
+            active.map((a) => a.name).join(", ") +
+            " in this room? Shared books can only sit in one box. Both collections will stay in Books.",
+        )
+      )
+        return;
       const next = remove
         ? deleteCollection(before, g.id)
-        : putCollection(before, g);
+        : placeBox(putCollection(before, g), g, useBox);
       wait(true);
-      save(next, "keep", (ok) => {
+      save(next, "layout", (ok) => {
         wait(false);
         if (!ok) {
           if (current() === next) useStore.setState({ data: before });
@@ -162,6 +196,24 @@ export function Collections({
                   ) : (
                     <button onClick={() => browse(g.id)}>View books</button>
                   )}
+                  {!book &&
+                    g.members.length > 0 &&
+                    (room.boxes?.some((b) => b.id === g.id) ? (
+                      <button className="box-link" onClick={() => locate(g.id)}>
+                        Find box
+                      </button>
+                    ) : (
+                      <button
+                        className="box-link"
+                        onClick={() => {
+                          start(g);
+                          display(defaultBox(g));
+                          allow(true);
+                        }}
+                      >
+                        Box set
+                      </button>
+                    ))}
                   <Btn
                     name="edit"
                     title={"Edit " + g.name}
@@ -175,6 +227,8 @@ export function Collections({
       </Modal>
     );
   const g = draft;
+  const clash = conflicting(groups, room, g);
+  const showBox = !!box && (!clash.length || replace);
   const selected = new Set(g.members);
   const available = data.books.filter(
     (b) =>
@@ -230,6 +284,44 @@ export function Collections({
               onChange={(e) => change({ name: e.target.value })}
             />
           </label>
+          <div className="box-settings">
+            <label>
+              <input
+                type="checkbox"
+                checked={showBox}
+                onChange={(e) => {
+                  allow(e.target.checked);
+                  display(
+                    e.target.checked ? (box ?? defaultBox(g)) : undefined,
+                  );
+                  fail("");
+                }}
+              />{" "}
+              Collector box in {room.name}
+            </label>
+            {showBox && box && (
+              <div className="box-finishes">
+                {finishes.map((f) => (
+                  <button
+                    type="button"
+                    key={f}
+                    aria-label={f + " finish"}
+                    aria-pressed={box.finish === f}
+                    onClick={() => display({ ...box, finish: f })}
+                  >
+                    <span style={{ background: cloth[f] }} />
+                  </button>
+                ))}
+                <small>{box.finish}</small>
+              </div>
+            )}
+            {clash.length > 0 && (
+              <small>
+                Shared with {clash.map((c) => c.name).join(", ")}. A book fits
+                in one box per room.
+              </small>
+            )}
+          </div>
           <label className="set-goal">
             Total volumes (optional)
             <input
@@ -277,6 +369,39 @@ export function Collections({
               />
             </div>
           ))}
+          {g.kind === "Collector set" &&
+            groups.some((a) => a.kind === "Series" && a.id !== g.id) && (
+              <label>
+                Add a whole series
+                <select
+                  aria-label="Add a whole series"
+                  value=""
+                  onChange={(e) => {
+                    const series = groups.find((a) => a.id === e.target.value);
+                    if (series)
+                      change({
+                        members: [
+                          ...g.members,
+                          ...series.members.filter((i) => !selected.has(i)),
+                        ],
+                      });
+                  }}
+                >
+                  <option value="">Choose a series…</option>
+                  {groups
+                    .filter((a) => a.kind === "Series" && a.id !== g.id)
+                    .map((a) => (
+                      <option
+                        key={a.id}
+                        value={a.id}
+                        disabled={a.members.every((i) => selected.has(i))}
+                      >
+                        {a.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
           <input
             type="search"
             aria-label="Find books to add"

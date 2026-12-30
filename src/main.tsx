@@ -31,6 +31,8 @@ import { Rewards } from "./ui/Rewards";
 import { Games, playable } from "./ui/Games";
 import { Preferences } from "./ui/Preferences";
 import { collectionBooks } from "./filters";
+import { MoveBook } from "./ui/MoveBook";
+import { placeBox } from "./boxes";
 import { Collections } from "./ui/Collections";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
 import { Reader } from "./media/Reader";
@@ -337,8 +339,16 @@ function Workspace({ data: d }: { data: Library }) {
         : undefined,
     [filtered, filters],
   );
-  const slots = useMemo(() => arrange(room, books), [room, books]);
+  const slots = useMemo(
+    () => arrange(room, books, d.collections),
+    [room, books, d.collections],
+  );
   const b = books.find((o) => o.id === selected);
+  const boxed =
+    b &&
+    room.boxes?.find((x) =>
+      d.collections?.find((g) => g.id === x.id)?.members.includes(b.id),
+    );
   const shelves = room.items.filter((i) => onShelf(i.kind));
   const active = shelves.find((i) => i.id === shelf?.id);
   const onDisplay = useMemo(
@@ -409,8 +419,8 @@ function Workspace({ data: d }: { data: Library }) {
             p.id === book.id ? { ...p, pose: "Facing out" as const } : p,
           ),
         };
-        const before = arrange(r, books),
-          after = arrange(proposed, nextBooks);
+        const before = arrange(r, books, d.collections),
+          after = arrange(proposed, nextBooks, d.collections);
         return after.has(book.id) &&
           [...before.keys()].every((k) => after.has(k))
           ? proposed
@@ -431,7 +441,7 @@ function Workspace({ data: d }: { data: Library }) {
       });
       save(next, "reset");
       notify(
-        arrange(activeRoom(next), next.books).has(book.id)
+        arrange(activeRoom(next), next.books, next.collections).has(book.id)
           ? "Added " + book.title
           : "Saved in Books. Add another bookcase for more space.",
       );
@@ -445,6 +455,24 @@ function Workspace({ data: d }: { data: Library }) {
     before?: string,
     pose?: Room["order"][number]["pose"],
   ) {
+    const box = room.boxes?.find((x) =>
+      d.collections?.find((g) => g.id === x.id)?.members.includes(id),
+    );
+    if (box) {
+      try {
+        const collection = d.collections!.find((g) => g.id === box.id)!;
+        const next = activeRoom(
+          placeBox(d, collection, { ...box, shelf: shelfId, row }),
+        );
+        const placed = arrange(next, books, d.collections);
+        if ([...slots.keys()].some((k) => !placed.has(k))) throw Error();
+        edit(next);
+        return true;
+      } catch {
+        notify("The whole box needs more space. Try another row.");
+        return false;
+      }
+    }
     const order = room.order.filter((p) => p.id !== id),
       old = room.order.find((p) => p.id === id)!;
     if (pose) order.splice(room.order.indexOf(old), 0, { ...old, pose });
@@ -452,6 +480,7 @@ function Workspace({ data: d }: { data: Library }) {
       // Reserve the preceding books so a dragged book keeps its intended position among automatic placements.
       const prefix = [];
       for (const slot of slots.values()) {
+        if (slot.box) continue;
         if (slot.book.id === before) break;
         if (
           slot.book.id !== id &&
@@ -466,13 +495,14 @@ function Workspace({ data: d }: { data: Library }) {
     }
     const r = { ...room, order };
     if (pose && old.stored) return edit(r);
-    const arranged = arrange(r, books);
+    const arranged = arrange(r, books, d.collections);
     if (
       !arranged.has(id) ||
-      order.some((p) => p.shelf && slots.has(p.id) && !arranged.has(p.id))
+      [...slots.keys()].some((key) => !arranged.has(key))
     )
       return notify("That row is full. Try a different row.");
     edit(r);
+    return true;
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -1190,12 +1220,39 @@ function Workspace({ data: d }: { data: Library }) {
           }}
         />
       )}
+      {modal === "move-book" && b && (
+        <MoveBook
+          book={b}
+          boxed={!!boxed}
+          shelves={shelves}
+          slots={slots}
+          close={() => show("details")}
+          move={(s, n, before) => {
+            if (!drop(b.id, s, n, before)) return false;
+            set({});
+            go("Room");
+            browse(s, b.id);
+            return true;
+          }}
+        />
+      )}
       {modal === "collections" && (
         <Collections
           data={d}
           book={b}
           open={open}
           close={() => (b ? show("details") : close())}
+          locate={(id) => {
+            const first = [...slots.values()].find((s) => s.box?.id === id);
+            if (!first) {
+              close();
+              notify("Box off shelf. Choose Move box from a book.");
+              return;
+            }
+            set({});
+            go("Room");
+            browse(first.shelf.id, first.book.id);
+          }}
           deleted={(id) => {
             if (filters.collection === id) set({ ...filters, collection: "" });
           }}
@@ -1248,16 +1305,22 @@ function Workspace({ data: d }: { data: Library }) {
             {b.author} {b.year && " · " + b.year}
           </p>
           <Progress book={b} />
-          <button className="group-entry" onClick={() => show("collections")}>
-            <Icon name="books" size={18} />
-            <span>
-              {d.collections
-                ?.filter((g) => g.members.includes(b.id))
-                .map((g) => g.name)
-                .join(" · ") || "Add to a collection"}
-            </span>
-            <Icon name="next" size={16} />
-          </button>
+          <div className="organize-book">
+            <button className="group-entry" onClick={() => show("collections")}>
+              <Icon name="books" size={18} />
+              <span>
+                {d.collections
+                  ?.filter((g) => g.members.includes(b.id))
+                  .map((g) => g.name)
+                  .join(" · ") || "Add to a collection"}
+              </span>
+              <Icon name="next" size={16} />
+            </button>
+            <button className="move-trigger" onClick={() => show("move-book")}>
+              <Icon name="arrow" size={17} />
+              {boxed ? "Move box" : "Move book"}
+            </button>
+          </div>
           <div className="bp-files">
             {b.ebook && (
               <div>
@@ -1370,52 +1433,54 @@ function Workspace({ data: d }: { data: Library }) {
           <small>{[b.started, b.finished].filter(Boolean).join(" – ")}</small>
           <p>{[...b.genres, ...b.tags].join(" • ")}</p>
           <p className="whitespace-pre-line">{b.notes}</p>
-          <div className="fields">
-            <label>
-              Display
-              <select
-                value={currentPose.pose}
-                onChange={(e) =>
-                  drop(
-                    b.id,
-                    currentPose.shelf,
-                    currentPose.row,
-                    undefined,
-                    e.target.value as typeof currentPose.pose,
-                  )
-                }
-              >
-                {poses.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Shelf
-              <select
-                value={
-                  slots.has(b.id)
-                    ? slots.get(b.id)!.shelf.id + ":" + slots.get(b.id)!.row
-                    : ""
-                }
-                onChange={(e) => {
-                  const [s, n] = e.target.value.split(":");
-                  drop(b.id, s, +n);
-                }}
-              >
-                <option disabled value="">
-                  Off shelf
-                </option>
-                {shelves.flatMap((s, j) =>
-                  Array.from({ length: s.rows }, (_, i) => (
-                    <option key={s.id + i} value={s.id + ":" + i}>
-                      Case {j + 1} · Row {i + 1}
-                    </option>
-                  )),
-                )}
-              </select>
-            </label>
-          </div>
+          {!boxed && (
+            <div className="fields">
+              <label>
+                Display
+                <select
+                  value={currentPose.pose}
+                  onChange={(e) =>
+                    drop(
+                      b.id,
+                      currentPose.shelf,
+                      currentPose.row,
+                      undefined,
+                      e.target.value as typeof currentPose.pose,
+                    )
+                  }
+                >
+                  {poses.map((p) => (
+                    <option key={p}>{p}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Shelf
+                <select
+                  value={
+                    slots.has(b.id)
+                      ? slots.get(b.id)!.shelf.id + ":" + slots.get(b.id)!.row
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const [s, n] = e.target.value.split(":");
+                    drop(b.id, s, +n);
+                  }}
+                >
+                  <option disabled value="">
+                    Off shelf
+                  </option>
+                  {shelves.flatMap((s, j) =>
+                    Array.from({ length: s.rows }, (_, i) => (
+                      <option key={s.id + i} value={s.id + ":" + i}>
+                        Case {j + 1} · Row {i + 1}
+                      </option>
+                    )),
+                  )}
+                </select>
+              </label>
+            </div>
+          )}
           <div className="row mt-4">
             <button className="primary" onClick={() => show("entry")}>
               Edit book

@@ -53,6 +53,11 @@ export function deleteCollection(data: Library, id: string) {
   return {
     ...data,
     collections: data.collections?.filter((g) => g.id !== id),
+    rooms: data.rooms.map((r) =>
+      r.boxes?.some((b) => b.id === id)
+        ? { ...r, boxes: r.boxes.filter((b) => b.id !== id) }
+        : r,
+    ),
     presets: data.presets.filter((p) => p.filters.collection !== id),
   };
 }

@@ -1,8 +1,26 @@
-import { onShelf, type Item, type Book, type Room } from "./model";
+import {
+  onShelf,
+  type Item,
+  type Book,
+  type Collection,
+  type Slipcase,
+  type Room,
+} from "./model";
 export type Vector = [number, number, number];
 export const pitch = (s: Item) => (s.height - 0.28) / s.rows;
 export const rowY = (s: Item, row: number) => 0.18 + pitch(s) * row;
+export type CaseSpan = {
+  id: string;
+  name: string;
+  finish: Slipcase["finish"];
+  left: number;
+  width: number;
+  height: number;
+  first: number;
+  last: number;
+};
 export type Slot = {
+  box?: CaseSpan;
   book: Book;
   shelf: Item;
   row: number;
@@ -10,10 +28,22 @@ export type Slot = {
   size: Vector;
   pose: Room["order"][number]["pose"];
 };
-export function arrange(room: Room, books: Book[]) {
+export function arrange(room: Room, books: Book[], groups: Collection[] = []) {
   const library = new Map(books.map((b) => [b.id, b]));
   const slots = new Map<string, Slot>();
   const pending = new Set(room.order.filter((p) => !p.stored));
+  // Each room owns the finish and destination. Membership and sequence always
+  // come from the collection so a rename or reorder cannot leave a stale copy.
+  const byId = new Map([...pending].map((p) => [p.id, p]));
+  const cases = (room.boxes ?? []).flatMap((box) => {
+    const group = groups.find((g) => g.id === box.id);
+    if (!group) return [];
+    const members = group.members.flatMap((id) => {
+      const p = byId.get(id);
+      return p && pending.delete(p) ? [p] : [];
+    });
+    return [{ box, group, members, at: 0 }];
+  });
   for (const s of room.items.filter((i) => onShelf(i.kind))) {
     for (let row = 0; row < s.rows; row++) {
       let x = -s.width / 2 + 0.14,
@@ -21,6 +51,75 @@ export function arrange(room: Room, books: Book[]) {
         start = 0;
       const step = pitch(s),
         limit = s.width / 2 - 0.14;
+      // A slipcase is one packing unit. Long series continue in numbered
+      // sections, never filling an earlier gap with a later volume.
+      for (const c of [...cases].sort(
+        (a, b) =>
+          Number(b.box.shelf === s.id && b.box.row === row) -
+          Number(a.box.shelf === s.id && a.box.row === row),
+      )) {
+        const { box, group, members } = c;
+        if (c.at === members.length || members[c.at].skip?.includes(s.id))
+          continue;
+        if (
+          !c.at &&
+          box.shelf &&
+          (box.shelf !== s.id || box.row !== row) &&
+          room.items.some((o) => o.id === box.shelf && box.row < o.rows)
+        )
+          continue;
+        const h = Math.min(0.715, step - 0.112);
+        const height = h - 0.052;
+        const start = c.at;
+        const widths: number[] = [];
+        let width = 0.174;
+        for (let j = start; j < members.length; j++) {
+          if (members[j].skip?.includes(s.id)) break;
+          const book = library.get(members[j].id)!;
+          const t = Math.min(
+            height * 0.46,
+            0.104 + Math.min(900, book.pages || 240) * 0.000207,
+          );
+          if (width + t + 0.006 > limit - x) break;
+          width += t + 0.006;
+          widths.push(t);
+        }
+        if (
+          !widths.length ||
+          (start + widths.length < members.length && x > -s.width / 2 + 0.141)
+        )
+          continue;
+        const span = {
+          id: box.id,
+          name: group.name,
+          finish: box.finish,
+          left: x,
+          width,
+          height: h,
+          first: start + 1,
+          last: start + widths.length,
+        };
+        let left = x + 0.143;
+        for (const t of widths) {
+          const p = members[c.at++];
+          const depth = height * 0.68;
+          slots.set(p.id, {
+            book: library.get(p.id)!,
+            shelf: s,
+            row,
+            pose: "Upright",
+            size: [t, height, depth],
+            position: [
+              left + t / 2,
+              rowY(s, row) + 0.025 + height / 2,
+              0.24 - depth / 2,
+            ],
+            box: span,
+          });
+          left += t + 0.006;
+        }
+        x += width + 0.018;
+      }
       const entries = Array.from(pending).sort(
         (a, b) =>
           Number(b.shelf === s.id && b.row === row) -
@@ -77,10 +176,11 @@ export function emptyCase(
   books: Book[],
   id: string,
   clearTop = false,
+  groups: Collection[] = [],
 ): Room {
   if (!room.items.some((item) => item.id === id && onShelf(item.kind)))
     return room;
-  const slots = arrange(room, books);
+  const slots = arrange(room, books, groups);
   const order = room.order.map((p) => {
     if (p.stored === id || slots.get(p.id)?.shelf.id === id || p.shelf === id)
       return { ...p, stored: id };
@@ -95,15 +195,20 @@ export function emptyCase(
   };
 }
 
-export function restoreCase(room: Room, books: Book[], id: string): Room {
-  const before = arrange(room, books);
+export function restoreCase(
+  room: Room,
+  books: Book[],
+  id: string,
+  groups: Collection[] = [],
+): Room {
+  const before = arrange(room, books, groups);
   const next = {
     ...room,
     order: room.order.map((p) =>
       p.stored === id ? { ...p, stored: undefined } : p,
     ),
   };
-  const after = arrange(next, books);
+  const after = arrange(next, books, groups);
   // Don't displace new arrivals or spill restored books into another case.
   if (
     [...before].some(
@@ -118,7 +223,7 @@ export function restoreCase(room: Room, books: Book[], id: string): Room {
     return { ...p, stored: undefined };
   });
   const result = { ...room, order };
-  const placed = arrange(result, books);
+  const placed = arrange(result, books, groups);
   if (
     order.some(
       (p, k) =>

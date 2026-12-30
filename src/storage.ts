@@ -117,5 +117,15 @@ export function step(key: "undo" | "redo") {
     [key]: s[key].slice(0, -1),
     [other]: [...s[other], snapshot(data)],
   });
-  save({ ...data, ...to });
+  // Undo layout changes without recreating a collection deleted later.
+  save({
+    ...data,
+    ...to,
+    rooms: to.rooms.map((r) => ({
+      ...r,
+      boxes: r.boxes?.filter((b) =>
+        data.collections?.some((g) => g.id === b.id),
+      ),
+    })),
+  });
 }

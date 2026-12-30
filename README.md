@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.7.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.8.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ## My Little World
 
@@ -35,6 +35,14 @@ Tap a chair to sit facing the bookshelf. Drag to look around, pinch to zoom, or 
 Open **Books → Collections** and choose **Series** for a reading order or **Collector set** for a group of editions. Pick books in sequence, use the arrows to reorder, and optionally enter the total volume count. A book can appear in multiple groups. From a book, tap its collection names or **Add to a collection** to edit membership.
 
 Tap the covers to browse a group in order or tap **Next up** to open the book in progress or first unread volume. Switch to **Room** to highlight the selected books on the shelves. Searching for a collection name also finds its members. Deleting a collection leaves the books and their files in place.
+
+### Put a collector box on a shelf
+
+New collections use a box in the current room when space allows. For an existing series, tap **Box set** in **Books → Collections**, choose a cloth finish, then save. **Find box** takes you to it. Reordering the collection updates its books from left to right. Long series continue in numbered boxes on subsequent rows.
+
+Use **Add a whole series** in a collector set to copy the current order without duplicating books. One book can belong to several collections, but only one box per room. You can switch the displayed box or turn it off without deleting a collection.
+
+Tap any volume and choose **Move box** to move the entire set. For a loose book, choose **Move book** and tap a destination row. Pick a position before another title or at the end, or use the first available spot. Row 1 is the bottom shelf.
 
 ### Read or listen to your own files
 
