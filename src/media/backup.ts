@@ -29,6 +29,9 @@ const position = z.object({
   index: z.number().int().nonnegative(),
   count: z.number().int().positive().optional(),
   ratio: z.number().min(0).max(1).optional(),
+  pagination: z
+    .object({ layout: z.string(), sizes: z.number().int().positive().array() })
+    .optional(),
   size: z.number().min(80).max(200).optional(),
   dark: z.boolean().optional(),
   speed: z.number().min(0.5).max(2).optional(),

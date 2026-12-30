@@ -114,6 +114,46 @@ test("audio parts stay together with their notes and listening position after re
   await expect(track).toHaveValue("2");
   await expect(p.getByLabel("Audio position")).toHaveValue("15");
 });
+test("PDF pages persist in the room and reader", async ({ page: p }) => {
+  const input = await start(p);
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (const obj of [
+    "/Type /Catalog /Pages 2 0 R",
+    "/Type /Pages /Kids [3 0 R 4 0 R] /Count 2",
+    ...Array(2).fill(
+      "/Type /Page /Parent 2 0 R /Resources << >> /MediaBox [0 0 200 300]",
+    ),
+  ]) {
+    offsets.push(pdf.length);
+    pdf += offsets.length - 1 + " 0 obj\n<< " + obj + " >>\nendobj\n";
+  }
+  const xref = pdf.length;
+  pdf +=
+    "xref\n0 5\n0000000000 65535 f \n" +
+    offsets
+      .slice(1)
+      .map((n) => String(n).padStart(10, "0") + " 00000 n \n")
+      .join("") +
+    "trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n" +
+    xref +
+    "\n%%EOF\n";
+  await input.setInputFiles({
+    name: "Two Pages.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdf),
+  });
+  await button(p, "Read PDF").tap();
+  const label = p.locator(".bp-page-count");
+  await expect(label).toHaveText("Page 1 of 2");
+  await button(p, "Next section").tap();
+  await expect(label).toHaveText("Page 2 of 2");
+  await button(p, "Close reader").tap();
+  await p.reload();
+  await expect(p.locator(".bp-continue")).toContainText("Page 2 / 2");
+  await p.locator(".bp-continue").tap();
+  await expect(label).toHaveText("Page 2 of 2");
+});
 test("Journey stops idle EPUB time and celebrates a completed book", async ({
   page: p,
 }) => {
@@ -159,6 +199,7 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
     touchPoints: [],
   });
   await expect(p.getByText(/Page 2 of/)).toBeVisible();
+  await expect(p.locator(".bp-page-count")).toHaveText(/^Page 2 of \d+$/);
   await shot(p, "turned");
   await button(p, "Close reader").tap();
   await p.reload();
@@ -169,6 +210,30 @@ test("EPUB pages turn and resume after reload", async ({ page: p }) => {
   await p.getByLabel("Section", { exact: true }).fill("2");
   await p.keyboard.press("Enter");
   await expect(p.locator(".bp-prose h1")).toHaveText("Daybreak");
+  const label = p.locator(".bp-page-count");
+  await expect(label).toHaveText(/^Page (\d+) of \1$/);
+  const before = Number((await label.innerText()).split(" ")[1]);
+  expect(before).toBeGreaterThan(2);
+  await button(p, "Larger text or page").tap();
+  await expect
+    .poll(async () =>
+      Number((await label.innerText()).match(/^Page (\d+) of \1$/)?.[1] ?? 0),
+    )
+    .toBeGreaterThan(before);
+  const end = await label.innerText();
+  await shot(p, "epub-global");
+  await button(p, "Close reader").tap();
+  await expect(p.locator(".detail .bp-progress")).toContainText(
+    end.replace(" of ", " / "),
+  );
+  await button(p, "Close").tap();
+  await button(p, "Room").tap();
+  await expect(p.locator(".bp-continue")).toContainText(
+    end.replace(" of ", " / "),
+  );
+  await p.reload();
+  await p.locator(".bp-continue").tap();
+  await expect(label).toHaveText(end);
 });
 test("reader and player share a volume, with compact playback controls", async ({
   page: p,

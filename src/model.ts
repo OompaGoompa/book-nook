@@ -141,7 +141,16 @@ const room = z.object({
     .array(),
 });
 export type Room = z.infer<typeof room>;
+const collection = z.object({
+  id: str.min(1),
+  name: str.trim().min(1).max(80),
+  kind: z.enum(["Series", "Collector set"]),
+  members: str.min(1).array(),
+  total: positive.int().max(99999).optional(),
+});
+export type Collection = z.infer<typeof collection>;
 export const filterKeys = [
+  "collection",
   "query",
   "genre",
   "author",
@@ -209,6 +218,7 @@ const library = z.object({
     )
     .optional(),
   goal: z.number().int().min(1).max(240).optional(),
+  collections: collection.array().optional(),
   journal: mark.array().optional(),
   version: z.literal(2),
   books: book.array(),
@@ -233,6 +243,15 @@ export function migrate(raw: unknown): Library {
     return unique;
   }
   const books = ids(data.books);
+  ids(data.collections ?? []);
+  for (const group of data.collections ?? []) {
+    if (
+      new Set(group.members).size !== group.members.length ||
+      group.members.some((id) => !books.has(id)) ||
+      (group.total && group.total < group.members.length)
+    )
+      throw Error("Invalid collection");
+  }
   if (!ids(data.rooms).has(data.active)) throw Error("Room missing");
   for (const room of data.rooms) {
     ids(room.items);
@@ -261,6 +280,10 @@ export function updateBooks(data: Library, books: Book[]): Library {
   return {
     ...data,
     books,
+    collections: data.collections?.map((group) => ({
+      ...group,
+      members: group.members.filter((id) => keep.has(id)),
+    })),
     rooms: data.rooms.map((room) => {
       const order = room.order.filter((p) => keep.has(p.id));
       const old = new Set(order.map((p) => p.id));

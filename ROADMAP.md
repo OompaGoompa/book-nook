@@ -15,6 +15,12 @@
 - [ ] Add longer pet routes around several pieces of furniture and paired pet animations.
 - [ ] Add user-created themes and optional furniture sets that can be previewed before applying.
 
+## 2.7.0 · Collections
+
+- Arrange series in reading order, open the next volume and build collector sets across series.
+- Filter the library by collection and highlight its books in any room without moving them.
+- See whole-book page counts in EPUBs and PDFs, including saved progress after closing the reader.
+
 ## 2.6.0 · Edge to edge
 
 - The room extends behind the Dynamic Island and home indicator. Tap Full screen to hide the status bar and tap the corner control to return.

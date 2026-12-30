@@ -245,6 +245,16 @@ dialog.bp-reader.bp-night {
   min-height: 55px;
   font-size: 14px;
 }
+.bp-reader .bp-page-count {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bp-measure {
+  visibility: hidden;
+  pointer-events: none;
+}
 .bp-reader footer input[type="number"] {
   width: 72px;
   text-align: center;
@@ -259,17 +269,19 @@ dialog.bp-reader.bp-night {
   width: min(100%, 760px);
   margin: 6px auto;
 }
-.bp-prose {
+.bp-prose,
+.bp-measure {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: var(--paper-bg);
   touch-action: pan-y pinch-zoom;
 }
-.bp-prose:not(.bp-pdf) {
+.bp-prose:not(.bp-pdf),
+.bp-measure {
   margin: 0 12px;
 }
-dialog.bp-reader .bp-prose article {
+dialog.bp-reader :is(.bp-prose, .bp-measure) article {
   padding: 0;
   margin: 0;
   width: 100%;
@@ -284,15 +296,15 @@ dialog.bp-reader .bp-prose article {
   text-align: left;
   hyphens: auto;
 }
-.bp-prose article :is(h1, h2, h3, h4, h5, h6) {
+:is(.bp-prose, .bp-measure) article :is(h1, h2, h3, h4, h5, h6) {
   font: bold 1.35em/1.25 Georgia;
   margin: 0 0 0.8em;
   break-after: avoid;
 }
-.bp-prose article p {
+:is(.bp-prose, .bp-measure) article p {
   margin: 0 0 0.7em;
 }
-.bp-prose article img {
+:is(.bp-prose, .bp-measure) article img {
   display: block;
   margin: auto;
   max-width: 100%;
@@ -300,7 +312,7 @@ dialog.bp-reader .bp-prose article {
   object-fit: contain;
   break-inside: avoid;
 }
-.bp-prose article pre {
+:is(.bp-prose, .bp-measure) article pre {
   white-space: pre-wrap;
 }
 .bp-prose.bp-pdf {
@@ -351,6 +363,6 @@ dialog.bp-reader .bp-prose article {
   padding: 15px;
   border-radius: 12px;
 }
-.bp-prose article :is(p, h1, h2, h3, li) {
+:is(.bp-prose, .bp-measure) article :is(p, h1, h2, h3, li) {
   padding-inline: 2px;
 }

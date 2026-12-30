@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Attachment, Book, Mark } from "../model";
 import { id } from "../model";
 import { current, save, useStore } from "../storage";
+import { pageNumber, type Pagination } from "./pagination";
 import { Modal } from "../ui/Entry";
 import { Icon } from "../ui/Icon";
 import { clock, ext, resume } from "./files";
@@ -10,8 +11,17 @@ type Spot = Pick<Mark, "index" | "position" | "quote" | "offset">;
 export function location(file: Attachment, spot: Spot) {
   const n = spot.index + 1;
   if (ext(file.name) === "pdf") return "Page " + n;
-  if (ext(file.name) === "epub")
-    return "Section " + n + " · " + Math.round(spot.position * 100) + "%";
+  if (ext(file.name) === "epub") {
+    const at = pageNumber(
+      resume(file, { pagination: undefined as Pagination | undefined })
+        .pagination,
+      spot.index,
+      spot.position,
+    );
+    return at
+      ? "Page " + at.page + " of " + at.total
+      : "Section " + n + " · " + Math.round(spot.position * 100) + "%";
+  }
   return "Track " + n + " · " + clock(spot.position);
 }
 
@@ -117,21 +127,30 @@ export function progress(book: Book, audio: boolean) {
   const p = resume(f, {
     index: 0,
     ratio: 0,
+    pagination: undefined as Pagination | undefined,
     count: 0,
     duration: 0,
     time: 0,
     stamp: 0,
   });
   if (!p.stamp) return;
+  const at =
+    !audio && ext(f.name) === "epub"
+      ? pageNumber(p.pagination, p.index, p.ratio)
+      : undefined;
   const detail = audio
     ? (book.audio!.length > 1 ? "Track " + (p.index + 1) + " · " : "") +
       clock(p.time)
-    : (ext(f.name) === "pdf" ? "Page " : "Section ") +
-      (p.index + 1) +
-      (p.count ? " / " + p.count : "");
+    : at
+      ? "Page " + at.page + " / " + at.total
+      : (ext(f.name) === "pdf" ? "Page " : "Section ") +
+        (p.index + 1) +
+        (p.count ? " / " + p.count : "");
   const ratio = audio
     ? (p.index + (p.duration ? p.time / p.duration : 0)) / book.audio!.length
-    : (p.index + p.ratio) / (p.count || 1);
+    : at
+      ? at.page / at.total
+      : (p.index + (ext(f.name) === "pdf" ? 1 : p.ratio)) / (p.count || 1);
   return { book, audio, stamp: p.stamp, detail, ratio: Math.min(1, ratio) };
 }
 export function Progress({ book }: { book: Book }) {

@@ -30,7 +30,8 @@ import { piece } from "./sample";
 import { Rewards } from "./ui/Rewards";
 import { Games, playable } from "./ui/Games";
 import { Preferences } from "./ui/Preferences";
-import { matches } from "./filters";
+import { collectionBooks } from "./filters";
+import { Collections } from "./ui/Collections";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
 import { Reader } from "./media/Reader";
 import { AudioParts } from "./media/AudioParts";
@@ -326,8 +327,8 @@ function Workspace({ data: d }: { data: Library }) {
     look({ action: "home" });
   }, [room.id, editing]);
   const filtered = useMemo(
-    () => books.filter((b) => matches(b, filters)),
-    [books, filters],
+    () => collectionBooks(books, filters, d.collections),
+    [books, filters, d.collections],
   );
   const matched = useMemo(
     () =>
@@ -967,6 +968,10 @@ function Workspace({ data: d }: { data: Library }) {
         )}
         {tab === "Books" && (
           <Search
+            organize={() => {
+              select(undefined);
+              show("collections");
+            }}
             d={d}
             filters={filters}
             set={set}
@@ -1185,6 +1190,21 @@ function Workspace({ data: d }: { data: Library }) {
           }}
         />
       )}
+      {modal === "collections" && (
+        <Collections
+          data={d}
+          book={b}
+          open={open}
+          close={() => (b ? show("details") : close())}
+          deleted={(id) => {
+            if (filters.collection === id) set({ ...filters, collection: "" });
+          }}
+          browse={(id) => {
+            go("Books");
+            set({ collection: id });
+          }}
+        />
+      )}
       {modal === "details" && b && currentPose && (
         <aside
           key={b.id}
@@ -1228,6 +1248,16 @@ function Workspace({ data: d }: { data: Library }) {
             {b.author} {b.year && " · " + b.year}
           </p>
           <Progress book={b} />
+          <button className="group-entry" onClick={() => show("collections")}>
+            <Icon name="books" size={18} />
+            <span>
+              {d.collections
+                ?.filter((g) => g.members.includes(b.id))
+                .map((g) => g.name)
+                .join(" · ") || "Add to a collection"}
+            </span>
+            <Icon name="next" size={16} />
+          </button>
           <div className="bp-files">
             {b.ebook && (
               <div>

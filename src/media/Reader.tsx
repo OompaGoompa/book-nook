@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { reading } from "../tracking";
 import { PetFace } from "../ui/PetFace";
 import type { Attachment, Item } from "../model";
+import { usePagination, pageNumber, type Pagination } from "./pagination";
 import { epub } from "./epub";
 import { ext, resume, remember, webBlob } from "./files";
 import { Journal } from "./Journal";
@@ -42,6 +43,7 @@ export function Reader({
     resume(file, {
       index: 0,
       ratio: 0,
+      pagination: undefined as Pagination | undefined,
       size: 100,
       dark: document.documentElement.classList.contains("dark"),
     }),
@@ -56,6 +58,14 @@ export function Reader({
   const touch = useRef<{ x: number; y: number } | null>(null),
     fromEnd = useRef(false);
   const count = doc?.chapters.length || 0;
+  const pagination = usePagination(
+    file,
+    pdf ? undefined : doc,
+    content,
+    size,
+    saved,
+  );
+  const location = pageNumber(pagination, index, pages.page / pages.total);
   useEffect(() => {
     if (!count || loading || error || spot) return;
     reading(bookId);
@@ -361,11 +371,19 @@ export function Reader({
             <PetFace kind={friend.kind} color={friend.color} sleep />
           </div>
         )}
-        {!pdf && (
-          <small>
-            Page {pages.page + 1} of {pages.total}
-          </small>
-        )}
+        <small className="bp-page-count" aria-live="polite">
+          {!count || loading || error
+            ? " "
+            : pdf
+              ? "Page " + (index + 1) + " of " + count
+              : location
+                ? "Page " + location.page + " of " + location.total
+                : "Page " +
+                  (pages.page + 1) +
+                  " of " +
+                  pages.total +
+                  " in this section"}
+        </small>
         <footer>
           <Btn
             title="Previous section"

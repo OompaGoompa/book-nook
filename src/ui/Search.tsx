@@ -12,7 +12,9 @@ export function Search({
   open,
   find,
   placed,
+  organize,
 }: {
+  organize: () => void;
   d: Library;
   filters: Filters;
   set: (f: Filters) => void;
@@ -24,6 +26,7 @@ export function Search({
   const [modal, show] = useState(false),
     [name, input] = useState(""),
     [list, mode] = useState(false);
+  const group = d.collections?.find((g) => g.id === f.collection);
   const active = Object.values(f).some(Boolean);
   function change(p: Filters) {
     set(p);
@@ -38,6 +41,7 @@ export function Search({
         >
           <Cover book={b} />
           <span>
+            {group?.kind === "Series" && group.members.indexOf(b.id) + 1 + ". "}
             {b.title}
             <small>{b.author}</small>
             {(b.audio || b.ebook) && <Progress book={b} />}
@@ -79,7 +83,13 @@ export function Search({
           <Btn name="filters" title="Filters" click={() => show(true)} />
         </div>
         <div className="library-actions">
-          <span>{active ? books.length + " matching" : "All books"}</span>
+          <span className="group-label">
+            {group?.name || (active ? books.length + " matching" : "All books")}
+          </span>
+          <button className="group-trigger" onClick={organize}>
+            <Icon name="books" size={17} />
+            Collections
+          </button>
           {active && <button onClick={() => change({})}>Clear</button>}
           <Btn
             name={list ? "grid" : "list"}
@@ -124,6 +134,22 @@ export function Search({
             </div>
           ))}
           <div className="fields">
+            {!!d.collections?.length && (
+              <label className="col-span-2">
+                Collection
+                <select
+                  value={f.collection || ""}
+                  onChange={(e) => change({ ...f, collection: e.target.value })}
+                >
+                  <option value="">All collections</option>
+                  {d.collections.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name} · {g.kind}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {(
               ["genre", "tag", "author", "rating", "status", "year"] as const
             ).map((k) => {
