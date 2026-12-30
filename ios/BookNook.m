@@ -6,6 +6,17 @@
 #endif
 #import "Media.h"
 
+// Keep the web view edge-to-edge. Only the in-room fullscreen button hides system controls.
+@interface LibraryController : UIViewController
+@property(nonatomic) BOOL immersive;
+@property(nonatomic) UIStatusBarStyle barStyle;
+@end
+@implementation LibraryController
+- (BOOL)prefersStatusBarHidden { return self.immersive; }
+- (BOOL)prefersHomeIndicatorAutoHidden { return self.immersive; }
+- (UIStatusBarStyle)preferredStatusBarStyle { return self.barStyle; }
+@end
+
 @interface NookApp : UIResponder <UIApplicationDelegate>
 @end
 @implementation NookApp
@@ -25,7 +36,7 @@
         options:(UISceneConnectionOptions *)options {
     UIWindow *window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
     self.window = window;
-    UIViewController *root = [[UIViewController alloc] init];
+    LibraryController *root = [[LibraryController alloc] init];
     window.rootViewController = root;
     root.view.backgroundColor = [UIColor colorWithRed:1 green:0.988 blue:0.961 alpha:1];
     self.status = [[UILabel alloc] init];
@@ -132,6 +143,15 @@
         }
     }
 #endif
+    if ([command isEqualToString:@"display"]) {
+        LibraryController *root=(LibraryController *)self.window.rootViewController;
+        root.immersive=[value isEqualToString:@"immersive"];
+        root.barStyle=[value isEqualToString:@"night"]?UIStatusBarStyleLightContent:
+            [value isEqualToString:@"day"]?UIStatusBarStyleDarkContent:UIStatusBarStyleDefault;
+        [root setNeedsStatusBarAppearanceUpdate];
+        [root setNeedsUpdateOfHomeIndicatorAutoHidden];
+        reply([NSNull null],nil);return;
+    }
     if ([command isEqualToString:@"appearance"]) {
         self.window.overrideUserInterfaceStyle=[value isEqualToString:@"Dark"]?2:[value isEqualToString:@"Light"]?1:0;
         reply([NSNull null],nil);return;

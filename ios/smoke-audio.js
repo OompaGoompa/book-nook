@@ -37,7 +37,21 @@
       const seconds=data.activity?.reduce((n,r)=>n+r.listen,0)||0
       return seconds>0 && seconds<=wall+1
     })
-    await log("passed Listen, MP3 playback, skip, change track, pause, saved time excluding seek\n")
+    const second = tracks.selectedOptions[0].textContent.slice(4)
+    const paused = position()
+    await tap('[aria-label="Stop listening"]')
+    await tap('nav [aria-label="Books"]')
+    await tap('.library .book button')
+    await tap('.parts-entry')
+    await tap('[aria-label="Move part 2 up"]')
+    await tap('.track-editor footer button.primary:not(:disabled)')
+    await tap('.bp-files button.primary')
+    await wait("reordered MP3 resumes", () => {
+      const current = get('select[aria-label="Track"]')
+      return current?.value === "0" && current.selectedOptions[0].textContent.endsWith(second)
+        && position() > 0 && Math.abs(position() - paused) < 2
+    })
+    await log("passed Listen, MP3 playback, skip, change track, pause, saved time excluding seek and reordered MP3 resume\n")
   } catch (error) {
     await log("failed " + error)
   }

@@ -27,10 +27,6 @@ writeFileSync(folder+'/index.html',`<!doctype html>
 </head><body><div id="root"></div><script src="app.js"></script></body></html>`)
 writeFileSync(folder+'/safe.css',`
 body { background: #fffcf5; overscroll-behavior: none }
-main { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
-.library {padding-bottom: calc(60px + env(safe-area-inset-bottom))}
-.editor {bottom:6px}.detail{bottom:0; padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-dialog {max-height:calc(98dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 input, textarea, select {font-size:16px}
 button {touch-action:manipulation}
 `)

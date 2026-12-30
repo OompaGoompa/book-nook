@@ -1,7 +1,14 @@
 import type { Library } from "./model";
 
 type Command =
-  "read" | "write" | "export" | "photo" | "startup" | "appearance" | "media";
+  | "read"
+  | "write"
+  | "export"
+  | "photo"
+  | "startup"
+  | "appearance"
+  | "display"
+  | "media";
 type Bridge = {
   postMessage(data: {
     command: Command;

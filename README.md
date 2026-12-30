@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.5.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.6.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ## My Little World
 
@@ -32,7 +32,7 @@ Tap a chair to sit facing the bookshelf. Drag to look around, pinch to zoom, or 
 
 ### Read or listen to your own files
 
-1. Tap **+ → Import from Files**. Choose one DRM-free EPUB or PDF, one or more audio files, or both together. To attach a second format later, open the book and tap **Attach or replace files**. Select all the tracks for one book in one selection. Numbered filenames sort naturally. The app uses the EPUB title, author and cover when available.
+1. Tap **+ → Import from Files**. Choose one DRM-free EPUB or PDF, one or more audio files, or both together. To attach a second format later, open the book and tap **Attach or replace files**. Select several tracks together for one continuous audiobook. Numbered filenames sort naturally. To add more later, open **Add or arrange audio parts → Add parts**. Use the arrows or **Sort by name**, then **Save parts**. Notes and playback progress follow the retained files. The app uses the EPUB title, author and cover when available.
 2. Tap **Read EPUB**. Swipe horizontally or tap the arrows. Tap the section number to jump. Adjust font size or switch the paper between light and dark. In PDFs use **Go to** on iPhone or type a page number on the web. Return to the fitted size to turn pages after zooming.
 3. Tap **Listen** and press play. The app accepts unprotected MP3, M4B, M4A, WAV and AAC, subject to the device’s codec support. Use the slider, 15-second skips, speed and sleep timer. The down arrow minimizes the player. Tap it again to leave just the music note. Tap the note to bring it back. The × stops the player.
 4. Choose **••• → Settings → Appearance** for System, Light or Dark. Room lighting is independent.

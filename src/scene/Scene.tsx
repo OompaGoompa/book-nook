@@ -195,9 +195,7 @@ function Things({
       {onShelf(item.kind) && (
         <Books
           lifted={props.selected}
-          detail={
-            !props.obscured && !props.selected && !props.editing && !props.seat
-          }
+          detail={!props.obscured && !props.selected && !props.editing}
           list={slots}
           low={props.low}
           matched={props.matched}

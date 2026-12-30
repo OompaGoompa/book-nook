@@ -83,7 +83,13 @@ extern NSString *NSTemporaryDirectory(void);
 @property(nonatomic) BOOL bounces;
 @property(nonatomic) NSInteger contentInsetAdjustmentBehavior;
 @end
+typedef NSInteger UIStatusBarStyle;
+#define UIStatusBarStyleDefault 0
+#define UIStatusBarStyleLightContent 1
+#define UIStatusBarStyleDarkContent 3
 @interface UIViewController : UIResponder
+- (void)setNeedsStatusBarAppearanceUpdate;
+- (void)setNeedsUpdateOfHomeIndicatorAutoHidden;
 @property(nonatomic,strong) UIView *view;
 @property(readonly) UIViewController *presentedViewController;
 - (void)presentViewController:(UIViewController *)controller animated:(BOOL)flag completion:(void (^)(void))completion;

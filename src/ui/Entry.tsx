@@ -67,7 +67,7 @@ export function Modal({
 }
 export function Cover({ book: b }: { book: Book }) {
   const src = useMemo(
-    () => b.cover || artwork(b).toDataURL("image/webp"),
+    () => b.cover || artwork(b, false, 0.24, 2).toDataURL("image/webp"),
     [b.cover, b.title, b.author, b.color],
   );
   return <img className="cover" alt="" src={src} />;

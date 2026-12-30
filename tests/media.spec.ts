@@ -64,6 +64,56 @@ function silentWav() {
   b.writeUInt32LE(n, 40);
   return { name: "The Blue Valley.wav", mimeType: "audio/wav", buffer: b };
 }
+test("audio parts stay together with their notes and listening position after reordering", async ({
+  page: p,
+}) => {
+  const input = await start(p);
+  const part = (n: number) => ({
+    ...silentWav(),
+    name: "Moon Garden Part " + n + ".wav",
+  });
+  await input.setInputFiles([part(3), part(1)]);
+  await button(p, "Listen · 2 tracks").tap();
+  const track = p.getByLabel("Track", { exact: true });
+  await track.selectOption("1");
+  await expect(button(p, "Play audio")).toBeEnabled();
+  await button(p, "Forward 15 seconds").tap();
+  await expect(p.getByLabel("Audio position")).toHaveValue("15");
+  await button(p, "Bookmarks & notes").tap();
+  await p.getByLabel("Note", { exact: true }).fill("Keep this spot");
+  await button(p, "Save note").tap();
+  await button(p, "Stop listening").tap();
+  const open = async () => {
+    await button(p, "Books").tap();
+    await p.locator(".library .book").first().click();
+  };
+  await open();
+  await button(p, "Add or arrange audio parts").tap();
+  await p.getByLabel("Choose audio parts").setInputFiles(part(2));
+  await expect(p.locator(".track-editor li")).toHaveCount(3);
+  await button(p, "Sort by name").tap();
+  await button(p, "Move part 1 down").tap();
+  await expect(p.locator(".track-editor li b")).toHaveText(
+    [2, 1, 3].map((n) => part(n).name),
+  );
+  await shot(p, "parts");
+  await button(p, "Save parts").tap();
+  await expect(button(p, "Listen · 3 tracks")).toBeVisible();
+  await p.reload();
+  await open();
+  await button(p, "Add or arrange audio parts").tap();
+  await button(p, "Remove part 3").tap();
+  await button(p, "Cancel").tap();
+  await button(p, "Listen · 3 tracks").tap();
+  await expect(button(p, "Play audio")).toBeEnabled();
+  await expect(track).toHaveValue("2");
+  await expect(p.getByLabel("Audio position")).toHaveValue("15");
+  await track.selectOption("0");
+  await button(p, "Bookmarks & notes").tap();
+  await p.getByText("Keep this spot").tap();
+  await expect(track).toHaveValue("2");
+  await expect(p.getByLabel("Audio position")).toHaveValue("15");
+});
 test("Journey stops idle EPUB time and celebrates a completed book", async ({
   page: p,
 }) => {

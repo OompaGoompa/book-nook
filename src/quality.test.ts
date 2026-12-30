@@ -6,6 +6,8 @@ import { pixelRatio, photoSize } from "./scene/quality";
 
 test("high-density phones use native pixels and large screens stay within budget", () => {
   expect(pixelRatio(390, 844, 3, true)).toBe(3);
+  expect(pixelRatio(440, 956, 3, true)).toBe(3);
+  expect(pixelRatio(956, 440, 3, true)).toBe(3);
   expect(pixelRatio(3840, 2160, 1, false)).toBe(1);
   expect(
     pixelRatio(1366, 1024, 3, true) ** 2 * 1366 * 1024,

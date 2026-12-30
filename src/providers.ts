@@ -84,7 +84,7 @@ export async function localCover(source: string | File) {
       new Promise((_, fail) => setTimeout(fail, 9000)),
     ]);
     const c = document.createElement("canvas"),
-      scale = Math.min(1, 840 / img.width, 1260 / img.height);
+      scale = Math.min(1, 1200 / img.width, 1800 / img.height);
     c.width = img.width * scale;
     c.height = img.height * scale;
     const ctx = c.getContext("2d")!;

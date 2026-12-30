@@ -1,0 +1,96 @@
+.bp-files .parts-entry {
+  width: 100%;
+  border: 1px solid #956f513d;
+  gap: 9px;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.parts-entry svg:last-child {
+  margin-left: auto;
+}
+.track-editor .track-banner {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: linear-gradient(115deg, #1e4041, #285d4a);
+  border-radius: 19px;
+  padding: 17px;
+  color: #fff3d9;
+}
+.track-banner svg {
+  flex: none;
+}
+.track-editor strong {
+  display: block;
+  font: bold 20px/1.2 Georgia;
+  overflow-wrap: anywhere;
+}
+.track-editor .track-banner small {
+  color: #fff3d9;
+  opacity: 0.92;
+}
+.track-editor p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 12px 0;
+}
+.track-editor small {
+  font-size: 12px;
+  display: block;
+  margin-top: 3px;
+  opacity: 0.8;
+}
+.track-editor ol {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+.track-editor li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px minmax(0, 1fr) repeat(3, 44px);
+  padding: 12px 0;
+  border-bottom: 1px solid #92846940;
+}
+.track-editor li b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+.track-editor li > span {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.track-editor button {
+  min-height: 44px;
+  gap: 6px;
+  font-size: 14px;
+}
+.track-editor li button {
+  width: 44px;
+  padding: 0;
+}
+.track-editor li button:first-of-type svg {
+  transform: rotate(180deg);
+}
+.track-editor li button:last-child {
+  color: #c7644c;
+}
+.track-actions,
+.track-editor footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.track-editor footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface, #fffbf3);
+  padding: 10px 0;
+}
+.track-editor footer .primary {
+  flex: 1;
+}

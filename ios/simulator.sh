@@ -13,7 +13,7 @@ import plistlib
 from pathlib import Path
 role="UIWindowSceneSessionRoleApplication"
 scene=dict(UISceneConfigurationName="Books",UISceneDelegateClassName="NookScene",UISceneClassName="UIWindowScene")
-info=dict(CFBundleIdentifier="com.oompagoompa.booknook",CFBundleName="BookNook",CFBundleExecutable="BookNook",CFBundlePackageType="APPL",CFBundleShortVersionString="2.5.0",CFBundleVersion="19",MinimumOSVersion="17.4",CFBundleSupportedPlatforms=["iPhoneSimulator"],UIDeviceFamily=[1],UILaunchScreen={},UIBackgroundModes=["audio"],UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False,UISceneConfigurations={role:[scene]}))
+info=dict(CFBundleIdentifier="com.oompagoompa.booknook",CFBundleName="BookNook",CFBundleExecutable="BookNook",CFBundlePackageType="APPL",CFBundleShortVersionString="2.6.0",CFBundleVersion="20",MinimumOSVersion="17.4",CFBundleSupportedPlatforms=["iPhoneSimulator"],UIDeviceFamily=[1],UILaunchScreen={},UIBackgroundModes=["audio"],UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False,UISceneConfigurations={role:[scene]}))
 Path("ios/build/BookNook.app/Info.plist").write_bytes(plistlib.dumps(info))
 PY
 cat ios/smoke-audio.js >> "$app/Library/app.js"

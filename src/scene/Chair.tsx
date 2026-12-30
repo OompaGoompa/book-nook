@@ -73,7 +73,7 @@ export function Chair({
   low: boolean;
   obscured: boolean;
 }) {
-  const { size, invalidate } = useThree();
+  const { size, invalidate, scene } = useThree();
   const eye = useMemo(() => new T.PerspectiveCamera(78, 1, 0.022, 30), []);
   const { walls, lap } = useMemo(
     () => interior(room.wall, room.paper === "Stone"),
@@ -153,7 +153,14 @@ export function Chair({
   const lens = Math.tan(T.MathUtils.degToRad(fov / 2)) / 1.05;
   const lapDrop = 0.555 * lens * (clearance / 0.29);
   const petSize = 0.47 * lens * Math.min(1, 0.6 + clearance * 1.5);
-  useFrame(({ gl, scene }, dt) => {
+  // Use the seated lens for texture selection as well as the final draw.
+  useLayoutEffect(() => {
+    scene.userData.readingEye = eye;
+    return () => {
+      delete scene.userData.readingEye;
+    };
+  }, [scene, eye]);
+  useFrame((_, dt) => {
     eye.position.set(x, h, z);
     eye.aspect = aspect;
     eye.fov = fov;
@@ -174,8 +181,8 @@ export function Chair({
       0.001
     )
       invalidate();
-    gl.render(scene, eye);
-  }, 1);
+  }, -1);
+  useFrame(({ gl }) => gl.render(scene, eye), 1);
   return (
     <>
       <primitive object={walls} />

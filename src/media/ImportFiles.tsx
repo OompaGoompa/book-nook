@@ -24,9 +24,11 @@ export function releaseFiles(files: Attachment[]) {
 export function ImportFiles({
   book,
   done,
+  manage,
 }: {
   book?: Book;
   done: (b: Book) => void;
+  manage?: (b: Book) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, wait] = useState(false),
@@ -59,13 +61,18 @@ export function ImportFiles({
         }
         next.ebook = ebook;
       }
-      if (audio.length) next.audio = audio;
+      if (audio.length) next.audio = [...(book?.audio ?? []), ...audio];
       if (!input.current?.isConnected) return;
+      if (book?.audio && audio.length && !ebook && manage) {
+        manage(next);
+        refs = [];
+        return;
+      }
       if (
-        book &&
-        ((ebook && book.ebook) || (audio.length && book.audio)) &&
+        ebook &&
+        book?.ebook &&
         !confirm(
-          "Replace the matching attachment and its saved position? Your original files stay in Files.",
+          "Replace the reading copy and its saved position? Your original files stay in Files.",
         )
       )
         return;
@@ -110,7 +117,7 @@ export function ImportFiles({
             : book
               ? "Attach or replace files"
               : "Import from Files"}
-          <small>EPUB, PDF or audio · Select tracks together</small>
+          <small>EPUB, PDF or audio · Select multiple parts for one book</small>
         </span>
         <Icon name="next" size={16} />
       </button>

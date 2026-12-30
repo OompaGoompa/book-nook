@@ -33,12 +33,13 @@ import { Preferences } from "./ui/Preferences";
 import { matches } from "./filters";
 import { ImportFiles, releaseFiles } from "./media/ImportFiles";
 import { Reader } from "./media/Reader";
+import { AudioParts } from "./media/AudioParts";
 import { Player } from "./media/Player";
 import { Continue, Journal, Progress } from "./media/Journal";
 import { ext, native, attached, remember, resume } from "./media/files";
 import "./media/media.css";
 import "./ui/dark.css";
-import { iphone, recovery } from "./platform";
+import { iphone, recovery, send } from "./platform";
 import { displayCase, pageSize, type ShelfView } from "./shelfView";
 import { BookRail, ShelfBar, PullHandle } from "./ui/Shelves";
 import type { Filters } from "./model";
@@ -49,6 +50,7 @@ import "./ui/quiet.css";
 import "./ui/navigation.css";
 import "./companion.css";
 import "./sanctuary.css";
+import "./edges.css";
 import { ChairView } from "./ui/ChairView";
 import { sit, seating, type Seat } from "./sanctuary";
 import { finishTime, useTracking, paper, usePaper, syncTime } from "./tracking";
@@ -111,6 +113,12 @@ function Workspace({ data: d }: { data: Library }) {
     [view, look] = useState<View>({ action: "home" }),
     [message, info] = useState("");
   const screen = useRoomScreen();
+  const [parts, setParts] = useState<Book>();
+  function manageParts(book: Book) {
+    if (listening?.id === book.id) stop();
+    setParts(book);
+    show("parts");
+  }
   const [listening, listen] = useState<Book>(),
     [wide, expand] = useState(false),
     [readingFile, readFile] = useState<Book>();
@@ -281,6 +289,34 @@ function Workspace({ data: d }: { data: Library }) {
   const watched = books.find((b) => b.id === inspection.id);
   const [filters, filter] = useState<Filters>({});
   const [shelf, setShelf] = useState<ShelfView>();
+  useEffect(() => {
+    if (!iphone) return;
+    const mode =
+      screen.full && !modal
+        ? "immersive"
+        : tab !== "Room" || shelf || modal
+          ? "system"
+          : sky.light === "Morning"
+            ? "morning"
+            : "night";
+    function update() {
+      const style =
+        mode === "morning"
+          ? document.documentElement.classList.contains("dark")
+            ? "night"
+            : "day"
+          : mode;
+      void send("display", style).catch(() => {});
+    }
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, [screen.full, modal, tab, !!shelf, sky.light]);
+
   const [lens, setLens] = useState<{ amount: number }>({ amount: 0 });
   function set(f: Filters) {
     filter(f);
@@ -1121,6 +1157,15 @@ function Workspace({ data: d }: { data: Library }) {
           }}
         />
       )}
+      {modal === "parts" && parts && b && (
+        <AudioParts
+          book={parts}
+          close={() => {
+            setParts(undefined);
+            show("details");
+          }}
+        />
+      )}
       {modal === "entry" && (
         <Entry
           book={b}
@@ -1223,7 +1268,14 @@ function Workspace({ data: d }: { data: Library }) {
                 />
               </div>
             )}
-            <ImportFiles book={b} done={mediaDone} />
+            {b.audio && (
+              <button className="parts-entry" onClick={() => manageParts(b)}>
+                <Icon name="list" size={19} />
+                Add or arrange audio parts
+                <Icon name="next" size={16} />
+              </button>
+            )}
+            <ImportFiles book={b} done={mediaDone} manage={manageParts} />
           </div>
           {tab === "Books" && slots.has(b.id) && (
             <button

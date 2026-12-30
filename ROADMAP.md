@@ -15,6 +15,12 @@
 - [ ] Add longer pet routes around several pieces of furniture and paired pet animations.
 - [ ] Add user-created themes and optional furniture sets that can be previewed before applying.
 
+## 2.6.0 · Edge to edge
+
+- The room extends behind the Dynamic Island and home indicator. Tap Full screen to hide the status bar and tap the corner control to return.
+- Enjoy sharper covers in the reading chair and native 3× rendering on supported iPhones. Low graphics remains available.
+- Select several audio files or append more later. Reorder parts and keep timestamps and notes with each retained track.
+
 ## 2.5.0 · My Little World
 
 - [x] Wait for storage to confirm rewards before showing the new balance or ownership.

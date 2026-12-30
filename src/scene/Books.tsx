@@ -164,22 +164,31 @@ function Details({
     },
     [group, cache],
   );
-  useFrame(({ camera, size, gl, invalidate }) => {
+  const modelView = useMemo(() => new T.Matrix4(), []);
+  useFrame(({ camera: overview, scene, size, gl, invalidate }) => {
+    const eye = scene.userData.readingEye as T.PerspectiveCamera | undefined;
+    const camera = eye ?? overview;
     group.updateWorldMatrix(true, false);
     camera.updateMatrixWorld();
-    projection
-      .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-      .multiply(group.matrixWorld);
+    modelView.multiplyMatrices(camera.matrixWorldInverse, group.matrixWorld);
+    projection.multiplyMatrices(camera.projectionMatrix, modelView);
     if (last.equals(projection)) return;
     last.copy(projection);
-    const scale = camera.zoom * (list[0]?.shelf.scale || 1);
+    const worldScale = list[0]?.shelf.scale || 1;
     const candidates: { slot: Slot; distance: number }[] = [];
     for (const slot of list) {
-      const [w, h, d] = slot.size,
-        pixels = Math.max(w, h) * scale * gl.getPixelRatio();
-      if (pixels < (list.length <= 9 ? 500 : 185)) continue;
+      const [w, h, d] = slot.size;
       point.set(...slot.position);
       point.z += d / 2;
+      const depth = eye ? -point.clone().applyMatrix4(modelView).z : 1;
+      if (depth <= 0) continue;
+      const scale =
+        worldScale *
+        (eye
+          ? (size.height * eye.projectionMatrix.elements[5]) / (2 * depth)
+          : camera.zoom);
+      const pixels = Math.max(w, h) * scale * gl.getPixelRatio();
+      if (pixels < (list.length <= 9 ? 500 : 185)) continue;
       point.applyMatrix4(projection);
       if (
         Math.abs(point.x) > 1 + (w * scale) / size.width ||
@@ -369,8 +378,8 @@ export function Lift({
   const invalidate = useThree((state) => state.invalidate);
   const group = useRef<T.Group>(null);
   const map = useMemo(() => {
-    const m = texture(816, 1200, () => {});
-    paint(m.image.getContext("2d")!, s.book, 0, 0, 816, 1200, m, invalidate);
+    const m = texture(1080, 1600, () => {});
+    paint(m.image.getContext("2d")!, s.book, 0, 0, 1080, 1600, m, invalidate);
     return m;
   }, [s, invalidate]);
   useEffect(() => () => map.dispose(), [map]);

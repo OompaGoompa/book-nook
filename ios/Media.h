@@ -328,6 +328,15 @@ static NSURL *mediaURL(NSString *key) {
         self.destination=nil;self.incoming=nil;
         reply(ok||cancel?@"{}":nil,ok||cancel?nil:@"Could not finish");return;
     }
+    // Track positions are indexed within the playlist keyed by its first file.
+    if([op isEqualToString:@"order"] && url){
+        NSString *progress=[@"listen-" stringByAppendingString:key];
+        if([d[@"index"] isKindOfClass:[NSNumber class]] && [d[@"time"] isKindOfClass:[NSNumber class]]){
+            [prefs() setObject:@{@"index":@([d[@"index"] integerValue]), @"time":@([d[@"time"] doubleValue]),
+                @"duration":@([d[@"duration"] doubleValue]), @"speed":@([d[@"speed"] doubleValue]?:1.0)} forKey:progress];
+        }else [prefs() removeObjectForKey:progress];
+        reply(@"{}",nil);return;
+    }
     if([op isEqualToString:@"position"] && url){
         NSString *progress=[@"listen-" stringByAppendingString:key];
         NSString *page=[@"page-" stringByAppendingString:key];

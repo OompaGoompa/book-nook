@@ -13,7 +13,10 @@ export function pixelRatio(
   scale: number,
   touch: boolean,
 ) {
-  const pixels = touch ? 3_400_000 : 3840 * 2160;
+  // Preserve all three physical pixels per point on the largest portrait
+  // phones. Wide tablets stay on the lower memory budget.
+  const phone = touch && Math.min(width, height) <= 480;
+  const pixels = touch ? (phone ? 3_900_000 : 3_400_000) : 3840 * 2160;
   return Math.min(
     Math.max(1.5, scale),
     3,
