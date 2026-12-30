@@ -134,6 +134,7 @@ test("reader and player share a volume, with compact playback controls", async (
   await shot(p, "listen");
   await button(p, "Minimize player").tap();
   await button(p, "Skip forward 15 seconds").tap();
+  await p.waitForTimeout(2300);
   await shot(p, "compact");
   await button(p, "Hide audio controls").tap();
   await button(p, "Show audio controls").tap();

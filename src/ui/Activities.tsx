@@ -4,6 +4,8 @@ import { isPet, pets, type Visit, type Reaction } from "../companions";
 import { PetFace } from "./PetFace";
 import { edit, current } from "../storage";
 import { Icon, Btn, type Glyph } from "./Icon";
+import { Playdates } from "./Playdates";
+import { routine } from "../petLife";
 import { Modal } from "./Entry";
 
 export function useRoomScreen() {
@@ -56,7 +58,7 @@ export function Activities({
 }: {
   room: Room;
   visit: (id: string) => void;
-  roam: () => void;
+  roam: (from?: Item, to?: Item) => void;
   close: () => void;
   hunt: () => void;
   pick: () => void;
@@ -77,7 +79,9 @@ export function Activities({
             <PetFace kind={p.kind} color={p.color} />
             <span>
               {petTitle(p)}
-              <small>{pets[p.kind].label} · Pet, feed or play</small>
+              <small>
+                {pets[p.kind].label} · {routine(room, p).label}
+              </small>
             </span>
             <Icon name="arrow" size={17} />
           </button>
@@ -89,7 +93,7 @@ export function Activities({
           </button>
         )}
         {companions.length > 0 && (
-          <button aria-label="Cozy time" onClick={roam}>
+          <button aria-label="Cozy time" onClick={() => roam()}>
             <span className="activity-icon">
               <Icon name="heart" />
             </span>
@@ -100,6 +104,7 @@ export function Activities({
             <Icon name="arrow" size={17} />
           </button>
         )}
+        <Playdates room={room} roam={roam} decorate={decorate} />
         <button onClick={hunt}>
           <span className="activity-icon">
             <Icon name="spark" />
@@ -223,6 +228,8 @@ export function PetPanel({
             }}
           >
             <option value="None">No accessory</option>
+            <option value="Explorer">Trail jacket</option>
+            <option value="Sailor">Sailor suit</option>
             {(current().rewards?.owned.includes("scarf") ||
               pet.wearable === "Scarf") && (
               <option value="Scarf">Mariner scarf</option>

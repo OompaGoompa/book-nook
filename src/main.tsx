@@ -58,6 +58,7 @@ import {
   Fireflies,
   PetPanel,
 } from "./ui/Activities";
+import { rememberVisit, routine, listeningSpot, friendLevel } from "./petLife";
 import { isPet, pickBook, type Visit, type Reaction } from "./companions";
 function App() {
   const { data, error } = useStore();
@@ -148,6 +149,12 @@ function Workspace({ data: d }: { data: Library }) {
       notify("Can’t open PDF. Reattach an unlocked copy.");
     }
   }
+  const [playingAudio, setPlayingAudio] = useState(false);
+  const listeningNow = !!listening && playingAudio;
+  const playback = useRef(false);
+  useEffect(() => {
+    playback.current = listeningNow;
+  }, [listeningNow]);
   const audioBook =
     listening &&
     books.find(
@@ -158,6 +165,7 @@ function Workspace({ data: d }: { data: Library }) {
       ? listening
       : undefined;
   function stop() {
+    setPlayingAudio(false);
     listen(undefined);
     expand(false);
   }
@@ -179,6 +187,12 @@ function Workspace({ data: d }: { data: Library }) {
   const capture = useRef<(() => string) | null>(null);
   const preview = useRef<((id: string, candidate?: Room) => void) | null>(null);
   const [visit, meet] = useState<Visit>();
+  const [arrival, arrive] = useState("");
+  useEffect(() => {
+    if (!arrival) return;
+    const timer = setTimeout(() => arrive(""), 760);
+    return () => clearTimeout(timer);
+  }, [arrival]);
   const [trip, sendPet] = useState<Outing>();
   const [happy, cheerPets] = useState(false);
   const wins = useRef(d.rewards?.wins ?? 0);
@@ -235,7 +249,9 @@ function Workspace({ data: d }: { data: Library }) {
     }
     meet((prev) => ({ id, reaction, tick: (prev?.tick ?? 0) + 1 }));
   }
-  function decorate(item?: Item) {
+  const [petEditor, openPetEditor] = useState(false);
+  function decorate(item?: Item, choosePet = false) {
+    openPetEditor(choosePet);
     meet(undefined);
     play(false);
     close();
@@ -513,7 +529,7 @@ function Workspace({ data: d }: { data: Library }) {
     modal ||
     matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-  function callPet(target?: Item) {
+  function callPet(target?: Item, from?: Item) {
     show("");
     const residents = room.items.filter((o) => isPet(o) && !o.parent);
     if (!residents.length)
@@ -530,7 +546,7 @@ function Workspace({ data: d }: { data: Library }) {
       : room.items
           .filter((o) => perch(o.kind) || isPet(o))
           .sort((a, b) => priority(a) - priority(b));
-    for (const friend of residents)
+    for (const friend of from ? [from] : residents)
       for (const dest of targets) {
         const plan = outing(room, friend, dest);
         if (plan) {
@@ -545,6 +561,11 @@ function Workspace({ data: d }: { data: Library }) {
       sendPet(undefined);
       return;
     }
+    if (listeningNow) {
+      sendPet((old) => (old && !old.stay ? old : listeningSpot(room)));
+      return;
+    }
+    sendPet((old) => (old?.stay ? undefined : old));
     let n = 0;
     const timer = setInterval(() => {
       if (document.hidden) return;
@@ -554,17 +575,16 @@ function Workspace({ data: d }: { data: Library }) {
       const choices = room.items.filter(
         (o) =>
           o !== friend &&
-          (perch(o.kind) || ["bowl", "toy"].includes(o.kind) || isPet(o)),
+          (perch(o.kind) ||
+            ["bowl", "toy", "mouse"].includes(o.kind) ||
+            isPet(o)),
       );
       if (!choices.length) return;
-      const preferred =
-        friend.nature === "Sleepy"
-          ? "petbed"
-          : friend.nature === "Playful"
-            ? "toy"
-            : "bowl";
+      const preferred = routine(room, friend).target;
       choices.sort(
-        (a, b) => Number(b.kind === preferred) - Number(a.kind === preferred),
+        (a, b) =>
+          Number(b.kind === preferred || b.id === preferred) -
+          Number(a.kind === preferred || a.id === preferred),
       );
       const offset = Math.floor(n++ / residents.length);
       for (let k = 0; k < choices.length; k++) {
@@ -580,16 +600,48 @@ function Workspace({ data: d }: { data: Library }) {
       }
     }, 24000);
     return () => clearInterval(timer);
-  }, [paused, room.items]);
+  }, [paused, room.items, listeningNow]);
   useEffect(() => {
-    if (trip) {
+    if (trip && !trip.stay) {
+      const arrival = setTimeout(
+        () => {
+          const library = current(),
+            at = activeRoom(library);
+          if (document.hidden || at.id !== room.id) return;
+          const updated = rememberVisit(at, trip);
+          if (at === updated) return;
+          save({
+            ...library,
+            rooms: library.rooms.map((r) => (r.id === at.id ? updated : r)),
+          });
+          const bond = updated.friendships?.find(
+            (f) =>
+              [f.a, f.b].includes(trip.pet) && [f.a, f.b].includes(trip.target),
+          );
+          if (bond && (bond.visits <= 3 || bond.visits === 7))
+            notify(
+              friendLevel(bond.visits) +
+                " · " +
+                bond.visits +
+                " playdate" +
+                (bond.visits === 1 ? "" : "s"),
+            );
+        },
+        Math.max(1000, trip.distance * 700) + 650,
+      );
       const stop = setTimeout(
-        () => sendPet(undefined),
+        () =>
+          sendPet(
+            playback.current ? listeningSpot(activeRoom(current())) : undefined,
+          ),
         Math.max(2000, trip.distance * 1400) + 5700,
       );
-      return () => clearTimeout(stop);
+      return () => {
+        clearTimeout(arrival);
+        clearTimeout(stop);
+      };
     }
-  }, [trip]);
+  }, [trip, room.id]);
   const sequence = active && viewing ? inCase : onDisplay;
   const cursor = sequence.findIndex((s) => s.book.id === selected);
   const reading = modal === "details" && tab === "Room" && cursor >= 0;
@@ -648,10 +700,11 @@ function Workspace({ data: d }: { data: Library }) {
             <Scene
               seat={seat}
               library={books}
+              destinations={d.rooms}
               outing={paused ? undefined : trip}
               happy={happy && !paused}
               obscured={!!readingFile || wide || modal === "play"}
-              resting={!!readingFile || !!audioBook}
+              resting={!!readingFile || listeningNow}
               capture={capture}
               full={screen.full}
               visit={visit}
@@ -680,7 +733,19 @@ function Workspace({ data: d }: { data: Library }) {
                 chosen,
               }}
               pick={(i) => {
-                if (!editing && ["petbed", "bowl", "toy"].includes(i.kind)) {
+                if (!editing && i.kind === "door") {
+                  const dest = d.rooms.find((r) => r.id === i.destination);
+                  if (!dest)
+                    return notify("This doorway no longer connects to a room.");
+                  sendPet(undefined);
+                  arrive(dest.name);
+                  save({ ...current(), active: dest.id });
+                  return;
+                }
+                if (
+                  !editing &&
+                  ["petbed", "bowl", "toy", "mouse"].includes(i.kind)
+                ) {
                   callPet(i);
                   return;
                 }
@@ -917,6 +982,7 @@ function Workspace({ data: d }: { data: Library }) {
             )}
             {editing && (
               <Editor
+                petsFirst={petEditor}
                 {...{ room, books, chosen, pick, snap, notify, preview }}
                 toggle={() => setSnap(!snap)}
                 close={() => toggle(false)}
@@ -988,6 +1054,11 @@ function Workspace({ data: d }: { data: Library }) {
             }}
           />
         )}
+        {arrival && (
+          <div role="status" key={arrival} className="arrival">
+            <strong>{arrival}</strong>
+          </div>
+        )}
         {hunt && <Fireflies close={() => play(false)} />}
         {pet && visit && isPet(pet) && (
           <PetPanel
@@ -1004,7 +1075,7 @@ function Workspace({ data: d }: { data: Library }) {
         <Activities
           room={room}
           visit={greet}
-          roam={() => callPet()}
+          roam={(from, to) => callPet(to, from)}
           close={close}
           help={() => show("help")}
           hunt={() => {
@@ -1014,7 +1085,7 @@ function Workspace({ data: d }: { data: Library }) {
           }}
           canPick={onDisplay.length > 0}
           pick={surprise}
-          decorate={() => decorate()}
+          decorate={() => decorate(undefined, true)}
         />
       )}
       <Preferences {...{ modal, close, d, notify }} />
@@ -1333,6 +1404,7 @@ function Workspace({ data: d }: { data: Library }) {
         <Player
           key={audioBook.audio![0].key}
           book={audioBook}
+          onPlaying={setPlayingAudio}
           close={stop}
           visible={
             !modal &&

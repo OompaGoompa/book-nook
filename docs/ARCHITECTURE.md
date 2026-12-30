@@ -1,5 +1,9 @@
 # Architecture
 
+Room links are reciprocal floor objects with a destination room ID. `src/doors.ts` plans both placements before saving either. Deletion reconciles both ends in the same undoable layout. Duplicating a room skips its doors. Room links and friendship counts are optional, so older version 2 libraries open without conversion.
+
+`src/petLife.ts` tracks each pair by sorted pet IDs in its room. Only arrivals count. The paths and listening poses from `src/roam.ts` are transient. A pet's saved floor position stays unchanged. `buyOrClaim` in storage keeps the last confirmed ledger visible until the browser or iPhone finishes writing.
+
 React renders the navigation, editor and dialogs. Tailwind utilities and src/style.css handle layout. The scene uses React Three Fiber, Three.js and Drei OrbitControls. Vite builds a static app and generates a precache manifest from the finished files.
 
 ## Data flow

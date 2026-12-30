@@ -9,6 +9,7 @@ export type Outing = {
   kind: string;
   points: Stop[];
   distance: number;
+  stay?: boolean;
 };
 export const perch = (kind: string) =>
   ["petbed", "chair", "sofa", "club", "loveseat"].includes(kind);

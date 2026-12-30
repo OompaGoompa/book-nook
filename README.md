@@ -10,7 +10,15 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.4.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.5.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+
+## My Little World
+
+Tap the **room name** and create a second room. In **Doorways**, choose **Connect** beside a destination. Tap the moonlit door to cross, or use the list of rooms. Each side has its own position and finish under **Edit**. Removing one end unlinks both. Books are shared between rooms. Shelves, pets and furniture stay in their respective rooms.
+
+In **Pets**, choose **Find a playmate** to put a second pet on the floor. Pick a pair and start a playdate. They remember their visits, become close friends after three meetings and best pals at seven. Paths need floor space and room motion. At breakfast pets seek the bowl, and at bedtime they look for a bed. While an audiobook plays in the minimized player, a companion settles on a reachable bed or chair. Visit a pet to choose a trail jacket or sailor suit.
+
+<img src="docs/screenshots/portal.png" width="225" alt="A moon door in the reading room leads to the Man Cave"> <img src="docs/screenshots/koda.png" width="225" alt="Koda the husky wearing a sailor suit"> <img src="docs/screenshots/friends-saved.png" width="225" alt="A saved playdate between two pets">
 
 ## Living rooms
 

@@ -85,11 +85,14 @@ const item = z.object({
   parent: str.optional(),
   petName: str.max(32).optional(),
   displayBook: str.optional(),
+  destination: str.optional(),
   channel: z.number().int().min(0).max(3).optional(),
   off: z.boolean().optional(),
   nature: z.enum(["Curious", "Sleepy", "Playful"]).optional(),
   affection: z.number().int().nonnegative().optional(),
-  wearable: z.enum(["Bow", "Crown", "None", "Scarf"]).optional(),
+  wearable: z
+    .enum(["Bow", "Crown", "None", "Scarf", "Explorer", "Sailor"])
+    .optional(),
   model: str.optional(),
   modelTitle: str.optional(),
   modelCategory: str.optional(),
@@ -111,6 +114,9 @@ const room = z.object({
   id: str,
   name: str,
   wall: str,
+  friendships: z
+    .array(z.object({ a: str, b: str, visits: z.number().int().positive() }))
+    .optional(),
   template: z.literal("cave").optional(),
   paper: z.enum(["Plain", "Botanical", "Stars", "Stone"]).optional(),
   curtains: str.regex(/^#[a-f0-9]{6}$/i).optional(),

@@ -11,17 +11,22 @@ export function Player({
   book,
   close,
   visible,
+  onPlaying,
   expand,
   wide,
 }: {
   book: Book;
   close: () => void;
   visible: boolean;
+  onPlaying: (playing: boolean) => void;
   wide: boolean;
   expand: (v: boolean) => void;
 }) {
   const [hidden, hide] = useState(false);
   const [s, set] = useState(idle);
+  useEffect(() => {
+    onPlaying(s.playing);
+  }, [s.playing, onPlaying]);
   const send = useRef<ReturnType<typeof player> | null>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   useEffect(() => {

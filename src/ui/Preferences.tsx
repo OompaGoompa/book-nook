@@ -1,3 +1,5 @@
+import { Doorways } from "./Doorways";
+import { paired } from "../doors";
 import { fullBackup, restoreBackup } from "../media/backup";
 import { totals, history, byDay, duration } from "../sessions";
 import { Appearance } from "./Appearance";
@@ -32,7 +34,12 @@ export function Preferences({
     for (let n = 2; d.rooms.some((r) => r.name === title); n++)
       title = (name.trim() || base) + " " + n;
     const r = copy
-      ? { ...room, id: id(), name: title }
+      ? {
+          ...room,
+          id: id(),
+          name: title,
+          items: room.items.filter((i) => i.kind !== "door"),
+        }
       : newRoom(title, cave ? "cave" : undefined);
     save(
       updateBooks({ ...d, rooms: [...d.rooms, r], active: r.id }, d.books),
@@ -55,6 +62,7 @@ export function Preferences({
             {r.name}
           </button>
         ))}
+        {d.rooms.length > 1 && <Doorways d={d} close={close} />}
         <input
           className="mt-4"
           placeholder="Room name"
@@ -102,7 +110,10 @@ export function Preferences({
             onClick={() => {
               if (confirm("Remove this layout? Your books will stay.")) {
                 const rooms = d.rooms.filter((r) => r !== room);
-                save({ ...d, rooms, active: rooms[0].id }, "layout");
+                save(
+                  { ...d, rooms: paired(rooms), active: rooms[0].id },
+                  "layout",
+                );
                 close();
               }
             }}

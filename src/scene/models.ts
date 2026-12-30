@@ -12,6 +12,7 @@ import {
   type Shapes,
 } from "./shapes";
 import { pets, type Species } from "../companions";
+import { door } from "./door";
 import { extras, television } from "./furnishings";
 import { flames } from "./Embers";
 import { drawPet } from "./companion";
@@ -484,6 +485,15 @@ interface Spec {
   minutes?: number;
 }
 export const registry: Record<string, Spec> = {
+  door: {
+    category: "Doorways",
+    title: "Moon door",
+    w: 1.66,
+    h: 2.73,
+    d: 0.68,
+    color: "#21645c",
+    draw: door,
+  },
   ...extras,
   ...Object.fromEntries(
     ["Bookcase", "Crowned bookcase", "Open ledge shelf"].map((title, i) => [
@@ -941,7 +951,7 @@ export const registry: Record<string, Spec> = {
     surface: true,
   },
 };
-export function model(i: Item) {
+export function model(i: Item, title?: string) {
   const spec = registry[i.kind];
   if (["shelf", "arch", "ladder"].includes(i.kind)) return shelf(i);
   const b = builder(
@@ -957,6 +967,7 @@ export function model(i: Item) {
   else if (i.kind === "armory") armory(b, i.color, i.rack);
   else if (i.kind === "arcade" || i.kind === "nova")
     cabinet(i.kind === "nova", i.favoriteGame)(b, i.color);
+  else if (i.kind === "door") door(b, i.color, title);
   else if (i.kind === "tv") television(b, i.color, i.channel);
   else
     spec.draw(b, i.kind === "lamp" && i.off ? shade(i.color, 0.52) : i.color);

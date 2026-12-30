@@ -10,7 +10,9 @@ import "./catalog.css";
 
 const pictures: Record<string, string> = previews;
 const entries = Object.entries(registry);
-const builtins = entries.filter(([, s]) => s.category !== "Pets");
+const builtins = entries.filter(
+  ([kind, s]) => kind !== "door" && s.category !== "Pets",
+);
 export const groups = [...new Set(builtins.map(([, s]) => s.category))].sort();
 export type Imported = Pick<Item, "model" | "modelTitle" | "modelCategory">;
 

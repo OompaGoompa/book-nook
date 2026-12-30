@@ -12,6 +12,8 @@ All bundled artwork is original to Books & Paws, generated in code and released 
 | --- | --- |
 | Midnight cat, open book and full moon icon in 192, 512, 1024 and 2048 pixels | public/mark.svg and scripts-icons.cjs |
 | Morning, evening and night illustrations | Inline SVG landscapes in src/ui/Navigation.tsx |
+| Moon door, brass fittings, stained glass and destination plaques | src/scene/door.ts |
+| Husky, otter, sailor suit, trail jacket, felt mouse and matching pet portraits | src/scene/companion.tsx, src/scene/furnishings.ts and src/ui/PetFace.tsx |
 | Pet bed, bowl, yarn ball, television and landscapes, book stand and Firefly lamp | src/scene/furnishings.ts |
 | Mariner scarf, Comet blade and striped lap blanket | src/scene/companion.tsx, relics.ts and Chair.tsx |
 | Interface symbols | Inline SVG paths in src/ui/Icon.tsx |

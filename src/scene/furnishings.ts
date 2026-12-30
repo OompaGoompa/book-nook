@@ -72,6 +72,32 @@ export function television(
   panel(screen, 0, 0.76, 0.114, 2.04, 1.15);
 }
 export const extras = {
+  mouse: {
+    title: "Felt mouse",
+    category: "Pet care",
+    keywords: "play toy",
+    w: 0.49,
+    d: 0.46,
+    h: 0.25,
+    color: "#9786c2",
+    draw: ({ ball, line }: Shapes, c: string) => {
+      ball(c, 0, 0.105, 0, 0.124, 0.11, 0.162);
+      for (const s of [-1, 1]) {
+        ball(c, s * 0.092, 0.183, 0.048, 0.059, 0.061, 0.03);
+        ball("#ffb5aa", s * 0.092, 0.185, 0.069, 0.044, 0.041, 0.011);
+        ball("#261c35", s * 0.052, 0.131, 0.139, 0.016);
+      }
+      ball("#e48589", 0, 0.089, 0.164, 0.022);
+      line(
+        "#c5837f",
+        0.011,
+        [0, 0.084, -0.13],
+        [0.058, 0.024, -0.207],
+        [0.184, 0.02, -0.142],
+        [0.193, 0.02, -0.038],
+      );
+    },
+  },
   tv: {
     title: "Television",
     category: "Appliances",

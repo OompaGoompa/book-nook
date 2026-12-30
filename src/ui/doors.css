@@ -1,0 +1,95 @@
+.passages {
+  background: linear-gradient(122deg, #60907417, #d799441b);
+  border: 1px solid #7b8e7629;
+  border-radius: 19px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.passage-heading,
+.destination {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.passage-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.passage-heading h3 {
+  font: bold 21px Georgia;
+}
+.passage-heading span,
+.passages p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.passages p {
+  margin: 7px 0 11px;
+}
+.passages [role="alert"] {
+  font-weight: 600;
+}
+.destination {
+  padding: 9px 0;
+  border-top: 1px solid #90826c40;
+}
+.destination b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.destination button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.porthole {
+  height: 36px;
+  width: 31px;
+  border-radius: 18px 18px 6px 6px;
+  display: grid;
+  place-items: center;
+  color: white;
+  box-shadow:
+    inset 0 0 0 2px #c5924f,
+    inset 0 0 0 20px #16262e54;
+}
+.arrival {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(ellipse at 50% 45%, transparent 15%, #132436 80%);
+  animation: step-in 0.72s ease-out forwards;
+  display: grid;
+  place-items: center;
+}
+.arrival strong {
+  padding: 14px 26px;
+  color: #fff4d2;
+  background: #153438ee;
+  border: 1px solid #f2bd7a;
+  border-radius: 24px;
+  font: bold 20px Georgia;
+  max-width: 85%;
+  overflow-wrap: anywhere;
+}
+@keyframes step-in {
+  0% {
+    opacity: 1;
+    background-color: #172d33;
+  }
+  55% {
+    opacity: 1;
+    background-color: transparent;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival {
+    display: none;
+  }
+}

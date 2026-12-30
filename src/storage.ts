@@ -1,3 +1,4 @@
+import { paired } from "./doors";
 import Dexie from "dexie";
 import { create } from "zustand";
 import { initial } from "./sample";
@@ -15,6 +16,7 @@ interface State {
   undo: History[];
   redo: History[];
   error: string;
+  rewardWrite?: { key: string; before: Library["rewards"] };
 }
 export const useStore = create<State>(() => ({
   data: null,
@@ -63,15 +65,45 @@ export function save(
       });
     });
 }
+// Keep the displayed balance and unlocks on the last confirmed transaction.
+export function buyOrClaim(
+  key: string,
+  change: (data: Library) => Library,
+  done: (ok: boolean) => void,
+) {
+  if (useStore.getState().rewardWrite) return;
+  const data = current(),
+    next = change(data);
+  if (next === data) return;
+  const write = { key, before: data.rewards };
+  useStore.setState({ rewardWrite: write });
+  save(next, "keep", (ok) => {
+    if (useStore.getState().rewardWrite !== write) return;
+    const latest = current();
+    useStore.setState({
+      rewardWrite: undefined,
+      ...(!ok && latest.rewards === next.rewards
+        ? { data: { ...latest, rewards: write.before } }
+        : {}),
+    });
+    done(ok);
+  });
+}
 const snapshot = ({ rooms, active }: Library) => ({ rooms, active });
 export async function restore(data: Library) {
   await table.put(data, "current");
-  useStore.setState({ data, undo: [], redo: [], error: "" });
+  useStore.setState({
+    data,
+    undo: [],
+    redo: [],
+    error: "",
+    rewardWrite: undefined,
+  });
 }
 export function edit(room: Room) {
   const d = current();
   save(
-    { ...d, rooms: d.rooms.map((r) => (r.id === room.id ? room : r)) },
+    { ...d, rooms: paired(d.rooms.map((r) => (r.id === room.id ? room : r))) },
     "layout",
   );
 }

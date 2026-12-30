@@ -15,7 +15,9 @@ test("pet levels unlock a bow and the room remembers weather", async ({
   await tap("Pets");
   await tap("Visit Maple");
   const accessory = page.getByLabel("Accessory");
-  await expect(accessory.locator("option").nth(1)).toBeDisabled();
+  await expect(
+    accessory.getByRole("option", { name: "Bow", exact: true }),
+  ).toBeDisabled();
   await tap("Rename pet");
   await page.getByLabel("Personality").selectOption("Playful");
   await tap("Save name");

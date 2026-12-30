@@ -1,0 +1,62 @@
+.playdate {
+  background: linear-gradient(125deg, #679d861c, #dca15b26);
+  padding: 15px;
+  border-radius: 22px;
+  margin: 8px 0;
+}
+.playdate > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.playdate .friends {
+  position: relative;
+  margin: 8px 0;
+  gap: 26px;
+}
+.friends label {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+.friends select {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.friends > span {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  color: #c46244;
+}
+.playdate progress::-webkit-progress-bar {
+  background: #8e825032;
+  border-radius: 8px;
+}
+.playdate progress::-webkit-progress-value {
+  background: #4c8c79;
+  border-radius: 8px;
+}
+.playdate progress {
+  appearance: none;
+  border: 0;
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: #479179;
+  margin: 10px 0;
+}
+dialog .pastimes .playdate button.primary {
+  background: #255342;
+  color: white;
+  display: flex;
+  justify-content: center;
+  min-height: 46px;
+  width: 100%;
+  padding: 9px;
+}

@@ -16,14 +16,16 @@ export function drawPet(
   species: Species,
   wearable?: Item["wearable"],
 ) {
-  const rabbit = species === "bunny",
+  const husky = species === "husky",
+    otter = species === "otter",
+    rabbit = species === "bunny",
     panda = species === "panda",
     raccoon = species === "raccoon",
     fox = species === "fox",
     dog = species === "dog",
     cat = species === "cat";
   const mask = "#392f34";
-  const boots = fox || panda || raccoon ? mask : color;
+  const boots = husky ? cream : fox || panda || raccoon ? mask : color;
   const dark = shade(color, 0.49);
   const head = builder(),
     tail = builder(),
@@ -52,6 +54,32 @@ export function drawPet(
     foot.position.set(0.345 * d, 0.19, 0.1);
     b.group.add(foot);
     ball(color, 0.147 * d, -0.039, 0, 0.19, 0.181, 0.218);
+    if (husky) {
+      ball(
+        "#fff5e4",
+        d * 0.136,
+        -0.036,
+        0.164,
+        0.155,
+        0.125,
+        0.066,
+        0,
+        0,
+        d * 0.34,
+      );
+      ball(cream, d * 0.034, 0.03, 0.188, 0.048, 0.135, 0.043, 0, 0, d * 0.15);
+    }
+    if (otter) {
+      ball("#eac395", d * 0.079, -0.081, 0.18, 0.145, 0.107, 0.071);
+      for (let k = 0; k < 3; k++)
+        line(
+          "#48302c",
+          0.005,
+          [d * 0.14, -0.07 - k * 0.03, 0.235],
+          [d * 0.24, -0.066 - k * 0.037, 0.233],
+          [d * 0.323, -0.043 - k * 0.052, 0.21],
+        );
+    }
     if (fox)
       ball(
         cream,
@@ -83,6 +111,7 @@ export function drawPet(
     }
     ball(cream, d * 0.064, -0.086, 0.227, 0.093, 0.073, 0.051);
     const x = 0.138 * d;
+    if (husky) eyes.ball("#53acd3", x, 0.006, 0.225, 0.057, 0.065, 0.033);
     eyes.ball(ink, x, 0.006, 0.225, 0.048, 0.058, 0.032);
     eyes.ball("#fffdf0", x - 0.012, 0.026, 0.253, 0.014);
     smile.line(
@@ -101,10 +130,13 @@ export function drawPet(
       [0.064 * d, -0.103, 0.276],
     );
     const ear = builder();
-    if (fox) {
+    if (fox || husky) {
       ear.tube(mask, 0, 0.104, 0, 0.01, 0.274, 0.152, 0, 0, 5);
       ear.tube(color, 0, 0.063, 0, 0.041, 0.212, 0.158, 0, 0, 5);
       ear.tube(cream, 0, 0.059, 0.064, 0.007, 0.163, 0.091, 0, 0, 5);
+    } else if (otter) {
+      ear.ball(color, 0, 0, 0, 0.078, 0.068, 0.044);
+      ear.ball(dark, 0, 0, 0.033, 0.05, 0.043, 0.022);
     } else if (panda || raccoon) {
       ear.ball(panda ? mask : color, 0, 0.024, 0, 0.124, 0.126, 0.076);
       ear.ball(panda ? "#946868" : mask, 0, 0.03, 0.044, 0.078, 0.082, 0.04);
@@ -146,7 +178,7 @@ export function drawPet(
   }
   ball(color, 0, 0.037, -0.012, 0.318, 0.259, 0.258);
   ball(
-    dog || panda || fox || raccoon ? ink : "#783c3c",
+    dog || panda || fox || raccoon || husky || otter ? ink : "#783c3c",
     0,
     -0.058,
     0.274,
@@ -179,7 +211,29 @@ export function drawPet(
   }
   if (rabbit) tail.ball(cream, 0.11, 0.046, 0.03, 0.142);
   else if (panda) tail.ball(mask, 0.068, 0.037, 0.016, 0.113);
-  else if (fox || raccoon) {
+  else if (husky) {
+    for (let k = 0; k < 11; k++) {
+      const a = k * 0.41;
+      tail.ball(
+        k > 7 ? cream : color,
+        0.22 * Math.sin(a),
+        0.2 - 0.198 * Math.cos(a),
+        -0.016 * k,
+        0.106,
+        0.1,
+        0.083,
+      );
+    }
+  } else if (otter) {
+    tail.line(
+      dark,
+      0.093,
+      [0, 0, 0],
+      [0.23, 0.022, -0.09],
+      [0.32, 0.083, 0.018],
+      [0.37, 0.095, 0.177],
+    );
+  } else if (fox || raccoon) {
     for (let j = 0; j < 7; j++) {
       const c = fox ? (j >= 5 ? cream : color) : j % 2 === 0 ? mask : color;
       const radius = 0.085 + 0.042 * Math.sin((j * Math.PI) / 6);
@@ -203,6 +257,34 @@ export function drawPet(
       [0.17, 0.319, 0.045],
     );
     tail.ball(cream, 0.17, 0.323, 0.045, 0.077, 0.093, 0.076);
+  }
+  if (wearable === "Explorer" || wearable === "Sailor") {
+    const trail = wearable === "Explorer",
+      coat = trail ? "#20625a" : "#253d68",
+      stripe = trail ? "#f3b13f" : "#fff6d8";
+    b.ball(coat, 0.1, 0.277, -0.073, 0.432, 0.268, 0.378);
+    for (let j = 0; j < 3; j++)
+      b.ball(
+        stripe,
+        0.12 + j * 0.104,
+        0.299,
+        -0.074,
+        0.037,
+        0.273 - j * j * 0.013,
+        0.386 - j * j * 0.016,
+      );
+    b.ball(coat, -0.13, 0.329, 0.125, 0.328, 0.109, 0.303);
+    b.ball(stripe, -0.101, 0.252, 0.448, 0.072, 0.079, 0.026);
+    b.ball("#b95b32", -0.101, 0.25, 0.468, 0.039, 0.042, 0.017);
+    if (!trail) {
+      head.tube("#fff6dc", 0, 0.272, -0.02, 0.166, 0.082, 0.141);
+      head.tube(coat, 0, 0.234, -0.02, 0.145, 0.03);
+      head.ball("#ce5037", 0, 0.329, -0.02, 0.047);
+    } else {
+      b.box("#934426", 0.392, 0.378, 0.175, 0.228, 0.213, 0.169, 0.048);
+      b.box("#d27f42", 0.392, 0.405, 0.252, 0.22, 0.101, 0.051, 0.02);
+      b.ball(stripe, 0.392, 0.39, 0.279, 0.028);
+    }
   }
   if (wearable === "Scarf") {
     b.ball("#26658b", -0.158, 0.321, 0.157, 0.309, 0.105, 0.257);
@@ -285,6 +367,7 @@ function path(room: Room, item: Item) {
 }
 export function Companion({
   object,
+  playmate,
   trip,
   happy,
   visit,
@@ -295,6 +378,7 @@ export function Companion({
 }: {
   object: T.Group;
   trip?: Outing;
+  playmate?: Outing;
   happy?: boolean;
   item: Item;
   room: Room;
@@ -370,7 +454,7 @@ export function Companion({
   const departure = useRef(0);
   useLayoutEffect(() => {
     departure.current = performance.now();
-  }, [trip]);
+  }, [trip, playmate]);
   useLayoutEffect(() => {
     elapsed.current = action ? 0 : 5;
     invalidate();
@@ -393,11 +477,13 @@ export function Companion({
     const u = t / duration,
       wave = Math.sin(u * Math.PI),
       power = reduced ? 0 : wave;
-    const visiting = trip && t >= journey && t <= duration - journey;
+    const visiting =
+      trip && t >= journey && (trip.stay || t <= duration - journey);
     const sleep = action === "Nap" || !!(visiting && perch(trip.kind));
     const play =
       visiting &&
       (trip.kind === "toy" ||
+        trip.kind === "mouse" ||
         room.items.some((o) => o.id === trip.target && isPet(o)));
     const snack = visiting && trip.kind === "bowl";
     const stroll =
@@ -410,7 +496,10 @@ export function Companion({
     );
     object.rotation.y = 0;
     if (trip) {
-      const pct = Math.min(1, Math.min(t, duration - t) / journey);
+      const pct = Math.min(
+        1,
+        (trip.stay ? t : Math.min(t, duration - t)) / journey,
+      );
       const pt = position(trip, pct),
         a = (item.angle * Math.PI) / 180,
         dx = pt.x - item.x,
@@ -423,8 +512,34 @@ export function Companion({
       const at = room.items.find((o) => o.id === trip.target);
       if (at && (snack || play))
         object.rotation.y = Math.atan2(at.x - pt.x, at.z - pt.z) - a;
+      if (at && sleep) object.rotation.y = (at.angle * Math.PI) / 180 - a;
+      if (!visiting && t > 0 && t < duration) {
+        const next = position(
+          trip,
+          Math.max(0, Math.min(1, pct + (t < journey ? 0.012 : -0.012))),
+        );
+        const yaw = Math.atan2(next.x - pt.x, next.z - pt.z) - a;
+        object.rotation.y =
+          Math.atan2(Math.sin(yaw), Math.cos(yaw)) *
+          Math.min(1, t * 4, (duration - t) * 4);
+      }
     }
-    const beat = action === "Dance" || play ? Math.sin(14 * t) * power : 0;
+    let beat = action === "Dance" || play ? Math.sin(14 * t) * power : 0;
+    if (playmate && !reduced) {
+      const arrival = Math.max(1, playmate.distance * 0.7);
+      const clock = (performance.now() - departure.current) / 1000;
+      const at = position(playmate, Math.min(1, clock / arrival));
+      const angle =
+        Math.atan2(at.x - item.x, at.z - item.z) - (item.angle * Math.PI) / 180;
+      object.rotation.y =
+        Math.atan2(Math.sin(angle), Math.cos(angle)) *
+        Math.min(1, clock * 2, Math.max(0, (arrival + 5.7 - clock) * 1.6));
+      beat =
+        clock > arrival && clock < arrival + 5
+          ? Math.sin((clock - arrival) * 10) * 0.72
+          : 0;
+      if (clock < arrival + 5.7) invalidate();
+    }
     const high = action === "High five" ? Math.min(1, power * 1.6) : 0;
     rig.paw.rotation.x = -1.84 * high - 0.83 * Math.max(0, beat);
     rig.paw.rotation.z = 0.31 * high * Math.sin(t * 13);
@@ -450,7 +565,12 @@ export function Companion({
     rig.head.position.y = sleep
       ? 0.287
       : 0.43 +
-        power * (action === "Treat" ? -0.064 : 0.043) +
+        power *
+          (snack
+            ? -0.119 + 0.046 * Math.sin(14 * t)
+            : action === "Treat"
+              ? -0.064
+              : 0.043) +
         0.06 * Math.abs(beat);
     rig.tail.rotation.z = sleep ? -0.77 : 0.53 * power * Math.sin(15 * t);
     rig.left.rotation.z = 0.27 + 0.24 * power * Math.sin(t * 12);

@@ -43,6 +43,7 @@ const outfits = [
   ["#505779", "#527397", "#67416b", "#8e91bb", "Stars"],
 ] as const;
 export function Editor({
+  petsFirst,
   room: r,
   books,
   chosen,
@@ -56,6 +57,7 @@ export function Editor({
   room: Room;
   books: Book[];
   chosen?: string;
+  petsFirst?: boolean;
   pick: (id?: string) => void;
   preview: Preview;
   snap: boolean;
@@ -65,7 +67,7 @@ export function Editor({
 }) {
   const { undo, redo, data } = useStore();
   const earned = sum(history(data!)).seconds / 60;
-  const [mode, set] = useState("Objects");
+  const [mode, set] = useState(petsFirst ? "Pets" : "Objects");
   const i = r.items.find((o) => o.id === chosen);
   const cases = r.items.filter((o) => onShelf(o.kind));
   const shelf = i
@@ -101,7 +103,7 @@ export function Editor({
       !window.confirm(
         "Reset furniture in " +
           r.name +
-          "? This replaces furniture and decorations, including imported pieces. Your books, bookcases, shelf arrangements and room finishes will stay. You can undo this.",
+          "? This replaces furniture and decorations, including imported pieces and connected doors. Your books, bookcases, shelf arrangements and room finishes will stay. You can undo this.",
       )
     )
       return;
@@ -184,6 +186,10 @@ export function Editor({
               {r.items.map((o, j) => (
                 <option key={o.id} value={o.id}>
                   {j + 1}. {spec(o).title}
+                  {o.kind === "door"
+                    ? " → " +
+                      data?.rooms.find((r) => r.id === o.destination)?.name
+                    : ""}
                 </option>
               ))}
             </select>
@@ -243,6 +249,13 @@ export function Editor({
               aria-label="Delete object"
               title={"Remove " + spec(i).title + " from room"}
               onClick={() => {
+                if (
+                  i.kind === "door" &&
+                  !confirm(
+                    "Remove both ends of this doorway? You can undo this.",
+                  )
+                )
+                  return;
                 edit(remove(r, i));
                 browse(returnTo);
               }}
@@ -514,12 +527,18 @@ export function Editor({
 
               <div className="item-actions">
                 {" "}
-                <Btn
-                  name="copy"
-                  title="Duplicate"
-                  label="Duplicate"
-                  click={() => change(copyItem(i), true)}
-                />
+                {i.kind === "door" ? (
+                  <strong style={{ overflowWrap: "anywhere" }}>
+                    To {data?.rooms.find((r) => r.id === i.destination)?.name}
+                  </strong>
+                ) : (
+                  <Btn
+                    name="copy"
+                    title="Duplicate"
+                    label="Duplicate"
+                    click={() => change(copyItem(i), true)}
+                  />
+                )}
               </div>
               {clear}
             </div>

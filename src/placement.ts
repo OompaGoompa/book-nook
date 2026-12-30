@@ -174,6 +174,7 @@ export function place(
 export function remove(room: Room, i: Item): Room {
   return {
     ...room,
+    friendships: room.friendships?.filter((f) => f.a !== i.id && f.b !== i.id),
     items: room.items.filter((o) => o.id !== i.id && o.parent !== i.id),
     order: room.order.map((p) =>
       p.shelf === i.id || p.stored === i.id
@@ -237,6 +238,7 @@ export function swapStyle(room: Room, item: Item, kind: string) {
   }
 }
 export function resetFurniture(room: Room) {
+  room = { ...room, friendships: undefined };
   const starter = newRoom(room.name, room.template);
   const base = starter.items.find((i) => onShelf(i.kind))!;
   const cases = room.items.filter((i) => onShelf(i.kind));

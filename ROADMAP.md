@@ -2,6 +2,11 @@
 
 ## Next ideas
 
+- [ ] Add framed photos and custom wallpaper, seasonal scenery and a preview before applying a room theme.
+- [ ] Prototype an open book in the seated view with readable pages and gesture controls.
+- [ ] Detect embedded audiobook art and chapter markers during local import.
+- [ ] Add tabletop pool, darts and personal game records.
+
 - [ ] Add a shelf of saved collectible finishes with custom names, collection notes and close-up lighting controls.
 - [ ] Add a falling-star catcher and a block puzzle with illustrated game previews.
 - [ ] Give Postcards interlocking jigsaw shapes, room scenes and a choice of difficulty. The current game uses square picture tiles.
@@ -9,6 +14,13 @@
 - [ ] Offer a choice of focal shelf for rooms with several cases and a saved viewing angle per chair.
 - [ ] Add longer pet routes around several pieces of furniture and paired pet animations.
 - [ ] Add user-created themes and optional furniture sets that can be previewed before applying.
+
+## 2.5.0 · My Little World
+
+- [x] Wait for storage to confirm rewards before showing the new balance or ownership.
+- [x] Add paired, movable doors between existing layouts and keep their books intact.
+- [x] Give pets shared playdates, friendships and daily routines. Add Koda the husky, Pebble the otter, two outfits and a felt mouse.
+- [x] Let a pet curl up on a reachable cushion during audiobook playback.
 
 ## 2.4.0 · Living rooms
 

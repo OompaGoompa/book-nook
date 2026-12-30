@@ -17,6 +17,22 @@ export const pets = {
     happy: "Tail wagging",
     snack: "A crunchy biscuit",
   },
+  husky: {
+    color: "#62768d",
+    height: 0.96,
+    label: "Husky",
+    name: "Koda",
+    happy: "A tiny howl",
+    snack: "Turkey bites",
+  },
+  otter: {
+    color: "#885536",
+    height: 0.78,
+    label: "Otter",
+    name: "Pebble",
+    happy: "A cheerful squeak",
+    snack: "Fish nuggets",
+  },
   bunny: {
     color: "#efcca1",
     height: 1.04,

@@ -3,6 +3,60 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+test("a slow iPhone save confirms a reward only after it is durable", async ({
+  page,
+}) => {
+  test.skip(!existsSync(home), "Build the iPhone package first");
+  await page.setViewportSize({ width: 390, height: 844 });
+  let library: string | null = null;
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.exposeFunction(
+    "rewardHost",
+    async ({ command, value }: { command: string; value: string }) => {
+      if (command === "read") return library;
+      if (command === "write") {
+        const data = JSON.parse(value);
+        if (data.rewards?.owned.includes("scarf")) await waiting;
+        library = JSON.stringify({ ...data, minutes: { "2026-01-01": 10 } });
+      }
+      return null;
+    },
+  );
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "webkit", {
+      value: {
+        messageHandlers: {
+          bookNook: { postMessage: Reflect.get(window, "rewardHost") },
+        },
+      },
+    }),
+  );
+  await page.goto(pathToFileURL(home).href);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  await page.locator("nav").waitFor();
+  await page.reload();
+  await click("More");
+  await click("Room rewards");
+  await click("Unlock Mariner scarf for 5 coins");
+  const card = page.locator(".gift").first();
+  try {
+    await expect(card).toContainText("Saving", { timeout: 4500 });
+    await expect(page.locator(".vault strong")).toHaveText("10");
+  } finally {
+    release();
+  }
+  await expect(card).toContainText("Owned");
+  await page.reload();
+  await click("More");
+  await click("Room rewards");
+  await expect(card).toContainText("Owned");
+  await expect(page.locator(".vault strong")).toHaveText("5");
+});
+
 test("iPhone bundle streams a ZIP, refuses damaged data and restores under fresh keys", async ({
   page,
 }) => {

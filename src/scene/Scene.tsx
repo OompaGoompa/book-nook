@@ -31,6 +31,7 @@ const visitAngle = 0.14;
 export interface SceneProps {
   seat?: Seat;
   library: Book[];
+  destinations?: Room[];
   outing?: import("../roam").Outing;
   happy?: boolean;
   obscured?: boolean;
@@ -114,7 +115,10 @@ function Things({
   props: SceneProps;
   down: (e: ThreeEvent<PointerEvent>, i: Item, s?: Slot) => void;
 }) {
-  const obj = useMemo(() => model(item), [item]);
+  const label = item.destination
+    ? props.destinations?.find((r) => r.id === item.destination)?.name
+    : undefined;
+  const obj = useMemo(() => model(item, label), [item, label]);
   const book =
     item.kind === "stand"
       ? (props.library.find((b) => b.id === item.displayBook) ??
@@ -148,6 +152,7 @@ function Things({
           room={props.room}
           trip={props.outing?.pet === item.id ? props.outing : undefined}
           happy={props.happy || props.outing?.target === item.id}
+          playmate={props.outing?.target === item.id ? props.outing : undefined}
           active={
             !props.editing &&
             !props.low &&

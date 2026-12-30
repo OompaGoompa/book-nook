@@ -1,14 +1,15 @@
 import { useState } from "react";
 import type { Library, Room } from "../model";
 import { claim, redeem, gifts, ledger } from "../rewards";
-import { save, current, activeRoom, edit } from "../storage";
+import { useStore, buyOrClaim, current, activeRoom, edit } from "../storage";
 import { place } from "../placement";
 import { piece } from "../sample";
 import { Modal } from "./Entry";
 import "./rewards.css";
 
 export function Rewards({ data, close }: { data: Library; close: () => void }) {
-  const l = ledger(data);
+  const pending = useStore((s) => s.rewardWrite);
+  const l = ledger(pending ? { ...data, rewards: pending.before } : data);
   const [status, say] = useState("");
   function useGift(id: string) {
     const room = activeRoom(current());
@@ -58,14 +59,24 @@ export function Rewards({ data, close }: { data: Library; close: () => void }) {
             <b>Daily challenge</b>
             <p>Read or listen for 5 min, or clear a new level.</p>
             <button
-              disabled={!l.ready || l.claimed}
-              onClick={() => save(claim(current()))}
+              disabled={!!pending || !l.ready || l.claimed}
+              onClick={() =>
+                buyOrClaim("daily", claim, (ok) =>
+                  say(
+                    ok
+                      ? "Daily bonus saved"
+                      : "Could not save. Please try again.",
+                  ),
+                )
+              }
             >
-              {l.claimed
-                ? "Collected today"
-                : l.ready
-                  ? "Collect 5 coins"
-                  : l.read + " / 5 min · 0 / 1 level"}
+              {pending?.key === "daily"
+                ? "Saving…"
+                : l.claimed
+                  ? "Collected today"
+                  : l.ready
+                    ? "Collect 5 coins"
+                    : l.read + " / 5 min · 0 / 1 level"}
             </button>
           </div>
         </div>
@@ -113,13 +124,21 @@ export function Rewards({ data, close }: { data: Library; close: () => void }) {
                 <button
                   aria-label={"Unlock " + g.title + " for " + g.cost + " coins"}
                   className="primary"
-                  disabled={l.coins < g.cost}
+                  disabled={!!pending || l.coins < g.cost}
                   onClick={() => {
-                    save(redeem(current(), g.id));
-                    say(g.title + " unlocked");
+                    buyOrClaim(
+                      g.id,
+                      (d) => redeem(d, g.id),
+                      (ok) =>
+                        say(
+                          ok
+                            ? g.title + " unlocked"
+                            : "Could not save. Please try again.",
+                        ),
+                    );
                   }}
                 >
-                  {g.cost} coins
+                  {pending?.key === g.id ? "Saving…" : g.cost + " coins"}
                 </button>
               )}
             </div>
