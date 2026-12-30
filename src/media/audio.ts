@@ -1,5 +1,5 @@
 import { credit, listening, finishTime } from "../tracking";
-import { playedSeconds } from "../sessions";
+import { playedSeconds, sessionGate } from "../sessions";
 import { iphone } from "../platform";
 import type { Book } from "../model";
 import { native, remember, resume, webBlob } from "./files";
@@ -86,15 +86,47 @@ export function player(book: Book, update: (state: Playback) => void) {
     url = "",
     last = 0;
   const session = navigator.mediaSession;
+  const gate = sessionGate();
+  let allowPlay = false,
+    alarm = 0;
+  function pause() {
+    measure();
+    allowPlay = false;
+    gate.reset();
+    a.pause();
+    baseline = undefined;
+    listening(false);
+  }
+  function due() {
+    if (!deadline || Date.now() / 1000 < deadline) return false;
+    deadline = 0;
+    pause();
+    return true;
+  }
+  function sleep(until: number) {
+    clearTimeout(alarm);
+    deadline = until;
+    if (deadline)
+      alarm = window.setTimeout(
+        () => {
+          if (!live) return;
+          if (due()) state(true);
+          else sleep(deadline);
+        },
+        Math.max(1, deadline * 1000 - Date.now()),
+      );
+  }
   let baseline: { at: number; time: number; rate: number } | undefined;
   function measure(reset = false) {
     const end = Date.now(),
       time = a.currentTime;
     if (baseline && !reset && !a.seeking) {
-      const seconds = playedSeconds(
-        (end - baseline.at) / 1000,
-        time - baseline.time,
-        baseline.rate,
+      const seconds = gate.take(
+        playedSeconds(
+          (end - baseline.at) / 1000,
+          time - baseline.time,
+          baseline.rate,
+        ),
       );
       if (seconds) credit({ book: book.id, kind: "listen", end, seconds });
     }
@@ -124,6 +156,7 @@ export function player(book: Book, update: (state: Playback) => void) {
   };
   function state(force = false) {
     if (!live || !ready) return;
+    if (due()) force = true;
     measure();
     if (a.paused) listening(false);
     if (force || Date.now() - last > 1500) {
@@ -149,12 +182,15 @@ export function player(book: Book, update: (state: Playback) => void) {
     });
   }
   function play() {
+    if (due()) return state(true);
+    allowPlay = true;
     void a.play().catch(() => {
       if (live && ready) report();
     });
   }
   async function load(i: number, position: number, autoplay: boolean) {
     const token = ++latest;
+    allowPlay = autoplay && !due();
     measure();
     baseline = undefined;
     a.pause();
@@ -172,7 +208,7 @@ export function player(book: Book, update: (state: Playback) => void) {
         a.playbackRate = saved.speed;
         a.currentTime = Math.min(position, a.duration || 0);
         state(true);
-        if (autoplay) play();
+        if (allowPlay) play();
       };
       a.src = url;
       a.load();
@@ -187,16 +223,17 @@ export function player(book: Book, update: (state: Playback) => void) {
   };
   a.onended = () => {
     const next = index + 1;
+    if (!live || due() || !allowPlay) return state(true);
+    if (next === files.length) {
+      sleep(0);
+      pause();
+    }
     void load(next % files.length, 0, next < files.length);
   };
   const flush = () => state(true);
   window.addEventListener("pagehide", flush);
   const timer = setInterval(() => {
-    if (deadline && Date.now() / 1000 >= deadline) {
-      deadline = 0;
-      a.pause();
-      state(true);
-    }
+    if (due()) state(true);
   }, 500);
   void load(index, saved.time, false);
   if (session) {
@@ -205,7 +242,7 @@ export function player(book: Book, update: (state: Playback) => void) {
       artist: book.author,
     });
     session.setActionHandler("play", play);
-    session.setActionHandler("pause", () => a.pause());
+    session.setActionHandler("pause", pause);
     session.setActionHandler("seekbackward", () => {
       a.currentTime = Math.max(0, a.currentTime - 15);
     });
@@ -220,6 +257,7 @@ export function player(book: Book, update: (state: Playback) => void) {
       finishTime();
       live = false;
       clearInterval(timer);
+      clearTimeout(alarm);
       window.removeEventListener("pagehide", flush);
       a.pause();
       a.removeAttribute("src");
@@ -243,16 +281,16 @@ export function player(book: Book, update: (state: Playback) => void) {
       void load(n, position, !a.paused);
       return;
     }
+    if (action === "sleep") sleep(n);
+    if (action === "pause") pause();
     if (!ready) return;
     if (action === "play") play();
-    if (action === "pause") a.pause();
     if (action === "speed") a.playbackRate = saved.speed = n;
     if (action === "seek") {
       measure();
       baseline = undefined;
     }
     if (action === "seek") a.currentTime = Math.min(a.duration, Math.max(0, n));
-    if (action === "sleep") deadline = n;
     state(true);
   };
 }

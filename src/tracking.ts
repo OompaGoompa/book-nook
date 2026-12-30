@@ -1,23 +1,11 @@
 import { useEffect } from "react";
-import { create } from "zustand";
 import { current, save, activeRoom } from "./storage";
 import { iphone } from "./platform";
 import { native } from "./media/files";
 import { isPet } from "./companions";
-import { addTime, type Entry } from "./sessions";
+import { addTime, sessionGate, type Entry } from "./sessions";
 
-type Paper = {
-  blocked: boolean;
-  running: boolean;
-  book: string;
-  seconds: number;
-};
-export const usePaper = create<Paper>(() => ({
-  blocked: false,
-  running: false,
-  book: "",
-  seconds: 0,
-}));
+const pageGate = sessionGate();
 let reader = "",
   playing = false,
   lastTouch = 0,
@@ -49,30 +37,17 @@ function advance() {
     start = previous;
   previous = now;
   if (!front || playing || !start || now <= start) return;
-  const manual = usePaper.getState();
-  if (!reader && !manual.running) return;
-  const end = reader ? Math.min(now, lastTouch + 180000) : now;
-  const seconds = (end - start) / 1000;
-  if (seconds <= 0) return;
-  if (!reader) usePaper.setState({ seconds: manual.seconds + seconds });
-  credit({ book: reader || manual.book, kind: "read", end, seconds });
-}
-export function paper(book: string, running: boolean, reset = false) {
-  advance();
-  flush();
-  const old = usePaper.getState();
-  usePaper.setState({
-    book,
-    running,
-    seconds: reset || book !== old.book ? 0 : old.seconds,
-  });
+  if (!reader) return;
+  const end = Math.min(now, lastTouch + 180000);
+  const seconds = pageGate.take((end - start) / 1000);
+  if (seconds) credit({ book: reader, kind: "read", end, seconds });
+  if (end < now) pageGate.reset();
 }
 export function listening(on: boolean) {
   if (on === playing) return;
   advance();
   playing = on;
-  usePaper.setState({ blocked: on });
-  if (on) usePaper.setState({ running: false });
+  pageGate.reset();
   flush();
   if (!on) void syncTime();
 }
@@ -80,7 +55,7 @@ export function reading(book: string) {
   advance();
   reader = book;
   lastTouch = Date.now();
-  if (book) usePaper.setState({ running: false });
+  if (!book) pageGate.reset();
   flush();
 }
 export function finishTime() {
@@ -154,6 +129,7 @@ export function useTracking(selected?: string) {
     const visible = () => {
       advance();
       front = !document.hidden;
+      pageGate.reset();
       flush();
       if (front) {
         lastTouch = Date.now();

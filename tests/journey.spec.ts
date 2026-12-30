@@ -6,7 +6,7 @@ test.use({
   hasTouch: true,
   isMobile: true,
 });
-test("Journey credits paper reading, pauses, saves history and unlocks room rewards", async ({
+test("Journey saves automatic reading history and unlocks room rewards", async ({
   page: p,
 }) => {
   const errors: string[] = [];
@@ -35,12 +35,22 @@ test("Journey credits paper reading, pauses, saves history and unlocks room rewa
   await tap("Set daily goal");
   await p.getByLabel("Minutes per day").fill("20");
   await tap("Save goal");
-  await tap("Start");
-  const picker = p.getByLabel("Paper book title");
-  await picker.selectOption({ label: "The Secret Garden" });
-  await tap("Start timer");
-  await p.clock.fastForward(16 * 60 * 1000);
-  await tap("Pause");
+  await expect(p.getByText("Manual timer")).toHaveCount(0);
+  await p.evaluate(async () => {
+    const storage = "/src/storage.ts",
+      sessions = "/src/sessions.ts";
+    const { current, save } = await import(storage);
+    const { addTime } = await import(sessions);
+    const data = current();
+    const book = data.books.find(
+      (b: { title: string }) => b.title === "The Secret Garden",
+    );
+    save(
+      addTime(data, [
+        { book: book.id, kind: "read", end: Date.now(), seconds: 960 },
+      ]),
+    );
+  });
   await expect(p.getByLabel("Tracked time")).toContainText("16m");
   await p.waitForTimeout(500);
   await shot("journey-active");

@@ -328,6 +328,30 @@ test("full media ZIP restores highlighted text, timed notes and room resume on a
   await shot(q, "restored-notes");
   await q.close();
 });
+test("sleep stops playback across a track change and can be cancelled", async ({
+  page: p,
+}) => {
+  await p.clock.install();
+  const input = await start(p);
+  await input.setInputFiles([
+    silentWav(),
+    { ...silentWav(), name: "Track two.wav" },
+  ]);
+  await button(p, "Listen · 2 tracks").tap();
+  await button(p, "Play audio").tap();
+  const timer = p.getByLabel("Sleep timer");
+  await timer.selectOption("10");
+  await timer.selectOption("0");
+  await p.clock.fastForward(601000);
+  await expect(button(p, "Pause")).toBeVisible();
+  await timer.selectOption("15");
+  await p.getByLabel("Track", { exact: true }).selectOption("1");
+  await expect(button(p, "Pause")).toBeVisible();
+  await p.clock.fastForward(901000);
+  await expect(button(p, "Play audio")).toBeVisible();
+  await expect(timer).toHaveValue("0");
+  await shot(p, "cutoff");
+});
 test("Listen plays two MP3 tracks and recovers from a bad file", async ({
   page: p,
 }) => {
@@ -361,7 +385,7 @@ test("Listen plays two MP3 tracks and recovers from a bad file", async ({
   const recorded = Number(
     await p.getByLabel("Tracked time").getAttribute("data-seconds"),
   );
-  expect(recorded).toBeGreaterThan(0);
+  expect(recorded).toBe(0);
   await p.waitForTimeout(1150);
   expect(
     Number(await p.getByLabel("Tracked time").getAttribute("data-seconds")),

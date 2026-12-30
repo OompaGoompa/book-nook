@@ -26,13 +26,25 @@
     if(pending.count||ack)[prefs() setObject:@{@"pending":[NSMutableArray array],@"out":out} forKey:@"journey-v1"];
     return out;
 }
+// Negative means the session has qualified. A track change retains the
+// listening gate, while pause, reader dismissal and inactivity reset it.
+- (void)qualify:(double)seconds audio:(BOOL)audio end:(double)end {
+    double pending=audio?self.listenWarmup:self.readWarmup;
+    if(pending>=0){
+        seconds+=pending;
+        double next=seconds>=20?-1:seconds;
+        if(audio)self.listenWarmup=next;else self.readWarmup=next;
+        if(next>=0)return;
+    }
+    [self recordKey:audio?self.queue[0]:self.readingKey seconds:seconds end:end];
+}
 - (void)sampleAudio {
     if(!self.lastListen || !self.queue.count || !self.length || self.speed<=0)return;
     double current=now(), position=[self position];
     double elapsed=current-self.lastListen, played=(position-self.lastPosition)/self.speed;
     // Measure elapsed playback at the previous rate. Seek operations reset the baseline.
     if(elapsed>0 && played>0 && played<=elapsed+0.75)
-        [self recordKey:self.queue[0] seconds:played<elapsed?played:elapsed end:current];
+        [self qualify:(played<elapsed?played:elapsed) audio:YES end:current];
     self.lastPosition=position;
     self.lastListen=current;
 }
@@ -40,6 +52,7 @@
     if(!self.readingKey||!self.lastRead)return;
     double current=now(), end=current<self.lastTouch+180?current:self.lastTouch+180;
     if(!self.inactive&&!self.lastListen && end>self.lastRead)
-        [self recordKey:self.readingKey seconds:end-self.lastRead end:end];
+        [self qualify:end-self.lastRead audio:NO end:end];
+    if(current>end)self.readWarmup=0;
     self.lastRead=current;
 }

@@ -8,8 +8,6 @@ import { petTitle } from "./Activities";
 import { Icon, Btn } from "./Icon";
 import { PetFace } from "./PetFace";
 import { useRefresh } from "../media/Journal";
-import { paper, usePaper } from "../tracking";
-import { clock } from "../media/files";
 
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(n, b));
 export function ChairView({
@@ -41,7 +39,6 @@ export function ChairView({
   const [sheet, show] = useState("");
   const [query, search] = useState("");
   const [hidden, hide] = useState(false);
-  const { running: timing, seconds, book: paperBook, blocked } = usePaper();
   const [cheer, say] = useState("");
   const aim = seat.gaze;
   const pointer = useRef(new Map<number, { x: number; y: number }>());
@@ -201,23 +198,6 @@ export function ChairView({
                 {pet ? petTitle(pet) : "Invite"}
               </button>
             )}
-            <button
-              aria-label={
-                timing ? "Pause reading timer" : "Start reading timer"
-              }
-              disabled={blocked}
-              aria-pressed={timing}
-              onClick={() =>
-                paper(timing ? paperBook : (book?.id ?? ""), !timing)
-              }
-            >
-              <Icon name={timing ? "pauseAudio" : "listen"} size={15} />
-              {blocked
-                ? "Listening"
-                : seconds || timing
-                  ? clock(seconds)
-                  : "Reading timer"}
-            </button>
           </div>
           <div className="chair-tray">
             {book ? (
@@ -271,8 +251,8 @@ export function ChairView({
       {sheet === "pet" && (
         <Modal title="Reading companions" close={close}>
           <p>
-            Read together for five minutes to earn a heart. Start the reading
-            timer to count time with a paper book.
+            Read together for five minutes to earn a heart. Reading and
+            listening count automatically after 20 seconds.
           </p>
           {pets.map((i) => (
             <button

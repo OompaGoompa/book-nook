@@ -1,4 +1,22 @@
 import type { Library } from "./model";
+// Ignore previews. Once qualified, release the initial seconds exactly once.
+export function sessionGate() {
+  let pending = 0;
+  return {
+    reset() {
+      pending = 0;
+    },
+    take(seconds: number) {
+      if (!(seconds > 0) || !Number.isFinite(seconds)) return 0;
+      if (pending < 0) return seconds;
+      pending += seconds;
+      if (pending < 20) return 0;
+      const value = pending;
+      pending = -1;
+      return value;
+    },
+  };
+}
 export const dayKey = (date: Date) =>
   [
     date.getFullYear(),

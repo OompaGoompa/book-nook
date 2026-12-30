@@ -19,7 +19,10 @@
     await tap('[aria-label="Add book"]')
     await tap('.bp-attach')
     await tap('.bp-files button.primary')
+    const bridge=window.webkit.messageHandlers.bookNook
+    const media=async(op,n)=>JSON.parse(await bridge.postMessage({command:"media",value:JSON.stringify({op,n})}))
     const started=Date.now()
+    await media("sleep", Date.now()/1000+9)
     await tap('[aria-label="Play audio"]:not(:disabled)')
     await wait("playing MP3", () => position() >= 1)
     await tap('[aria-label="Forward 15 seconds"]')
@@ -28,14 +31,19 @@
     tracks.value = "1"
     tracks.dispatchEvent(new Event("change", { bubbles:true }))
     await wait("second MP3", () => tracks.value === "1" && position() >= 1 && position() < 15)
-    await tap('[aria-label="Pause"]')
+    await wait("sleep stops MP3 after track change", async()=>{const s=await media("status");return !s.playing&&!s.deadline})
     await wait('[aria-label="Play audio"]:not(:disabled)')
-    const wall=(Date.now()-started)/1000
-    const bridge=window.webkit.messageHandlers.bookNook
+    if(Date.now()-started<8500)throw Error("premature sleep")
+    const preview=JSON.parse(await bridge.postMessage({command:"read",value:""}))
+    if(preview.activity?.some(r=>r.listen>0))throw Error("short preview counted")
+    await tap('[aria-label="Play audio"]')
+    await new Promise(resolve=>setTimeout(resolve,22500))
+    await tap('[aria-label="Pause"]')
+    const wall=24
     await wait("recorded listening time",async()=>{
       const data=JSON.parse(await bridge.postMessage({command:"read",value:""}))
       const seconds=data.activity?.reduce((n,r)=>n+r.listen,0)||0
-      return seconds>0 && seconds<=wall+1
+      return seconds>=20 && seconds<=wall+1
     })
     const second = tracks.selectedOptions[0].textContent.slice(4)
     const paused = position()
@@ -51,7 +59,7 @@
       return current?.value === "0" && current.selectedOptions[0].textContent.endsWith(second)
         && position() > 0 && Math.abs(position() - paused) < 2
     })
-    await log("passed Listen, MP3 playback, skip, change track, pause, saved time excluding seek and reordered MP3 resume\n")
+    await log("passed Listen, MP3 playback, skip, change track, native sleep cutoff, 20-second gate, pause, saved time excluding seek and reordered MP3 resume\n")
   } catch (error) {
     await log("failed " + error)
   }

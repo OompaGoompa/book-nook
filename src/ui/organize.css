@@ -77,6 +77,28 @@ dialog:not(.bp-reader) :is(article, fieldset, select, .sheet-head, h2) {
 .detail.card:has(.book-turn) :is(header, header + p) {
   padding-right: 0;
 }
+.detail.card .book-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+.detail.card .book-toolbar .book-turn {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.detail.card .book-toolbar button,
+.detail.card > header button {
+  position: static;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+.detail.card > header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .detail.card header button {
   position: static;
   flex: none;

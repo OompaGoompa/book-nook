@@ -35,7 +35,7 @@ test("chair opens on tap, looks around, invites a pet and restores the room", as
   await p.getByLabel("Search your books").fill("Secret Garden");
   await p.getByRole("button", { name: /The Secret Garden/ }).tap();
   await expect(p.locator(".chair-book")).toContainText("The Secret Garden");
-  await tap("Start reading timer");
+  await expect(p.getByLabel("Start reading timer")).toHaveCount(0);
   await p.mouse.move(215, 310);
   await p.mouse.down();
   await p.mouse.move(73, 320, { steps: 8 });
@@ -52,7 +52,7 @@ test("chair opens on tap, looks around, invites a pet and restores the room", as
   expect(errors).toEqual([]);
 });
 
-test("compact chair keeps the companion and timer accessible after resize", async ({
+test("compact chair keeps the companion accessible after resize", async ({
   page: p,
 }) => {
   const tap = (name: string) =>
@@ -66,12 +66,12 @@ test("compact chair keeps the companion and timer accessible after resize", asyn
   await p.screenshot({ path: "test-results/compact-chair.png" });
   await p.touchscreen.tap(160, 343);
   await expect(p.getByRole("status")).toContainText("snuggled closer");
-  await tap("Start reading timer");
+  await expect(p.getByLabel("Start reading timer")).toHaveCount(0);
   await p.setViewportSize({ width: 667, height: 375 });
   await tap("Recenter chair");
   await p.waitForTimeout(1200);
   await p.screenshot({ path: "test-results/wide-chair.png" });
-  await tap("Pause reading timer");
+  await expect(p.getByLabel("Choose companion")).toBeVisible();
   await tap("Leave chair");
   await expect(p.locator("nav")).toBeVisible();
 });

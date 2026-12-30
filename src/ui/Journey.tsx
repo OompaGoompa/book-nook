@@ -11,8 +11,8 @@ import {
   totals,
   type Activity,
 } from "../sessions";
-import { usePaper, paper, finishTime } from "../tracking";
-import { clock, resume } from "../media/files";
+import { finishTime } from "../tracking";
+import { resume } from "../media/files";
 import { progress } from "../media/Journal";
 import { Icon } from "./Icon";
 import { Cover, Modal } from "./Entry";
@@ -279,8 +279,6 @@ export function Journey({
     [picked, pick] = useState(""),
     [bookId, focus] = useState("");
   const [now, setNow] = useState(() => new Date());
-  const { running, seconds, book: paperId, blocked } = usePaper();
-  const [target, setTarget] = useState(paperId);
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(id);
@@ -359,44 +357,10 @@ export function Journey({
                 {Object.keys(days).length === 1 ? "day" : "days"}
               </div>
             </div>
-            <div className="j-timer j-card">
-              <button
-                onClick={() => {
-                  setTarget(paperId);
-                  show("timer");
-                }}
-                aria-label="Choose paper book"
-              >
-                <Icon name="books" />
-                <span>
-                  <strong>{books.get(paperId)?.title ?? "Paper book"}</strong>
-                  <small>
-                    {running
-                      ? "Timing · " + clock(seconds)
-                      : blocked
-                        ? "Pause audio to start"
-                        : seconds
-                          ? clock(seconds) + " · saved"
-                          : "Manual timer"}
-                  </small>
-                </span>
-              </button>
-              <button
-                className="j-pill"
-                disabled={blocked}
-                onClick={() => {
-                  if (running) paper(paperId, false);
-                  else if (seconds) paper(paperId, true);
-                  else {
-                    setTarget(paperId);
-                    show("timer");
-                  }
-                }}
-              >
-                <Icon name={running ? "pauseAudio" : "listen"} size={15} />
-                {running ? "Pause" : seconds ? "Resume" : "Start"}
-              </button>
-            </div>
+            <p className="j-tip">
+              Reading and listening count automatically after 20 seconds. Short
+              previews stay out of your history.
+            </p>
             <div className="j-card j-summary">
               <div className="j-tabs">
                 {["Today", "Week", "Month", "Year", "All time"].map((r) => (
@@ -440,8 +404,8 @@ export function Journey({
               <h2>Book history</h2>
               {!latest.length && (
                 <p>
-                  Open a book, play a recording or start a paper timer. Your
-                  time will appear here.
+                  Open an ebook or play an audiobook. Your time will appear
+                  here.
                 </p>
               )}
               {latest.map((id) => {
@@ -557,50 +521,6 @@ export function Journey({
             <p>Reading and listening both count toward your goal.</p>
             <button className="primary w-full">Save goal</button>
           </form>
-        </Modal>
-      )}
-      {sheet === "timer" && (
-        <Modal title="Paper book" close={close}>
-          <label>
-            Book
-            <select
-              aria-label="Paper book title"
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-            >
-              <option value="">Unassigned reading</option>
-              {data.books.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p>
-            Keep the app open while you read. Time pauses when the app is
-            hidden. Starting a new timer keeps previous minutes in history.
-          </p>
-          <button
-            className="primary w-full"
-            disabled={blocked}
-            onClick={() => {
-              paper(target, true, true);
-              close();
-            }}
-          >
-            {blocked ? "Pause audio first" : "Start timer"}
-          </button>
-          {seconds > 0 && (
-            <button
-              className="w-full mt-2"
-              onClick={() => {
-                paper("", false, true);
-                close();
-              }}
-            >
-              End session
-            </button>
-          )}
         </Modal>
       )}
       {sheet === "book" && book && (

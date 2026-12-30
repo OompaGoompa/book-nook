@@ -54,6 +54,7 @@ export function Reader({
     [doc, set] = useState<DocumentSource>();
   const [error, fail] = useState(""),
     [loading, wait] = useState(true);
+  const [opened, open] = useState(false);
   const [pages, paginate] = useState({ page: 0, total: 1 });
   const touch = useRef<{ x: number; y: number } | null>(null),
     fromEnd = useRef(false);
@@ -67,10 +68,10 @@ export function Reader({
   );
   const location = pageNumber(pagination, index, pages.page / pages.total);
   useEffect(() => {
-    if (!count || loading || error || spot) return;
+    if (!opened || error || spot) return;
     reading(bookId);
     return () => reading("");
-  }, [bookId, count, loading, error, spot]);
+  }, [bookId, opened, error, spot]);
   useEffect(() => {
     if (!loading && !pdf && content.current)
       paint(
@@ -165,6 +166,7 @@ export function Reader({
         });
         observer.observe(el);
         ready = true;
+        open(true);
         wait(false);
         save();
       })

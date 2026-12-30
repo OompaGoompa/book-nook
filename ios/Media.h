@@ -37,7 +37,8 @@ static NSURL *mediaURL(NSString *key) {
 @property(nonatomic,strong) NSArray *queue;
 @property(nonatomic,copy) NSString *title, *problem;
 @property(nonatomic) NSInteger index;
-@property(nonatomic) double speed, deadline;
+@property(nonatomic) double speed, deadline, listenWarmup, readWarmup;
+@property(nonatomic,strong) NSTimer *sleepTimer;
 @property(nonatomic,strong) NSTimer *timer;
 @property(nonatomic,strong) PDFView *pdf;
 @property(nonatomic,strong) UIViewController *reader;
@@ -113,7 +114,7 @@ static NSURL *mediaURL(NSString *key) {
 - (void)finishPDF { [self closePDF:NO]; }
 - (void)closePDF:(BOOL)notes {
     [self pageChanged:nil];
-    [self.pageTimer invalidate];self.pageTimer=nil;self.readingKey=nil;self.lastRead=0;
+    [self.pageTimer invalidate];self.pageTimer=nil;self.readingKey=nil;self.lastRead=0;self.readWarmup=0;
     [[NSNotificationCenter defaultCenter] removeObserver:self name:PDFViewPageChangedNotification object:self.pdf];
     MediaReply callback=self.pdfReply;self.pdfReply=nil;
     NSString *result=jsonString(@{@"index":[prefs() objectForKey:self.pdfKey]?:@((NSInteger)0),@"count":@(self.pdf.document.pageCount),@"notes":@(notes),@"quote":self.pdf.currentSelection.string?:@""});
@@ -143,7 +144,7 @@ static NSURL *mediaURL(NSString *key) {
         [prefs() setObject:@{@"index":@(self.index),@"time":@([self position]),@"speed":@(self.speed),@"duration":@(self.length)} forKey:[self progressKey]];
 }
 - (void)pause {
-    [self sampleAudio];[self samplePage:nil];self.lastListen=0;
+    [self sampleAudio];[self samplePage:nil];self.lastListen=0;self.listenWarmup=0;
     [self.audio pause];self.autoplay=NO;
     [self checkpoint];[self publish];
     if(self.sessionActive){
@@ -151,7 +152,32 @@ static NSURL *mediaURL(NSString *key) {
         [[AVAudioSession sharedInstance] setActive:NO withOptions:1 error:0];
     }
 }
+// Keep the cutoff independent of the current AVPlayer item and WebKit lifecycle.
+- (void)armSleep:(double)deadline {
+    [self.sleepTimer invalidate];self.sleepTimer=nil;
+    self.deadline=deadline>0 && __builtin_isfinite(deadline)?deadline:0;
+    if(!self.deadline)return;
+    double delay=self.deadline-now();
+    if(delay<=0){
+        self.deadline=0;self.interrupted=NO;
+        [self pause];return;
+    }
+#if __has_include(<UIKit/UIKit.h>)
+    self.sleepTimer=[NSTimer timerWithTimeInterval:delay target:self selector:@selector(sleepDue:) userInfo:nil repeats:NO];
+    [[NSRunLoop mainRunLoop] addTimer:self.sleepTimer forMode:NSRunLoopCommonModes];
+#else
+    self.sleepTimer=[NSTimer scheduledTimerWithTimeInterval:delay target:self selector:@selector(sleepDue:) userInfo:nil repeats:NO];
+#endif
+}
+- (void)sleepDue:(NSTimer *)timer {
+    if(timer==self.sleepTimer)[self armSleep:self.deadline];
+}
+- (BOOL)expired {
+    if(!self.deadline || self.deadline>now())return NO;
+    [self armSleep:self.deadline];return YES;
+}
 - (void)start {
+    if([self expired])return;
     if(!self.audio || !self.length)return;
     AVAudioSession *session=[AVAudioSession sharedInstance];
     if(![session setCategory:AVAudioSessionCategoryPlayback error:0] ||
@@ -164,7 +190,7 @@ static NSURL *mediaURL(NSString *key) {
         @catch(id exception){ self.registered=NO; }
     }
     self.problem=nil;
-    [self samplePage:nil];self.lastPosition=[self position];self.lastListen=now();
+    [self samplePage:nil];self.readWarmup=0;self.lastPosition=[self position];self.lastListen=now();
     self.audio.rate=(float)self.speed;
     [self publish];
 }
@@ -211,8 +237,7 @@ static NSURL *mediaURL(NSString *key) {
             [self publish];
         }
         [self sampleAudio];
-        if(self.deadline>0 && self.deadline<=now()){self.deadline=0;[self pause];}
-        else if(self.audio.rate>0)[self checkpoint];
+        if(![self expired] && self.audio.rate>0)[self checkpoint];
         if(self.seekUntil && now()>self.seekUntil){self.seekUntil=0;[self publish];}
     } @catch(id exception){[self failTrack];}
 }
@@ -237,8 +262,9 @@ static NSURL *mediaURL(NSString *key) {
 - (void)nextTrack:(NSNotification *)event {
     if(event.object!=self.audio.currentItem)return;
     if([event.name isEqualToString:AVPlayerItemFailedToPlayToEndTimeNotification]){[self failTrack];return;}
+    if([self expired] || !self.sessionActive)return;
     if((NSUInteger)(self.index+1)<self.queue.count)[self loadTrack:self.index+1 at:0 play:YES];
-    else {[self pause];[self loadTrack:0 at:0 play:NO];[prefs() removeObjectForKey:[self progressKey]];}
+    else {[self armSleep:0];[self pause];[self loadTrack:0 at:0 play:NO];[prefs() removeObjectForKey:[self progressKey]];}
 }
 - (void)interruption:(NSNotification *)n {
     if([n.userInfo[AVAudioSessionInterruptionTypeKey] integerValue]==1){
@@ -284,7 +310,7 @@ static NSURL *mediaURL(NSString *key) {
 - (void)stop {
     [self pause];[self releaseTrack];[self publish];
     if(self.registered){@try{[self controls:NO];}@catch(id exception){}}
-    self.registered=NO;self.interrupted=NO;self.queue=nil;self.deadline=0;self.problem=nil;self.index=0;
+    self.registered=NO;self.interrupted=NO;self.queue=nil;[self armSleep:0];self.problem=nil;self.index=0;
 }
 - (void)handle:(NSString *)value root:(UIViewController *)root reply:(MediaReply)reply {
     NSDictionary *d=[NSJSONSerialization JSONObjectWithData:[value dataUsingEncoding:4] options:0 error:0];
@@ -412,11 +438,12 @@ static NSURL *mediaURL(NSString *key) {
     else if([op isEqualToString:@"pause"])[self pause];
     else if([op isEqualToString:@"seek"])[self seek:[d[@"n"] doubleValue]];
     else if([op isEqualToString:@"track"])[self loadTrack:[d[@"n"] integerValue] at:[d[@"position"] doubleValue] play:(self.audio.rate>0)];
-    else if([op isEqualToString:@"sleep"])self.deadline=[d[@"n"] doubleValue];
+    else if([op isEqualToString:@"sleep"])[self armSleep:[d[@"n"] doubleValue]];
     else if([op isEqualToString:@"speed"]){
         [self sampleAudio];self.speed=[d[@"n"] doubleValue];if(self.audio.rate>0)self.audio.rate=(float)self.speed;[self checkpoint];[self publish];
     }
     } @catch(id exception){[self failTrack];}
+    [self expired];
     reply(jsonString(@{@"time":@([self position]),@"duration":@(self.length),
         @"index":@(self.index),@"playing":@((BOOL)(self.audio.rate>0)),@"speed":@(self.speed),@"deadline":@(self.deadline),@"error":self.problem?:@""}),nil);
 }

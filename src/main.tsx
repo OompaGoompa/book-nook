@@ -56,7 +56,7 @@ import "./sanctuary.css";
 import "./edges.css";
 import { ChairView } from "./ui/ChairView";
 import { sit, seating, type Seat } from "./sanctuary";
-import { finishTime, useTracking, paper, usePaper, syncTime } from "./tracking";
+import { finishTime, useTracking, syncTime } from "./tracking";
 import {
   useRoomScreen,
   Activities,
@@ -97,8 +97,6 @@ function Workspace({ data: d }: { data: Library }) {
       ...library,
       books: library.books.map((b) => (b.id === book.id ? updated : b)),
     });
-    const timer = usePaper.getState();
-    if (timer.running && timer.book === book.id) paper(timer.book, false);
     celebration(book.title);
   }
   useEffect(() => {
@@ -137,8 +135,6 @@ function Workspace({ data: d }: { data: Library }) {
       return;
     }
     try {
-      const session = usePaper.getState();
-      if (session.running) paper(session.book, false);
       const result = await native<{
         index: number;
         count: number;
@@ -1271,27 +1267,30 @@ function Workspace({ data: d }: { data: Library }) {
         >
           <PullHandle close={close} />
           {reading && (
-            <div className="book-turn">
-              <Btn
-                name="back"
-                title="Previous book"
-                click={() => flip(-1)}
-                disabled={cursor === 0}
-              />
-              <span>
-                {cursor + 1} / {sequence.length}
-              </span>
-              <Btn
-                name="arrow"
-                title="Next book"
-                click={() => flip(1)}
-                disabled={cursor === sequence.length - 1}
-              />
+            <div className="book-toolbar">
+              <div className="book-turn">
+                <Btn
+                  name="back"
+                  title="Previous book"
+                  click={() => flip(-1)}
+                  disabled={cursor === 0}
+                />
+                <span>
+                  {cursor + 1} / {sequence.length}
+                </span>
+                <Btn
+                  name="arrow"
+                  title="Next book"
+                  click={() => flip(1)}
+                  disabled={cursor === sequence.length - 1}
+                />
+              </div>
+              <Btn name="close" title="Close" click={close} />
             </div>
           )}
           <header>
             <h2>{b.title}</h2>
-            <Btn name="close" title="Close" click={close} />
+            {!reading && <Btn name="close" title="Close" click={close} />}
           </header>
           {(tab !== "Room" || !slots.has(b.id)) && (
             <button
