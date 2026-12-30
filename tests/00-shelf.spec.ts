@@ -81,6 +81,7 @@ test("phone pinches on a book, pans and customizes furniture with safe reset", a
   await expect(p.getByRole("heading", { name: "Daisies" })).toBeVisible();
   await tap("Lavender");
   await shot("flowers");
+  await tap("Objects");
   await p.locator(".edit-tabs").getByRole("button", { name: "Room" }).tap();
   await tap("Moonlight");
   await shot("decor");

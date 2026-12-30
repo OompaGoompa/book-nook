@@ -77,6 +77,8 @@ test("Man Cave keeps the original room and supports arcade play and reading", as
   await tap("Move left");
   await tap("Undo");
   p.once("dialog", (d) => d.accept());
+  await tap("Objects");
+  await tap("Room");
   await tap("Reset furniture");
   await expect(p.getByLabel("Select in room")).toContainText("Nova arcade");
   await tap("Done");

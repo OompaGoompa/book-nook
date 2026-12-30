@@ -21,6 +21,11 @@ These are proposals for the next planning round. Let players mix and match activ
 - [ ] **Color mixing** — Add drops of paint to a palette to match a target swatch. Let players undo a drop, clear the palette and see how close the mix is.
 - [ ] **Connect the colors** — Drag paths through a grid to join matching pairs of colored dots without crossing another path. Allow players to redraw a line with one finger. Use matching symbols so color is optional.
 
+## 2.1.1 · Room editor
+
+- [x] Separate placement, appearance and detailed settings. Keep the room visible and the editor header accessible on phones in portrait and landscape.
+- [x] Preview compatible items before swapping them. Keep precise sizing, duplicate and delete away from the movement buttons.
+
 ## 2.1.0 · Man Cave
 
 - [x] Add an optional stone library with a moonlit arch, leather reading chair, weapons display and two matching-game cabinets.

@@ -1,33 +1,3 @@
-.stage .editor.card {
-  scroll-padding-top: 118px;
-}
-.editor .item-pick {
-  flex: 1;
-  min-width: 0;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-}
-.editor .item-pick h2 {
-  flex: 0 1 auto;
-}
-.editor .item-pick svg {
-  flex-shrink: 0;
-}
-.editor .item-pick select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.editor .item-pick:focus-within {
-  outline: 2px solid currentColor;
-  border-radius: 10px;
-}
 @media (pointer: fine) {
   .editor .item-groups {
     flex-wrap: wrap;
@@ -42,19 +12,6 @@
     font-size: 13px;
     padding: 0 10px;
   }
-}
-.editor .edit-head h2 {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.editor .variations {
-  flex-wrap: wrap;
-}
-.editor .variations button {
-  min-width: 76px;
-  overflow-wrap: anywhere;
 }
 .bp-items {
   --tile: #f4ebda;
@@ -216,18 +173,4 @@
   padding: 8px 12px;
   border-radius: 14px;
   margin-right: 8px;
-}
-@media (max-width: 699px) {
-  .stage .editor.card:has(.bp-items) {
-    height: min(54%, 475px);
-    padding-bottom: calc(24px + env(safe-area-inset-bottom));
-  }
-}
-@media (max-height: 530px) {
-  .stage .editor.card:has(.bp-items) .edit-head {
-    position: static;
-  }
-  .stage .editor.card:has(.bp-items) {
-    scroll-padding: 0;
-  }
 }

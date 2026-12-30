@@ -10,7 +10,7 @@ An open-source, offline 3D reading room for the web and iPhone. Read your shelve
 
 ## iPhone
 
-Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.1.0). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
+Download the [unsigned iPhone build](https://github.com/OompaGoompa/book-nook/releases/tag/v2.1.1). It requires signing and provisioning. Use the [iPhone build and installation guide](ios/README.md) to package and sign the offline app. The native host supports iOS 17.4 and later. Use a JSON backup to transfer your library between the web and iPhone versions.
 
 ### Read or listen to your own files
 
@@ -68,7 +68,7 @@ Choose **••• → Screenshot** in the room to save a fresh 4K PNG without t
 
 ### Empty a bookshelf
 
-Open **Edit → Empty bookshelf**. If you have several bookcases, tap the one you want to clear first. The confirmation includes books hidden by filters. You can also remove the decorations on top. Books, covers and notes stay in **Books**.
+Open **Edit → Empty bookshelf**. If you have several bookcases, select a bookcase and open **Details → Empty bookshelf**. The confirmation includes books hidden by filters. You can also remove the decorations on top. Books, covers and notes stay in **Books**.
 
 **Undo** restores the whole edit, including decorations. **Put books back** returns the books that fit, even after a reload. To return just one book, open it in **Books** and choose a row under **Shelf**.
 
@@ -114,9 +114,16 @@ Use **+** in the item catalog to import a self-contained GLB or glTF up to 12 MB
 
 [Add your own built-in model and category](docs/ARCHITECTURE.md#add-a-decoration).
 
-Tap a plant, chair or other furnishing to open its controls. Drag freely or tap the arrows for small steps. Scrub the rotation slider to turn a piece and use the curved arrows for one-degree changes. Turn on **Snap** for grid placement and 15-degree turns. A drag or slider gesture takes one Undo. Tap a style to swap pieces. A larger replacement may be scaled down or moved nearby to fit. Use the swatches for color, the size controls for scale, or More options for precise changes. **Edit → Objects** also lets you select an existing piece by name or add a new one. **Edit → Room** has wallpaper, curtains, lighting and themes that coordinate seating and rug colors.
+In **Edit**, tap a furnishing or pick one from the title menu. Use the back arrow to return to the catalog. Undo, Redo and Done stay in reach as you scroll.
 
-**Edit → Reset furniture** asks for confirmation before replacing furniture and decorations in this room. This removes imported decorations too. It keeps the books, bookcases, shelf positions, room name, walls, floor, curtains and lighting. If a custom bookcase blocks a starter piece the app tries another position or reports the skipped item. Use Undo to reverse the reset before reloading.
+- **Move** lets you drag in the room, nudge with the arrows, resize and turn freestanding pieces. Enable Snap for grid placement and 15-degree turns.
+- **Style** shows color choices and previews of compatible replacements. Larger pieces may move or shrink slightly to fit. This tab appears for items with styling options.
+- **Details** lets you enter a precise size percentage, duplicate or remove a piece, and adjust bookcase dimensions, rows, material and sorting. Imported pieces have a category selector here.
+- **Room** in the main editor has wallpaper, curtains, lighting and coordinated themes.
+
+<img src="docs/screenshots/editor-move.png" width="225" alt="Phone editor with large movement and rotation buttons"> <img src="docs/screenshots/editor-style.png" width="225" alt="Style controls and wall model previews in dark mode">
+
+**Edit → Room → Reset furniture** asks for confirmation before replacing furniture and decorations in this room. This removes imported decorations too. It keeps the books, bookcases, shelf positions, room name, walls, floor, curtains and lighting. If a custom bookcase blocks a starter piece the app tries another position or reports the skipped item. Use Undo to reverse the reset before reloading.
 
 <img src="docs/screenshots/immersive.png" alt="Zoomed room with the centered book title" width="240"> <img src="docs/screenshots/sofa.png" alt="Choosing seating and upholstery" width="240"> <img src="docs/screenshots/midnight.png" alt="Moonlight wallpaper, stars and coordinated furnishings" width="240">
 

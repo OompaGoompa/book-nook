@@ -32,6 +32,7 @@ test("Browse, search, place and reclassify room models on a phone", async ({
   await shot("appliances");
   await tap("Coffee maker");
   await expect(p.locator(".editor h2")).toHaveText("Coffee maker");
+  await tap("Style");
   await tap("Table radio");
   await expect(p.locator(".editor h2")).toHaveText("Table radio");
   await tap("Objects");
@@ -81,6 +82,7 @@ test("Browse, search, place and reclassify room models on a phone", async ({
   await shot("import-item");
   await tap("Place model");
   await expect(p.locator(".editor h2")).toHaveText("Little leaf");
+  await tap("Details");
   await p
     .getByRole("combobox", { name: "Model category" })
     .selectOption("Decor");

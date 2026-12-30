@@ -95,7 +95,7 @@ export function Catalog({
       ),
   );
   function top() {
-    document.querySelector(".editor")?.scrollTo(0, 0);
+    document.querySelector(".editor-body")?.scrollTo(0, 0);
   }
   const current = useRef(add);
   // Parsing a model can take several frames. Apply it to the most recent room.
